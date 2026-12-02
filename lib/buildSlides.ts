@@ -2,6 +2,7 @@
    team-quiz 의 index.html 620~662줄을 그대로 옮긴 것입니다.
    라운드 번호는 배열 순서에서 매기므로, 라운드를 넣고 빼도 알아서 맞습니다. */
 
+import { BRAND, POINT, roundColor } from './colors';
 import type { Pack, Question, Round } from './types';
 
 export interface NumberedRound extends Round {
@@ -59,7 +60,8 @@ export interface Built {
 }
 
 export function buildSlides(pack: Pack): Built {
-  const rounds: NumberedRound[] = (pack.rounds || []).map((r, i) => ({ ...r, n: i + 1 }));
+  // 라운드 색은 여기서 한 번만 화면용으로 바꿉니다 — 탭 · 목차 · 메뉴 · 결과표가 모두 이 값을 씁니다
+  const rounds: NumberedRound[] = (pack.rounds || []).map((r, i) => ({ ...r, c: roundColor(r.c), n: i + 1 }));
   const qOf = (r: NumberedRound): Question[] => (Array.isArray(r.q) ? r.q : []);
 
   const slides: Slide[] = [];
@@ -68,20 +70,20 @@ export function buildSlides(pack: Pack): Built {
   let qTotal = 0;
   for (const r of rounds) qTotal += qOf(r).length;
 
-  slides.push({ type: 'cover', c: '#ff4d5e' });
+  slides.push({ type: 'cover', c: BRAND });
   // 문제집에서 비워 두면 그 장은 아예 나오지 않습니다
-  if (pack.cheer && (pack.cheer.head || pack.cheer.foot)) slides.push({ type: 'cheer', c: '#ff4d5e' });
+  if (pack.cheer && (pack.cheer.head || pack.cheer.foot)) slides.push({ type: 'cheer', c: BRAND });
 
-  slides.push({ type: 'toc', c: '#4d8cff' });
+  slides.push({ type: 'toc', c: BRAND });
   const tocAt = slides.length - 1;
 
   let stopAt = -1;
   if (pack.stop && (pack.stop.head || (pack.stop.steps || []).length)) {
-    slides.push({ type: 'stop', c: '#ff4d5e' });
+    slides.push({ type: 'stop', c: POINT });
     stopAt = slides.length - 1;
   }
 
-  slides.push({ type: 'teams', c: '#ffd93d' });
+  slides.push({ type: 'teams', c: BRAND });
   const teamsAt = slides.length - 1;
 
   let qSeen = 0;
@@ -119,9 +121,9 @@ export function buildSlides(pack: Pack): Built {
     });
   }
 
-  slides.push({ type: 'stats', c: '#ffd93d' });
+  slides.push({ type: 'stats', c: BRAND });
   const statsAt = slides.length - 1;
-  slides.push({ type: 'finale', c: '#a78bfa' });
+  slides.push({ type: 'finale', c: BRAND });
   const finaleAt = slides.length - 1;
 
   return { rounds, slides, roundStart, tocAt, stopAt, teamsAt, statsAt, finaleAt, roundOfKey, qTotal };

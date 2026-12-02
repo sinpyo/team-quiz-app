@@ -19,8 +19,8 @@ export function Bar({ slide, rounds, roundStart, tocAt, onGo, onMenu }: Props) {
     return (
       <header className="bar">
         <span />
-        <button type="button" className="badge" data-menu onClick={onMenu}>
-          <b>MENU</b> 라운드 이동
+        <button type="button" className="menu-btn" data-menu onClick={onMenu}>
+          라운드 이동 <kbd>M</kbd>
         </button>
       </header>
     );
@@ -31,8 +31,8 @@ export function Bar({ slide, rounds, roundStart, tocAt, onGo, onMenu }: Props) {
   return (
     <header className="bar">
       <nav className="tabs">
-        <button type="button" className="tab home" data-tip="목차" onClick={() => onGo(tocAt)}>
-          ≡
+        <button type="button" className="tab home" onClick={() => onGo(tocAt)}>
+          목차
         </button>
         {rounds.map((r) => {
           const on = r.n === here;
@@ -51,8 +51,8 @@ export function Bar({ slide, rounds, roundStart, tocAt, onGo, onMenu }: Props) {
           );
         })}
       </nav>
-      <button type="button" className="badge" data-menu onClick={onMenu}>
-        <b>MENU</b>
+      <button type="button" className="menu-btn" data-menu onClick={onMenu}>
+        메뉴
       </button>
     </header>
   );

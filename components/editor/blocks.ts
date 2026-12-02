@@ -16,7 +16,6 @@ export type Zone = 'show' | 'answer';
 export interface BlockDef {
   id: BlockId;
   zone: Zone;
-  icon: string;
   name: string;
   /** 블록 추가 단추에 마우스를 올리면 뜨는 설명 */
   hint: string;
@@ -35,13 +34,11 @@ const without = (it: Question, ...keys: (keyof Question)[]): Question => {
 const textBlock = (
   id: 'tag' | 'q' | 's' | 'full' | 'a' | 'note',
   zone: Zone,
-  icon: string,
   name: string,
   hint: string,
 ): BlockDef => ({
   id,
   zone,
-  icon,
   name,
   hint,
   has: (it) => it[id] !== undefined,
@@ -50,13 +47,12 @@ const textBlock = (
 });
 
 export const BLOCKS: BlockDef[] = [
-  textBlock('tag', 'show', '🏷️', '번호 대신 이름표', 'Q3 자리에 BONUS 처럼 다른 이름을 띄웁니다'),
+  textBlock('tag', 'show', '번호 대신 이름표', "문제 번호 자리에 '보너스'처럼 다른 이름을 띄웁니다"),
   {
     id: 'glyph',
     zone: 'show',
-    icon: '🔤',
     name: '큰 글자',
-    hint: '초성 · 이모티콘 · 기호를 화면 가운데 크게 띄웁니다',
+    hint: '초성, 이모티콘, 기호를 화면 가운데 크게 띄웁니다',
     has: (it) => it.k !== undefined || it.g !== undefined,
     add: (it) => ({ ...it, k: it.k ?? 'cho', g: it.g ?? '' }),
     remove: (it) => without(it, 'k', 'g', 'size'),
@@ -64,7 +60,6 @@ export const BLOCKS: BlockDef[] = [
   {
     id: 'song',
     zone: 'show',
-    icon: '🎵',
     name: '노래 (유튜브)',
     hint: '유튜브로 전주를 들려줍니다. 정답을 열면 앨범 사진이 뜹니다',
     has: (it) => it.yt !== undefined,
@@ -72,12 +67,11 @@ export const BLOCKS: BlockDef[] = [
     add: (it) => (it.k !== undefined || it.g !== undefined ? { ...it, yt: '' } : { ...it, yt: '', k: 'emoji', g: '🎵' }),
     remove: (it) => without(it, 'yt', 'art', 'artText'),
   },
-  textBlock('q', 'show', '❓', '문제 문장', '문제를 글로 크게 띄웁니다'),
-  textBlock('s', 'show', '💬', '안내 한 줄', '화면 아래에 작은 글씨로 하는 방법을 알려 줍니다'),
+  textBlock('q', 'show', '문제 문장', '문제를 글로 크게 띄웁니다'),
+  textBlock('s', 'show', '안내 한 줄', '화면 아래에 작은 글씨로 하는 방법을 알려 줍니다'),
   {
     id: 'opts',
     zone: 'show',
-    icon: '🔢',
     name: '보기',
     hint: '고를 수 있는 보기를 나란히 띄웁니다',
     has: (it) => it.opts !== undefined,
@@ -87,26 +81,24 @@ export const BLOCKS: BlockDef[] = [
   {
     id: 'roles',
     zone: 'show',
-    icon: '👥',
     name: '역할 나누기',
-    hint: '제목 · 가수 · 한 소절처럼 팀원마다 맡을 것을 띄웁니다',
+    hint: '제목, 가수, 한 소절처럼 팀원마다 맡을 것을 띄웁니다',
     has: (it) => it.roles !== undefined,
     add: (it) => ({ ...it, roles: ['', ''] }),
     remove: (it) => without(it, 'roles'),
   },
-  textBlock('full', 'answer', '📜', '문제 전문', '이어 듣기처럼 원래 문제 전체를 정답과 같이 보여줍니다'),
+  textBlock('full', 'answer', '문제 전문', '이어 듣기처럼 원래 문제 전체를 정답과 같이 보여줍니다'),
   {
     id: 'list',
     zone: 'answer',
-    icon: '📋',
     name: '표로 된 정답',
-    hint: '이름 · 설명처럼 정답을 여러 줄로 풀어 보여줍니다',
+    hint: '이름과 설명처럼 정답을 여러 줄로 풀어 보여줍니다',
     has: (it) => it.list !== undefined,
     add: (it) => ({ ...it, list: [['', '']] }),
     remove: (it) => without(it, 'list'),
   },
-  textBlock('a', 'answer', '✅', '정답', '정답을 크게 보여줍니다'),
-  textBlock('note', 'answer', '📝', '정답 덧붙임', '정답 아래 작은 글씨로 풀이를 붙입니다'),
+  textBlock('a', 'answer', '정답', '정답을 크게 보여줍니다'),
+  textBlock('note', 'answer', '정답 덧붙임', '정답 아래 작은 글씨로 풀이를 붙입니다'),
 ];
 
 export const blockById = (id: BlockId) => BLOCKS.find((b) => b.id === id)!;

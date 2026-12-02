@@ -114,8 +114,8 @@ export function SharePanel({ packId, title, viewUrl }: { packId: string; title: 
           <b> 이 문제집을 고칠 수 있습니다.</b>
         </p>
 
-        <div className="row" style={{ alignItems: 'flex-end', gap: '.7rem', marginBottom: '.9rem' }}>
-          <label className="field" style={{ margin: 0 }}>
+        <div className="invite-form">
+          <label className="field">
             <span>언제까지</span>
             <select value={days} onChange={(e) => setDays(Number(e.target.value))}>
               <option value={1}>하루</option>
@@ -125,8 +125,10 @@ export function SharePanel({ packId, title, viewUrl }: { packId: string; title: 
               <option value={365}>1년</option>
             </select>
           </label>
-          <label className="field" style={{ margin: 0 }}>
-            <span>몇 명까지 (비우면 제한 없음)</span>
+          <label className="field">
+            <span>
+              몇 명까지 <em>비우면 제한 없음</em>
+            </span>
             <input
               type="number"
               min={1}
@@ -144,26 +146,24 @@ export function SharePanel({ packId, title, viewUrl }: { packId: string; title: 
         {err ? <p className="warn">{err}</p> : null}
 
         {invites.length === 0 ? (
-          <p className="lede" style={{ margin: 0 }}>
-            아직 만든 초대 링크가 없습니다.
-          </p>
+          <p className="hint">아직 만든 초대 링크가 없습니다.</p>
         ) : (
           <div className="people">
             {invites.map((i) => (
               <div key={i.token}>
                 <Copyable label="편집 초대 링크" value={i.url} />
-                <div className="row" style={{ justifyContent: 'space-between', marginTop: '.35rem' }}>
-                  <span style={{ color: 'var(--mute)', fontSize: '.78rem' }}>
-                    {fmt(i.expiresAt)} · {i.maxUses === null ? `${i.usedCount}명 받음` : `${i.usedCount} / ${i.maxUses}명`}
+                <div className="invite-meta">
+                  <span>
+                    {fmt(i.expiresAt)}, {i.maxUses === null ? `${i.usedCount}명 받음` : `${i.usedCount} / ${i.maxUses}명`}
                   </span>
-                  <button type="button" className="btn sm quiet danger" onClick={() => dropInvite(i.token)}>
+                  <button type="button" className="btn sm text danger" onClick={() => dropInvite(i.token)}>
                     이 링크 없애기
                   </button>
                 </div>
               </div>
             ))}
             {invites.length > 1 ? (
-              <button type="button" className="btn sm quiet danger" onClick={() => dropInvite()}>
+              <button type="button" className="btn sm text danger" onClick={() => dropInvite()}>
                 초대 링크 전부 없애기
               </button>
             ) : null}
@@ -178,9 +178,7 @@ export function SharePanel({ packId, title, viewUrl }: { packId: string; title: 
           빼면 그 자리에서 바로 저장하지 못하게 됩니다.
         </p>
         {editors.length === 0 ? (
-          <p className="lede" style={{ margin: 0 }}>
-            아직 아무도 없습니다. 나만 고칠 수 있습니다.
-          </p>
+          <p className="hint">아직 아무도 없습니다. 나만 고칠 수 있습니다.</p>
         ) : (
           <div className="people">
             {editors.map((e) => (
@@ -189,7 +187,7 @@ export function SharePanel({ packId, title, viewUrl }: { packId: string; title: 
                   <b>{e.name}</b>{' '}
                   <span>{new Date(e.addedAt).toLocaleDateString('ko-KR')} 부터</span>
                 </div>
-                <button type="button" className="btn sm quiet danger" onClick={() => dropEditor(e)}>
+                <button type="button" className="btn sm text danger" onClick={() => dropEditor(e)}>
                   빼기
                 </button>
               </div>

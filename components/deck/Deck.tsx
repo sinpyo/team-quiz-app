@@ -358,7 +358,7 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
       case 'cheer':
         return <CheerBody pack={pack} />;
       case 'toc':
-        return <TocBody rounds={rounds} roundStart={roundStart} onGo={show} />;
+        return <TocBody rounds={rounds} roundStart={roundStart} always={pack.stop?.head} onGo={show} />;
       case 'stop':
         return <StopBody pack={pack} />;
       case 'teams':
@@ -449,26 +449,21 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
         </div>
       </div>
 
-      {canEdit ? (
-        <div id="tools">
-          <a id="btn-admin" href={editHref}>
-            ✏️ 문제 고치기
-          </a>
-        </div>
-      ) : copyFrom ? (
-        <div id="tools">
-          {/* 보기 권한만 있는 사람은 못 고칩니다. 대신 자기 것으로 베껴 갈 수 있습니다 */}
-          <button id="btn-admin" type="button" onClick={copyToMine} disabled={copying}>
-            {copying ? '복사하는 중…' : '📄 내 문제집으로 복사'}
-          </button>
-        </div>
-      ) : null}
-
       <div id="toast" role="status" className={toastMsg ? 'on' : undefined}>
         {toastMsg}
       </div>
 
-      <Menu built={built} pack={pack} on={menuOn} onGo={show} onClose={() => toggleMenu(false)} />
+      {/* 문제 고치기 · 내 문제집으로 복사는 이 창 맨 아래에 있습니다 */}
+      <Menu
+        built={built}
+        pack={pack}
+        on={menuOn}
+        onGo={show}
+        onClose={() => toggleMenu(false)}
+        editHref={editHref}
+        onCopy={copyFrom ? copyToMine : null}
+        copying={copying}
+      />
     </>
   );
 }

@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import type { LibraryRow } from '@/lib/library';
+import { MoreMenu } from './MoreMenu';
 import { saveAsTemplate } from './saveAsTemplate';
 
 const when = (iso: string) => {
@@ -16,6 +17,7 @@ const when = (iso: string) => {
   return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.에`;
 };
 
+/** 내 문제집 목록. 한 줄에 자주 쓰는 [진행] [고치기] 만 두고, 나머지는 '더 보기' 안에 둡니다 */
 export function PackList({ packs }: { packs: LibraryRow[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
@@ -26,6 +28,7 @@ export function PackList({ packs }: { packs: LibraryRow[] }) {
     if (!window.confirm(`"${p.title}" 을(를) 지울까요? 되돌릴 수 없습니다.`)) return;
     setBusy(p.id);
     setErr('');
+    setMsg('');
     const res = await fetch('/api/packs/' + p.id, { method: 'DELETE' });
     if (!res.ok) {
       const out = (await res.json()) as { error?: string };
@@ -50,8 +53,10 @@ export function PackList({ packs }: { packs: LibraryRow[] }) {
 
   return (
     <>
-      {err ? <p className="warn">{err}</p> : null}
-      {msg ? <p className="ok">{msg}</p> : null}
+      <div className="msgs" role="status">
+        {err ? <p className="warn">{err}</p> : null}
+        {msg ? <p className="ok">{msg}</p> : null}
+      </div>
 
       {packs.length === 0 ? (
         <div className="empty">
@@ -60,47 +65,43 @@ export function PackList({ packs }: { packs: LibraryRow[] }) {
           위에서 <b>템플릿</b>을 하나 골라 시작하세요.
         </div>
       ) : (
-        <div className="packs">
+        <ul className="packs">
           {packs.map((p) => (
-            <div className="pack" key={p.id}>
+            <li className="pack" key={p.id}>
               <div className="name">
-                <b>
-                  {p.title}
-                  {p.mine ? null : <em>초대받음</em>}
-                </b>
+                <a href={'/edit/' + p.id}>
+                  <b>{p.title}</b>
+                  {p.mine ? null : <span className="badge">초대받음</span>}
+                </a>
                 <span>
-                  {p.rounds}라운드 · {p.questions}문제 · {when(p.updatedAt)} 고침
+                  {p.rounds}라운드, 문제 {p.questions}개 · {when(p.updatedAt)} 고침
                 </span>
               </div>
               <div className="row">
-                <a className="btn sm" href={'/play/' + p.viewToken}>
-                  ▶ 진행
+                <a className="btn sm secondary" href={'/play/' + p.viewToken}>
+                  진행
                 </a>
                 <a className="btn sm" href={'/edit/' + p.id}>
-                  ✏️ 고치기
+                  고치기
                 </a>
-                {p.mine ? (
-                  <a className="btn sm" href={'/share/' + p.id}>
-                    🔗 공유
-                  </a>
-                ) : null}
-                <button type="button" className="btn sm" onClick={() => toTemplate(p)} disabled={busy === p.id}>
-                  📑 템플릿으로 저장
-                </button>
-                {p.mine ? (
-                  <button
-                    type="button"
-                    className="btn sm danger quiet"
-                    onClick={() => remove(p)}
-                    disabled={busy === p.id}
-                  >
-                    {busy === p.id ? '…' : '지우기'}
+                <MoreMenu>
+                  {p.mine ? <a href={'/share/' + p.id}>공유</a> : null}
+                  <button type="button" onClick={() => toTemplate(p)} disabled={busy === p.id}>
+                    템플릿으로 저장
                   </button>
-                ) : null}
+                  {p.mine ? (
+                    <>
+                      <hr />
+                      <button type="button" className="danger" onClick={() => remove(p)} disabled={busy === p.id}>
+                        지우기
+                      </button>
+                    </>
+                  ) : null}
+                </MoreMenu>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </>
   );

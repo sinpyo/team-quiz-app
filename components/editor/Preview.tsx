@@ -93,13 +93,11 @@ export function Preview({ pack, target, reveal, canReveal, noRevealHint, label, 
             </button>
           </div>
         ) : (
-          <span className="hint" style={{ margin: 0 }}>
-            {noRevealHint}
-          </span>
+          <span className="hint">{noRevealHint}</span>
         )}
         {playHref ? (
           <a className="btn sm" href={playHref} target="_blank" rel="noopener">
-            ▶ 이 장부터 진행
+            이 장부터 진행
           </a>
         ) : null}
       </div>

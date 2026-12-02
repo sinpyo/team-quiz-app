@@ -1,5 +1,7 @@
 'use client';
 
+import { ROUND_COLORS, roundColor } from '@/lib/colors';
+import { vars } from '@/lib/css';
 import type { PreviewTarget } from '@/lib/previewTarget';
 import type { Pack, Question } from '@/lib/types';
 import type { Zone } from './blocks';
@@ -29,7 +31,6 @@ export function CoverPane({ pack, onSet, onFocusTarget, onAddStep, onDelStep, on
   const ch = pack.cheer || {};
   const st = pack.stop || {};
   const f = pack.finale || {};
-  const noteStyle = { fontStyle: 'normal' as const, textTransform: 'none' as const, letterSpacing: 0 };
   const watch = (type: 'cover' | 'cheer' | 'stop' | 'finale') => ({
     onFocusCapture: () => onFocusTarget({ type }),
     onPointerDown: () => onFocusTarget({ type }),
@@ -38,38 +39,39 @@ export function CoverPane({ pack, onSet, onFocusTarget, onAddStep, onDelStep, on
   return (
     <>
       <div className="card" {...watch('cover')}>
-        <h2>표지</h2>
+        <div className="card-h">
+          <h2>표지</h2>
+        </div>
         <div className="grid two">
           <Field label="제목">
             <Text path="title" value={pack.title || ''} onSet={onSet} />
           </Field>
-          <Field label="작은 머리글" hint="제목 위 빨간 글씨">
+          <Field label="작은 머리글" hint="제목 위 작은 글씨">
             <Text path="kicker" value={pack.kicker || ''} onSet={onSet} />
           </Field>
-        </div>
-        <div className="grid two" style={{ marginTop: '.7rem' }}>
           <Field label="한 줄 설명">
             <Text path="lede" value={pack.lede || ''} onSet={onSet} />
           </Field>
-          <Field label="제목 위 그림" hint="이모티콘 하나 · 비우면 안 나옵니다">
-            <Text path="face" value={pack.face || ''} onSet={onSet} big />
+          <Field label="제목 위 그림" hint="이모티콘 하나, 없어도 됩니다">
+            <Text path="face" value={pack.face || ''} onSet={onSet} />
           </Field>
         </div>
       </div>
 
       <div className="card" {...watch('cheer')}>
-        <h2>
-          표지 다음 장 <em style={noteStyle}>— 다 비우면 이 장은 안 나옵니다</em>
-        </h2>
-        <div className="grid two">
-          <Field label="작은 머리글">
-            <Text path="cheer.kicker" value={ch.kicker || ''} onSet={onSet} />
-          </Field>
-          <Field label="큰 글씨" hint="예: 다 같이 한 잔!">
-            <Text path="cheer.head" value={ch.head || ''} onSet={onSet} />
-          </Field>
+        <div className="card-h">
+          <h2>표지 다음 장</h2>
         </div>
-        <div style={{ marginTop: '.7rem' }}>
+        <p className="sub">다 비우면 이 장은 나오지 않습니다</p>
+        <div className="grid">
+          <div className="grid two">
+            <Field label="작은 머리글">
+              <Text path="cheer.kicker" value={ch.kicker || ''} onSet={onSet} />
+            </Field>
+            <Field label="큰 글씨" hint="예: 다 같이 한 잔!">
+              <Text path="cheer.head" value={ch.head || ''} onSet={onSet} />
+            </Field>
+          </div>
           <Field label="아래 한 줄">
             <Text path="cheer.foot" value={ch.foot || ''} onSet={onSet} />
           </Field>
@@ -77,96 +79,126 @@ export function CoverPane({ pack, onSet, onFocusTarget, onAddStep, onDelStep, on
       </div>
 
       <div className="card" {...watch('stop')}>
-        <h2>
-          규칙 장 <em style={noteStyle}>— 다 비우면 이 장은 안 나옵니다</em>
-        </h2>
-        <div className="grid two">
-          <Field label="작은 머리글">
-            <Text path="stop.kicker" value={st.kicker || ''} onSet={onSet} />
-          </Field>
-          <Field label="제목" hint="예: 스톱워치">
-            <Text path="stop.head" value={st.head || ''} onSet={onSet} />
-          </Field>
+        <div className="card-h">
+          <h2>규칙 장</h2>
         </div>
-        <div style={{ marginTop: '.7rem' }}>
+        <p className="sub">다 비우면 이 장은 나오지 않습니다</p>
+        <div className="grid">
+          <div className="grid two">
+            <Field label="작은 머리글">
+              <Text path="stop.kicker" value={st.kicker || ''} onSet={onSet} />
+            </Field>
+            <Field label="제목" hint="예: 스톱워치">
+              <Text path="stop.head" value={st.head || ''} onSet={onSet} />
+            </Field>
+          </div>
           <Field label="한 줄 설명">
             <Text path="stop.sub" value={st.sub || ''} onSet={onSet} />
           </Field>
         </div>
-        <h2 style={{ marginTop: '1rem' }}>차례대로 적는 규칙</h2>
+        <h3>차례대로 적는 규칙</h3>
         <div className="grid">
           {(st.steps || []).map((it, i) => (
-            <div className="row" key={i} style={{ gap: '.5rem', alignItems: 'flex-end' }}>
-              <div style={{ flex: 1, minWidth: '12rem' }}>
+            <div className="step-row" key={i}>
+              <div className="grow">
                 <Field label={`${i + 1}번`}>
                   <Text path={`stop.steps.${i}.text`} value={it.text || ''} onSet={onSet} />
                 </Field>
               </div>
-              <label className="f" style={{ flex: 'none' }}>
-                <span>강조</span>
-                <input
-                  type="checkbox"
-                  checked={!!it.hot}
-                  onChange={(e) => onHot(i, e.target.checked)}
-                  style={{ width: '1.2rem', height: '1.2rem' }}
-                />
+              <label className="check">
+                <input type="checkbox" checked={!!it.hot} onChange={(e) => onHot(i, e.target.checked)} />
+                강조
               </label>
-              <button className="btn sm danger" type="button" onClick={() => onDelStep(i)}>
-                ✕
+              <button className="btn sm text danger" type="button" aria-label={`${i + 1}번 규칙 삭제`} onClick={() => onDelStep(i)}>
+                삭제
               </button>
             </div>
           ))}
+          <button className="btn sm secondary" type="button" onClick={onAddStep}>
+            + 규칙 추가
+          </button>
         </div>
-        <button className="btn sm" type="button" style={{ marginTop: '.6rem' }} onClick={onAddStep}>
-          + 규칙 추가
-        </button>
       </div>
 
       <div className="card" {...watch('finale')}>
-        <h2>마지막 장</h2>
-        <div className="grid two">
-          <Field label="작은 머리글">
-            <Text path="finale.kicker" value={f.kicker || ''} onSet={onSet} />
-          </Field>
-          <Field label="제목">
-            <Text path="finale.head" value={f.head || ''} onSet={onSet} />
-          </Field>
+        <div className="card-h">
+          <h2>마지막 장</h2>
         </div>
-        <div style={{ marginTop: '.7rem' }}>
+        <div className="grid">
+          <div className="grid two">
+            <Field label="작은 머리글">
+              <Text path="finale.kicker" value={f.kicker || ''} onSet={onSet} />
+            </Field>
+            <Field label="제목">
+              <Text path="finale.head" value={f.head || ''} onSet={onSet} />
+            </Field>
+          </div>
           <Field label="맺음말">
             <Text path="finale.foot" value={f.foot || ''} onSet={onSet} />
           </Field>
         </div>
-        <h2 style={{ marginTop: '1rem' }}>다음에 할 게임</h2>
+        <h3>다음에 할 게임</h3>
         <div className="grid">
           {(f.cards || []).map((c, i) => (
-            <div className="row" key={i} style={{ gap: '.5rem', alignItems: 'flex-end' }}>
-              <div style={{ width: '4.5rem' }}>
+            <div className="step-row" key={i}>
+              <div className="face">
                 <Field label="그림">
-                  <Text path={`finale.cards.${i}.face`} value={c.face || ''} onSet={onSet} big />
+                  <Text path={`finale.cards.${i}.face`} value={c.face || ''} onSet={onSet} />
                 </Field>
               </div>
-              <div style={{ flex: 1, minWidth: '8rem' }}>
+              <div className="grow">
                 <Field label="이름">
                   <Text path={`finale.cards.${i}.name`} value={c.name || ''} onSet={onSet} />
                 </Field>
               </div>
-              <div style={{ flex: 2, minWidth: '10rem' }}>
+              <div className="grow x2">
                 <Field label="설명">
                   <Text path={`finale.cards.${i}.desc`} value={c.desc || ''} onSet={onSet} />
                 </Field>
               </div>
-              <button className="btn sm danger" type="button" onClick={() => onDelCard(i)}>
-                ✕
+              <button className="btn sm text danger" type="button" aria-label={`${i + 1}번 게임 삭제`} onClick={() => onDelCard(i)}>
+                삭제
               </button>
             </div>
           ))}
+          <button className="btn sm secondary" type="button" onClick={onAddCard}>
+            + 게임 추가
+          </button>
         </div>
-        <button className="btn sm" type="button" style={{ marginTop: '.6rem' }} onClick={onAddCard}>
-          + 게임 추가
-        </button>
       </div>
     </>
+  );
+}
+
+/* ── 라운드 색 고르기 ─────────────────────────────── */
+
+/** KRDS 색 16가지 중에서 고릅니다. 다른 색이 필요하면 맨 끝 칸에서 직접 고를 수 있습니다
+    (너무 밝은 색은 흰 바탕에서 읽히도록 화면에 그릴 때 알아서 어둡게 합니다) */
+function ColorPicker({ path, value, onSet }: { path: string; value: string; onSet: (path: string, raw: string) => void }) {
+  const cur = roundColor(value);
+  const custom = !ROUND_COLORS.some((c) => c.hex === cur);
+  return (
+    <div className="field">
+      <span>색</span>
+      <div className="swatches" role="radiogroup" aria-label="라운드 색">
+        {ROUND_COLORS.map((c) => (
+          <button
+            key={c.hex}
+            type="button"
+            role="radio"
+            aria-checked={c.hex === cur}
+            aria-label={c.name}
+            title={c.name}
+            style={vars({ '--sw': c.hex })}
+            onClick={() => onSet(path, c.hex)}
+          />
+        ))}
+        <label className={'custom' + (custom ? ' on' : '')} title="직접 고르기" style={vars({ '--sw': cur })}>
+          <input type="color" value={cur} aria-label="색 직접 고르기" onChange={(e) => onSet(path, e.target.value)} />
+          직접
+        </label>
+      </div>
+    </div>
   );
 }
 
@@ -204,43 +236,37 @@ export function RoundPane(props: RoundProps) {
   return (
     <>
       <div className="card" {...watchRound}>
-        <div className="row" style={{ justifyContent: 'space-between', marginBottom: '.7rem' }}>
-          <h2 style={{ margin: 0 }}>
-            라운드 {ri + 1} <em className="kind">{qs.length ? `문제 ${qs.length}개` : '게임 한 장'}</em>
+        <div className="card-h">
+          <h2>
+            라운드 {ri + 1}
+            <span className="badge">{qs.length ? `문제 ${qs.length}개` : '게임 한 장'}</span>
           </h2>
-          <div className="qtools">
-            <button className="btn sm" type="button" title="위로" onClick={() => onMoveRound(-1)}>↑</button>
-            <button className="btn sm" type="button" title="아래로" onClick={() => onMoveRound(1)}>↓</button>
-            <button className="btn sm danger" type="button" onClick={onDelRound}>
+          <div className="tools">
+            <button className="btn sm icon text" type="button" title="위로 옮기기" aria-label="라운드 위로 옮기기" onClick={() => onMoveRound(-1)}>
+              ↑
+            </button>
+            <button className="btn sm icon text" type="button" title="아래로 옮기기" aria-label="라운드 아래로 옮기기" onClick={() => onMoveRound(1)}>
+              ↓
+            </button>
+            <button className="btn sm text danger" type="button" onClick={onDelRound}>
               라운드 삭제
             </button>
           </div>
         </div>
 
-        <div className="grid two">
-          <Field label="라운드 이름">
-            <Text path={`rounds.${ri}.t`} value={r.t || ''} onSet={onSet} />
-          </Field>
-          <label className="f">
-            <span>색</span>
-            <span className="swatch">
-              <input type="color" value={r.c || '#9a8db6'} onChange={(e) => onSet(`rounds.${ri}.c`, e.target.value)} />
-              <Text path={`rounds.${ri}.c`} value={r.c || ''} onSet={onSet} />
-            </span>
-          </label>
-        </div>
-
-        <div style={{ marginTop: '.7rem' }}>
-          <Field label="꼬리표" hint="이름 위 작은 글씨 · 없어도 됩니다">
-            <Text path={`rounds.${ri}.tag`} value={r.tag || ''} onSet={onSet} />
-          </Field>
-        </div>
-        <div style={{ marginTop: '.7rem' }}>
+        <div className="grid">
+          <div className="grid two">
+            <Field label="라운드 이름">
+              <Text path={`rounds.${ri}.t`} value={r.t || ''} onSet={onSet} />
+            </Field>
+            <Field label="꼬리표" hint="이름 위 작은 글씨. 없어도 됩니다">
+              <Text path={`rounds.${ri}.tag`} value={r.tag || ''} onSet={onSet} />
+            </Field>
+          </div>
+          <ColorPicker path={`rounds.${ri}.c`} value={r.c || ''} onSet={onSet} />
           <Field label="하는 방법" hint="라운드 표지에 나옵니다">
             <Area path={`rounds.${ri}.how`} value={r.how || ''} onSet={onSet} rows={3} />
           </Field>
-        </div>
-        <div style={{ marginTop: '.7rem' }}>
           <Field label="벌칙">
             <Text path={`rounds.${ri}.pen`} value={r.pen || ''} onSet={onSet} />
           </Field>
@@ -249,11 +275,9 @@ export function RoundPane(props: RoundProps) {
 
       {qs.length ? (
         <>
-          <div className="row" style={{ justifyContent: 'space-between', margin: '0 .2rem .5rem' }}>
-            <h2 style={{ margin: 0 }}>문제 {qs.length}개</h2>
-            <span className="hint" style={{ margin: 0 }}>
-              문제를 누르면 펼쳐집니다
-            </span>
+          <div className="list-h">
+            <h2>문제 {qs.length}개</h2>
+            <span>문제를 누르면 펼쳐집니다</span>
           </div>
           {qs.map((it, i) => (
             <QuestionCard
@@ -275,20 +299,22 @@ export function RoundPane(props: RoundProps) {
             />
           ))}
           <div className="addbar">
-            <button className="btn" type="button" onClick={onAddSame}>
+            <button className="btn sm secondary" type="button" onClick={onAddSame}>
               + 같은 모양으로 문제 추가
             </button>
-            <button className="btn" type="button" onClick={() => onAddPreset()}>
-              + 다른 유형으로 추가…
+            <button className="btn sm" type="button" onClick={() => onAddPreset()}>
+              다른 유형으로 추가
             </button>
           </div>
         </>
       ) : (
         <div className="card solo-card">
-          <h2>지금은 &lsquo;게임 한 장&rsquo; 라운드입니다</h2>
-          <p className="hint" style={{ marginTop: 0 }}>
-            위에 적은 이름 · 하는 방법 · 벌칙이 라운드 표지 한 장으로 나오고, 그 화면에서 이긴 팀을 고릅니다.
-            줄자 맞추기처럼 화면이 필요 없는 게임이면 이대로 두세요. 문제 화면이 필요하면 유형을 고르세요.
+          <div className="card-h">
+            <h2>지금은 &lsquo;게임 한 장&rsquo; 라운드입니다</h2>
+          </div>
+          <p className="sub">
+            위에 적은 이름, 하는 방법, 벌칙이 라운드 표지 한 장으로 나오고, 그 화면에서 이긴 팀을 고릅니다.
+            줄자 맞추기처럼 화면이 필요 없는 게임이면 이대로 두세요. 문제 화면이 필요하면 아래에서 유형을 고르세요.
           </p>
           <PresetGrid compact onPick={(p) => onAddPreset(p)} />
         </div>

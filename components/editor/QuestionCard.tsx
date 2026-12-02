@@ -11,12 +11,12 @@ import { parseYt } from './paths';
 const GLYPHS: { v: Glyph; n: string; ph: string }[] = [
   { v: 'cho', n: '초성', ph: '예: ㄱㅂㅈ' },
   { v: 'emoji', n: '이모티콘', ph: '예: 🐧🎬' },
-  { v: 'sym', n: '기호 · 글자', ph: '예: dB' },
+  { v: 'sym', n: '기호와 글자', ph: '예: dB' },
 ];
 
 const ZONES: { z: Zone; name: string; sub: string }[] = [
   { z: 'show', name: '문제 화면', sub: '넘기자마자 보이는 것' },
-  { z: 'answer', name: '정답', sub: '→ 를 한 번 더 누르면 열립니다' },
+  { z: 'answer', name: '정답', sub: '→ 키를 한 번 더 누르면 열립니다' },
 ];
 
 interface Props {
@@ -40,12 +40,9 @@ function Shell({ def, onRemove, children }: { def: BlockDef; onRemove: () => voi
   return (
     <div className="blk" data-blk={def.id}>
       <div className="blk-h">
-        <span className="ic" aria-hidden="true">
-          {def.icon}
-        </span>
         <b>{def.name}</b>
-        <button type="button" className="x" title="이 블록 빼기" aria-label={def.name + ' 빼기'} onClick={onRemove}>
-          ✕
+        <button type="button" className="btn xs text" aria-label={def.name + ' 블록 빼기'} onClick={onRemove}>
+          빼기
         </button>
       </div>
       {children}
@@ -57,12 +54,11 @@ export function QuestionCard(props: Props) {
   const { it, i, ri, open, onToggle, onPut, onPatch, onMove, onDup, onDel, onFocusZone } = props;
   const p = `rounds.${ri}.q.${i}.`;
   const peek = peekOf(it);
-  const icons = BLOCKS.filter((b) => b.has(it)).map((b) => b.icon);
 
   const body = (id: BlockId): ReactNode => {
     switch (id) {
       case 'tag':
-        return <Text path={p + 'tag'} value={it.tag ?? ''} onSet={onPut} placeholder="예: BONUS" />;
+        return <Text path={p + 'tag'} value={it.tag ?? ''} onSet={onPut} placeholder="예: 보너스" />;
       case 'glyph': {
         const k = it.k ?? 'cho';
         const spec = GLYPHS.find((x) => x.v === k)!;
@@ -82,16 +78,13 @@ export function QuestionCard(props: Props) {
                 </button>
               ))}
             </div>
-            <div className="row" style={{ gap: '.5rem', alignItems: 'stretch' }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <Text path={p + 'g'} value={it.g ?? ''} onSet={onPut} big placeholder={spec.ph} />
-              </div>
+            <div className="glyph-row">
+              <Text path={p + 'g'} value={it.g ?? ''} onSet={onPut} big placeholder={spec.ph} />
               <select
                 aria-label="글자 크기"
                 title="글자 크기"
                 value={it.size || ''}
                 onChange={(e) => onPut(p + 'size', e.target.value || undefined)}
-                style={{ width: 'auto' }}
               >
                 <option value="">크기 자동</option>
                 <option value="md">조금 작게</option>
@@ -105,22 +98,20 @@ export function QuestionCard(props: Props) {
         const thumb = it.art || (it.yt && it.yt.length === 11 ? `https://img.youtube.com/vi/${it.yt}/hqdefault.jpg` : '');
         return (
           <>
-            <div className="row" style={{ gap: '.6rem', alignItems: 'center', flexWrap: 'nowrap' }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <input
-                  type="text"
-                  value={it.yt ?? ''}
-                  placeholder="유튜브 주소를 그대로 붙여 넣으세요"
-                  onChange={(e) => onPut(p + 'yt', parseYt(e.target.value))}
-                />
-              </div>
+            <div className="song-row">
+              <input
+                type="text"
+                value={it.yt ?? ''}
+                placeholder="유튜브 주소를 그대로 붙여 넣으세요"
+                onChange={(e) => onPut(p + 'yt', parseYt(e.target.value))}
+              />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {thumb ? <img className="thumb" src={thumb} alt="앨범 사진" /> : null}
             </div>
             <p className="hint">
               {it.art ? (
                 <>
-                  직접 넣은 앨범 사진을 씁니다 ·{' '}
+                  직접 넣은 앨범 사진을 씁니다.{' '}
                   <button type="button" className="linkish" onClick={() => onPatch(i, (q) => ({ ...q, art: undefined }))}>
                     유튜브 표지로 바꾸기
                   </button>
@@ -178,20 +169,25 @@ export function QuestionCard(props: Props) {
     <div className="qcard" data-open={open ? 1 : 0} data-qid={it.id}>
       <div className="qrow">
         <button className="qhead" type="button" onClick={onToggle} aria-expanded={open}>
-          <span className="no">{it.tag ? it.tag : 'Q' + (i + 1)}</span>
+          <span className="badge">{it.tag || i + 1}</span>
           <span className="peek">
-            {peek || <span className="none">(빈 문제)</span>}
-            {it.a ? <s> — {it.a}</s> : null}
-          </span>
-          <span className="kinds" aria-hidden="true">
-            {icons.join('')}
+            {peek || <span className="none">빈 문제</span>}
+            {it.a ? <s>정답 {it.a}</s> : null}
           </span>
         </button>
         <div className="qtools">
-          <button className="btn sm" type="button" title="위로" onClick={() => onMove(i, -1)}>↑</button>
-          <button className="btn sm" type="button" title="아래로" onClick={() => onMove(i, 1)}>↓</button>
-          <button className="btn sm" type="button" title="복제" onClick={() => onDup(i)}>⧉</button>
-          <button className="btn sm danger" type="button" title="삭제" onClick={() => onDel(i)}>✕</button>
+          <button className="btn xs icon text" type="button" title="위로 옮기기" aria-label={`${i + 1}번 문제 위로 옮기기`} onClick={() => onMove(i, -1)}>
+            ↑
+          </button>
+          <button className="btn xs icon text" type="button" title="아래로 옮기기" aria-label={`${i + 1}번 문제 아래로 옮기기`} onClick={() => onMove(i, 1)}>
+            ↓
+          </button>
+          <button className="btn xs text" type="button" aria-label={`${i + 1}번 문제 복제`} onClick={() => onDup(i)}>
+            복제
+          </button>
+          <button className="btn xs text danger" type="button" aria-label={`${i + 1}번 문제 삭제`} onClick={() => onDel(i)}>
+            삭제
+          </button>
         </div>
       </div>
 
@@ -222,8 +218,8 @@ export function QuestionCard(props: Props) {
                 {missing.length ? (
                   <div className="chips">
                     {missing.map((b) => (
-                      <button key={b.id} type="button" className="chip" title={b.hint} onClick={() => onPatch(i, b.add)}>
-                        <span aria-hidden="true">{b.icon}</span> {b.name}
+                      <button key={b.id} type="button" className="btn xs" title={b.hint} onClick={() => onPatch(i, b.add)}>
+                        + {b.name}
                       </button>
                     ))}
                   </div>

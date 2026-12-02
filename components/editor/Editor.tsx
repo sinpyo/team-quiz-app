@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { buildSlides, hasAnswer } from '@/lib/buildSlides';
+import { BRAND, roundColor } from '@/lib/colors';
 import { newItemId } from '@/lib/ids';
 import { findSlide, type PreviewTarget } from '@/lib/previewTarget';
 import type { PackKind } from '@/lib/schema';
 import { LS, drop } from '@/lib/storage';
 import type { Pack, Question } from '@/lib/types';
 
+import { MoreMenu } from '../MoreMenu';
 import { saveAsTemplate } from '../saveAsTemplate';
 import type { Zone } from './blocks';
 import { CoverPane, RoundPane } from './Panes';
@@ -446,63 +448,61 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
   const where =
     sel === 'cover'
       ? '표지와 앞뒤 장의 글을 고칩니다'
-      : `${ri + 1}번째 라운드 · ${(rounds[ri]?.q || []).length ? `문제 ${(rounds[ri]?.q || []).length}개` : '게임 한 장'}`;
+      : `${ri + 1}번째 라운드 (${(rounds[ri]?.q || []).length ? `문제 ${(rounds[ri]?.q || []).length}개` : '게임 한 장'})`;
   const isTpl = kind === 'template';
+  const bad = state === 'error' || state === 'conflict';
 
   return (
     <div className="ed">
       <header className="top">
-        <a className="btn sm quiet" href={isTpl ? '/templates/' + packId : '/'}>
+        <a className="btn sm text" href={isTpl ? '/templates/' + packId : '/'}>
           ← {isTpl ? '템플릿' : '처음으로'}
         </a>
         <h1>
-          {isTpl ? <span className="tpl-tag">템플릿</span> : null}
+          {isTpl ? <span className="badge primary">템플릿</span> : null}
           {pack.title || title}
           <small>
-            {where} · <b style={{ color: state === 'error' || state === 'conflict' ? '#ff6b81' : 'inherit' }}>{label[state]}</b>
+            {where}
+            <b className={bad ? 'bad' : undefined}>{label[state]}</b>
           </small>
         </h1>
         <button className="btn sm" type="button" title="되돌리기 (Ctrl+Z)" onClick={undo} disabled={!canUndo}>
-          ↶ 되돌리기
+          되돌리기
         </button>
-        <details className="more-menu">
-          <summary className="btn" title="더 보기">
-            ⋯
-          </summary>
-          <div className="menu-pop">
+        <MoreMenu>
+            {!isTpl ? (
+              <button type="button" onClick={toTemplate} disabled={savingTpl}>
+                {savingTpl ? '템플릿으로 저장하는 중…' : '템플릿으로 저장'}
+              </button>
+            ) : null}
             <button type="button" onClick={exportPack}>
-              ⬇ 파일로 내보내기 (.json)
+              파일로 내보내기 (.json)
             </button>
             <button type="button" onClick={() => fileRef.current?.click()}>
-              ⬆ 파일에서 불러오기
+              파일에서 불러오기
             </button>
+            <hr />
             <button type="button" className="danger" onClick={wipeLocal}>
-              이 브라우저의 점수 · 팀 이름 지우기
+              이 브라우저의 점수와 팀 이름 지우기
             </button>
-          </div>
-        </details>
-        {!isTpl ? (
-          <button className="btn" type="button" onClick={toTemplate} disabled={savingTpl}>
-            📑 템플릿으로 저장
-          </button>
-        ) : null}
+        </MoreMenu>
         {!isTpl && mine ? (
-          <a className="btn" href={'/share/' + packId}>
-            🔗 공유
+          <a className="btn sm" href={'/share/' + packId}>
+            공유
           </a>
         ) : null}
-        <a className="btn go" href={'/play/' + viewToken} target="_blank" rel="noopener">
-          ▶ 퀴즈 열기
+        <a className="btn sm primary" href={'/play/' + viewToken} target="_blank" rel="noopener">
+          퀴즈 열기
         </a>
       </header>
 
       {state === 'conflict' ? (
-        <p className="conflict">
-          다른 사람이 방금 이 {isTpl ? '템플릿' : '문제집'}을 고쳤습니다. 덮어쓰지 않으려고 저장을 멈췄습니다 —{' '}
-          <button className="btn sm" type="button" onClick={() => window.location.reload()}>
+        <p className="conflict warn">
+          다른 사람이 방금 이 {isTpl ? '템플릿' : '문제집'}을 고쳤습니다. 덮어쓰지 않으려고 저장을 멈췄습니다.{' '}
+          <button className="btn xs" type="button" onClick={() => window.location.reload()}>
             새로고침
           </button>{' '}
-          해서 최신 내용을 받아주세요. (지금 화면의 내용은 <b>⋯ → 파일로 내보내기</b> 로 먼저 챙겨두실 수 있습니다.)
+          해서 최신 내용을 받아 주세요. 지금 화면의 내용은 <b>더 보기 → 파일로 내보내기</b>로 먼저 챙겨 둘 수 있습니다.
         </p>
       ) : null}
 
@@ -515,8 +515,8 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
               type="button"
               onClick={() => setSel('cover')}
             >
-              <i style={{ ['--dot' as string]: '#ff4d5e' }} />
-              <b>표지 · 앞뒤 장</b>
+              <i style={{ ['--dot' as string]: BRAND }} />
+              <b>표지와 앞뒤 장</b>
             </button>
           </div>
           <h2>라운드</h2>
@@ -528,7 +528,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
                 type="button"
                 onClick={() => setSel(i)}
               >
-                <i style={{ ['--dot' as string]: r.c || '#9a8db6' }} />
+                <i style={{ ['--dot' as string]: roundColor(r.c) }} />
                 <b>
                   {i + 1}. {r.t}
                 </b>
@@ -536,7 +536,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
               </button>
             ))}
           </div>
-          <button className="btn sm add-round" type="button" onClick={() => setPicker('round')}>
+          <button className="btn sm secondary add-round" type="button" onClick={() => setPicker('round')}>
             + 라운드 추가
           </button>
         </aside>
@@ -608,7 +608,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
           e.target.value = '';
         }}
       />
-      <div id="toast" role="status" className={toastMsg ? 'on' : undefined}>
+      <div role="status" className={'toast' + (toastMsg ? ' on' : '')}>
         {toastMsg}
       </div>
     </div>

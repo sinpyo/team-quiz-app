@@ -87,7 +87,7 @@ export default async function InvitePage({ params }: Props) {
             <p className="warn">구글 로그인이 아직 준비되지 않았습니다.</p>
           )}
           {fakeLoginOn() ? (
-            <a className="btn quiet" href={'/api/auth/dev?who=손님&next=' + next}>
+            <a className="btn text" href={'/api/auth/dev?who=손님&next=' + next}>
               (개발용) 그냥 들어가기
             </a>
           ) : null}

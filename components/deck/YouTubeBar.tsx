@@ -239,20 +239,20 @@ export function YouTubeBar({ videoId, songKey, onRelink, onToast, ref }: Props) 
               target="_blank"
               rel="noopener"
             >
-              ▶ 유튜브에서 열기
+              유튜브에서 열기
             </a>
             <span className="warn">여기서 바로 트는 게 막혀서, 새 탭으로 엽니다</span>
             <button type="button" className="quiet" title="이 곡의 유튜브 링크 바꾸기" onClick={() => act('link')}>
-              🔗
+              링크 바꾸기
             </button>
           </>
         ) : (
           <>
             <button type="button" className="play" onClick={() => act('toggle')}>
-              {playing ? '⏸ 일시정지' : '▶ 전주 재생'}
+              {playing ? '일시정지' : '노래 재생'}
             </button>
             <button type="button" onClick={() => act('restart')}>
-              ⏮ 처음부터
+              처음부터
             </button>
             <button type="button" onClick={() => act('back')}>
               −5초
@@ -262,7 +262,7 @@ export function YouTubeBar({ videoId, songKey, onRelink, onToast, ref }: Props) 
             </button>
             <span className="t">{clock(here ? at : 0)}</span>
             <button type="button" className="quiet" title="이 곡의 유튜브 링크 바꾸기" onClick={() => act('link')}>
-              🔗
+              링크 바꾸기
             </button>
           </>
         )}

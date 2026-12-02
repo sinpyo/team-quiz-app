@@ -7,10 +7,12 @@ interface Props {
   templateId: string;
   /** 사람이 만든 템플릿이면 그 번호 — 주인에게만 '지우기' 가 붙습니다 */
   deletable: boolean;
+  /** 만들기 단추와 지우기 단추 사이에 놓을 단추들 */
+  children?: React.ReactNode;
 }
 
 /** 템플릿 화면의 단추들. 시작하기는 로그인 전에도 누를 수 있고, 로그인하고 돌아오면 이어서 만듭니다 */
-export function TemplateActions({ templateId, deletable }: Props) {
+export function TemplateActions({ templateId, deletable, children }: Props) {
   const [busy, setBusy] = useState<'' | 'start' | 'del'>('');
   const [err, setErr] = useState('');
   const tried = useRef(false);
@@ -66,12 +68,13 @@ export function TemplateActions({ templateId, deletable }: Props) {
       <button type="button" className="btn primary" onClick={start} disabled={!!busy}>
         {busy === 'start' ? '만드는 중…' : '이 템플릿으로 문제집 만들기'}
       </button>
+      {children}
       {deletable ? (
-        <button type="button" className="btn danger quiet" onClick={remove} disabled={!!busy}>
+        <button type="button" className="btn text danger" onClick={remove} disabled={!!busy}>
           {busy === 'del' ? '지우는 중…' : '템플릿 지우기'}
         </button>
       ) : null}
-      {err ? <p className="warn" style={{ flexBasis: '100%' }}>{err}</p> : null}
+      {err ? <p className="warn">{err}</p> : null}
     </>
   );
 }

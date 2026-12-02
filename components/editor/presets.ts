@@ -1,12 +1,12 @@
 /* 문제 유형 — 블록을 미리 몇 개 쌓아 둔 출발점입니다.
    유형을 고른 뒤에도 블록은 마음대로 붙이고 뗄 수 있습니다. */
 
+import { ROUND_COLORS, roundColor } from '@/lib/colors';
 import { newItemId } from '@/lib/ids';
 import type { Question, Round } from '@/lib/types';
 
 export interface Preset {
   id: string;
-  icon: string;
   name: string;
   desc: string;
   /** 기본 문제집에서 이 유형을 쓴 라운드 */
@@ -19,7 +19,6 @@ export interface Preset {
 export const PRESETS: Preset[] = [
   {
     id: 'cho',
-    icon: 'ㄱㄴ',
     name: '초성',
     desc: '초성만 보고 맞히기',
     ex: 'ㅆㄴ → 써니',
@@ -28,7 +27,6 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'emoji',
-    icon: '😎',
     name: '이모티콘',
     desc: '이모티콘을 보고 맞히기',
     ex: '🥁🎼🩸 → 위플래쉬',
@@ -37,8 +35,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'sym',
-    icon: 'Ω',
-    name: '기호 · 글자',
+    name: '기호와 글자',
     desc: '기호나 짧은 글자가 무엇인지 맞히기',
     ex: 'lb → 파운드',
     make: () => ({ k: 'sym', g: '', a: '', note: '' }),
@@ -46,7 +43,6 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'text',
-    icon: '❓',
     name: '글 문제',
     desc: '문제를 읽고 답하기',
     ex: '상식 퀴즈',
@@ -55,7 +51,6 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'choice',
-    icon: '🔢',
     name: '보기 고르기',
     desc: '보기 중에서 정답 고르기',
     make: () => ({ q: '', opts: ['', '', ''], a: '' }),
@@ -63,7 +58,6 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'song',
-    icon: '🎵',
     name: '노래',
     desc: '유튜브로 전주를 들려주고 맞히기',
     ex: '전주 듣고 노래 맞추기',
@@ -75,16 +69,14 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'table',
-    icon: '📋',
     name: '표로 정답',
-    desc: '정답을 이름 · 설명처럼 여러 줄로 풀어 주기',
+    desc: '정답을 이름과 설명처럼 여러 줄로 풀어 주기',
     ex: '아이콘 빨리 찾기',
     make: () => ({ k: 'emoji', g: '', s: '', list: [['이름', ''], ['설명', '']] }),
     round: { t: '아이콘 빨리 찾기', how: '화면에 뜬 아이콘을 각자 휴대폰에서 찾아 먼저 보여주기' },
   },
   {
     id: 'relay',
-    icon: '🎧',
     name: '이어 듣기',
     desc: '긴 문제를 나눠 읽고, 정답과 함께 원문 공개',
     ex: '문제 이어 듣기',
@@ -103,16 +95,14 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'mission',
-    icon: '🎯',
     name: '미션 화면',
     desc: '정답 없이 할 일만 크게 띄우기',
-    ex: '절반 무게로 자르기 · 그림 이어그리기',
+    ex: '절반 무게로 자르기, 그림 이어그리기',
     make: () => ({ k: 'emoji', g: '🎯', q: '', s: '' }),
     round: { t: '미션 게임', how: '' },
   },
   {
     id: 'blank',
-    icon: '＋',
     name: '빈 문제',
     desc: '블록을 직접 골라 쌓기',
     make: () => ({}),
@@ -122,20 +112,17 @@ export const PRESETS: Preset[] = [
 
 /** '게임 한 장' — 문제 화면 없이 라운드 표지 한 장으로 하는 게임 */
 export const SOLO = {
-  icon: '🃏',
   name: '게임 한 장',
   desc: '설명과 벌칙이 적힌 라운드 표지 한 장으로 진행합니다. 그 화면에서 이긴 팀을 고릅니다',
-  ex: '줄자 cm 맞추기 · 양세찬 게임',
+  ex: '줄자 cm 맞추기, 양세찬 게임',
 };
 
-/** 라운드 색. 아직 안 쓴 색부터 고릅니다 */
-const PALETTE = [
-  '#ff5f8d', '#35e0d0', '#ffc93c', '#b388ff', '#ff8a3d', '#6ee787', '#4dabf7', '#ff6bd6',
-  '#d4e157', '#5ce1e6', '#ffa8a8', '#c0a3ff', '#ffd166', '#8ce99a', '#ff9f43', '#ff4d4d',
-];
+/** 라운드 색 — KRDS 색 16가지. 아직 안 쓴 색부터 고릅니다 */
+const PALETTE = ROUND_COLORS.map((c) => c.hex);
 
 export function nextColor(rounds: Round[]): string {
-  const used = new Set(rounds.map((r) => (r.c || '').toLowerCase()));
+  // 예전 형광 색으로 저장된 라운드도 화면에서는 KRDS 색으로 보이므로, 그 색을 쓴 것으로 칩니다
+  const used = new Set(rounds.map((r) => roundColor(r.c)));
   return PALETTE.find((c) => !used.has(c)) ?? PALETTE[rounds.length % PALETTE.length];
 }
 

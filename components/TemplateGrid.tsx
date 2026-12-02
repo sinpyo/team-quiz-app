@@ -46,8 +46,8 @@ export function TemplateGrid({ mine }: { mine: LibraryRow[] }) {
           <b>{c.title}</b>
           {c.desc ? <span className="desc">{c.desc}</span> : null}
           <span className="meta">
-            <em>{c.badge}</em>
-            {c.rounds}라운드 · {c.questions}문제
+            <span className={'badge' + (c.own ? ' primary' : '')}>{c.badge}</span>
+            {c.rounds}라운드, 문제 {c.questions}개
           </span>
         </a>
       ))}

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { buildSlides, hasAnswer, scoreKeyOf } from '@/lib/buildSlides';
+import { NEUTRAL } from '@/lib/colors';
 import { vars } from '@/lib/css';
 import { findSlide, type PreviewMessage } from '@/lib/previewTarget';
 import type { Team } from '@/lib/types';
@@ -45,11 +46,10 @@ export function PreviewStage() {
   if (at < 0) {
     return (
       <main id="deck">
-        <section className="slide pad on" style={vars({ '--accent': '#9a8db6' })}>
+        <section className="slide pad on" style={vars({ '--accent': NEUTRAL })}>
           <span />
-          <div className="cheer">
-            <span className="kicker">EMPTY</span>
-            <h2 style={{ fontSize: 'clamp(1.6rem, 6vh, 3rem)' }}>이 장은 비어 있습니다</h2>
+          <div className="cheer empty">
+            <h2>이 장은 비어 있습니다</h2>
             <p className="qsub">글을 하나라도 적으면 퀴즈에 이 장이 나타납니다</p>
           </div>
         </section>

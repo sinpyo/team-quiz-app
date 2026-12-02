@@ -31,7 +31,7 @@ const blankPack: Pack = {
   kicker: '팀 대항',
   lede: '',
   face: '🎲',
-  rounds: [{ id: 'r1', t: '첫 번째 라운드', c: '#ff5f8d', q: [] }],
+  rounds: [{ id: 'r1', t: '첫 번째 라운드', c: '#256ef4', q: [] }],
 };
 
 export const BUILTIN_TEMPLATES: BuiltinTemplate[] = [

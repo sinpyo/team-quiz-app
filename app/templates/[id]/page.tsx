@@ -47,27 +47,28 @@ export default async function TemplatePage({ params }: Props) {
             {face}
           </div>
           <div>
-            <span className="chip">{badge}</span>
+            <span className="badge primary">{badge}</span>
             <h1>{title}</h1>
             {desc ? <p>{desc}</p> : null}
             <p className="meta">
-              라운드 {rounds}개 · 문제 {questions}개
+              라운드 {rounds}개, 문제 {questions}개
             </p>
           </div>
         </header>
 
         <div className="row actions">
-          <TemplateActions templateId={id} deletable={t.source === 'db' && t.mine} />
-          <a className="btn" href={playHref} target="_blank" rel="noopener">
-            ▶ 미리 진행해 보기
-          </a>
-          {t.source === 'db' ? (
-            <a className="btn" href={'/edit/' + t.row.id}>
-              ✏️ 템플릿 고치기
+          <TemplateActions templateId={id} deletable={t.source === 'db' && t.mine}>
+            <a className="btn" href={playHref} target="_blank" rel="noopener">
+              미리 진행해 보기
             </a>
-          ) : null}
+            {t.source === 'db' ? (
+              <a className="btn" href={'/edit/' + t.row.id}>
+                템플릿 고치기
+              </a>
+            ) : null}
+          </TemplateActions>
         </div>
-        <p className="note" style={{ marginTop: '.6rem' }}>
+        <p className="note">
           문제집을 만들면 이 템플릿을 그대로 복사합니다. 복사한 문제집을 고쳐도 템플릿은 바뀌지 않습니다.
         </p>
 

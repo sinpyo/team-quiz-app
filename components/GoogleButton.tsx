@@ -1,6 +1,6 @@
 import { loginHref } from '@/lib/site';
 
-/** 구글 로그인 단추. 구글이 정한 모양(어두운 바탕용)을 따릅니다 */
+/** 구글 로그인 단추. 구글이 정한 모양(밝은 바탕용: 흰 바탕, 회색 테두리)을 따릅니다 */
 export function GoogleButton({ next, label = 'Google로 계속하기' }: { next?: string; label?: string }) {
   return (
     <a className="btn google" href={loginHref(next)}>

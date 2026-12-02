@@ -22,11 +22,11 @@ export function AcceptInvite({ token, title }: { token: string; title: string })
   return (
     <>
       {err ? <p className="warn">{err}</p> : null}
-      <div className="row" style={{ justifyContent: 'center' }}>
+      <div className="row">
         <button type="button" className="btn primary" onClick={accept} disabled={busy}>
           {busy ? '들어가는 중…' : `"${title}" 같이 만들기`}
         </button>
-        <a className="btn quiet" href="/">
+        <a className="btn text" href="/">
           그만두기
         </a>
       </div>

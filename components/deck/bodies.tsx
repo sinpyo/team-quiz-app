@@ -15,7 +15,7 @@ export function CoverBody({ pack, canEdit }: { pack: Pack; canEdit: boolean }) {
       {pack.lede ? <p className="lede">{pack.lede}</p> : null}
       <div className="keys">
         <span>
-          <kbd>→</kbd> 정답 공개 · 다음
+          <kbd>→</kbd> 정답 공개 / 다음
         </span>
         <span>
           <kbd>←</kbd> 이전
@@ -24,7 +24,7 @@ export function CoverBody({ pack, canEdit }: { pack: Pack; canEdit: boolean }) {
           <kbd>[</kbd> <kbd>]</kbd> 라운드 건너뛰기
         </span>
         <span>
-          <kbd>P</kbd> 노래 재생 · 멈춤
+          <kbd>P</kbd> 노래 재생 / 멈춤
         </span>
         <span>
           <kbd>F</kbd> 전체화면
@@ -61,19 +61,24 @@ export function CheerBody({ pack }: { pack: Pack }) {
 export function TocBody({
   rounds,
   roundStart,
+  always,
   onGo,
 }: {
   rounds: NumberedRound[];
   roundStart: Record<number, number>;
+  /** 처음부터 끝까지 같이 하는 게임 이름. 없으면 안내를 띄우지 않습니다 */
+  always?: string;
   onGo: (i: number) => void;
 }) {
   return (
     <div className="toc">
       <div className="toc-head">
         <h2>오늘의 순서</h2>
-        <span className="always">
-          <i>ALWAYS</i> 스톱워치는 처음부터 끝까지
-        </span>
+        {always ? (
+          <span className="always">
+            <i>상시</i> 처음부터 끝까지 {always}
+          </span>
+        ) : null}
       </div>
       <ol>
         {rounds.map((r) => (
@@ -155,62 +160,17 @@ export function TeamsBody({
 
 export function RoundBody({ r }: { r: NumberedRound }) {
   return (
-    <div
-      className="rcard"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        gap: 'clamp(.6rem,2vh,1.2rem)',
-      }}
-    >
-      <span
-        className="rnum"
-        style={{
-          fontFamily: 'var(--mono)',
-          fontSize: 'clamp(3.2rem,15vh,8.5rem)',
-          fontWeight: 800,
-          lineHeight: '.9',
-          letterSpacing: '-.04em',
-          color: 'var(--accent)',
-        }}
-      >
-        {String(r.n).padStart(2, '0')}
+    <div className="rcard">
+      <span className="rnum">
+        {r.n}
+        <small>라운드</small>
       </span>
       {r.tag ? <span className="kicker">{r.tag}</span> : null}
-      <h2 style={{ margin: 0, fontSize: 'clamp(1.7rem,6.2vh,3.8rem)', fontWeight: 800, letterSpacing: '-.035em' }}>
-        {r.t}
-      </h2>
-      {r.how ? (
-        <p
-          style={{
-            margin: 0,
-            maxWidth: '38ch',
-            fontSize: 'clamp(.9rem,2.3vh,1.2rem)',
-            lineHeight: 1.6,
-            color: 'var(--mute)',
-          }}
-        >
-          {r.how}
-        </p>
-      ) : null}
+      <h2>{r.t}</h2>
+      {r.how ? <p className="how">{r.how}</p> : null}
       {r.pen ? (
-        <span
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '.5em',
-            padding: '.55em 1.1em',
-            border: '1px solid color-mix(in oklab,var(--accent) 40%,transparent)',
-            borderRadius: '999px',
-            background: 'color-mix(in oklab,var(--accent) 10%,transparent)',
-            fontSize: 'clamp(.8rem,1.95vh,1.02rem)',
-            fontWeight: 700,
-          }}
-        >
-          🍺 {r.pen}
+        <span className="pen">
+          <b>벌칙</b> {r.pen}
         </span>
       ) : null}
     </div>
@@ -262,7 +222,7 @@ export function QuestionBody({ item, i }: { item: Question; i: number }) {
         <div className="qno tag">{item.tag}</div>
       ) : (
         <div className="qno">
-          <em>Q</em>
+          <em>문제</em>
           <b>{i}</b>
         </div>
       )}
@@ -275,7 +235,7 @@ export function QuestionBody({ item, i }: { item: Question; i: number }) {
         </figure>
       ) : item.artText ? (
         <figure className="art none">
-          <em>ALBUM</em>
+          <em>앨범</em>
           <span>{item.artText}</span>
         </figure>
       ) : null}

@@ -1,0 +1,49 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+
+interface Props {
+  label?: string;
+  /** 단추 크기 — KRDS xsmall(32px) / small(40px) */
+  size?: 'xs' | 'sm';
+  children: React.ReactNode;
+}
+
+/** '더 보기' 메뉴. 자주 안 쓰는 일을 한 단추 뒤에 모아 둡니다.
+    메뉴 밖을 누르거나 Esc 를 누르면 닫히고, 항목을 누르면 그 일을 하고 닫힙니다 */
+export function MoreMenu({ label = '더 보기', size = 'sm', children }: Props) {
+  const ref = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const el = ref.current;
+      if (el?.open && !el.contains(e.target as Node)) el.open = false;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      const el = ref.current;
+      if (e.key !== 'Escape' || !el?.open) return;
+      el.open = false;
+      el.querySelector('summary')?.focus();
+    };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
+  return (
+    <details className="more" ref={ref}>
+      <summary className={'btn ' + size}>{label}</summary>
+      <div
+        className="more-pop"
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest('a, button') && ref.current) ref.current.open = false;
+        }}
+      >
+        {children}
+      </div>
+    </details>
+  );
+}

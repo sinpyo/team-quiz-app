@@ -26,7 +26,7 @@
 | `/invite/<초대값>` | 편집 초대 받기 | 필요 |
 
 **보기와 편집은 아예 다른 길입니다.** 보기 링크에는 22자 무작위 값이 들어 있어
-그 값을 아는 사람만 열 수 있고, 열어도 고칠 수는 없습니다. 대신 `📄 내 문제집으로 복사`
+그 값을 아는 사람만 열 수 있고, 열어도 고칠 수는 없습니다. 대신 메뉴(`M`)의 `내 문제집으로 복사`
 로 자기 계정에 사본을 만들면 그때부터 마음껏 고칠 수 있습니다 — **원본은 안 바뀝니다.**
 
 권한은 전부 서버에서 확인합니다(`lib/perm.ts`). 화면에서 단추를 감추는 것은 보기
@@ -41,7 +41,7 @@
 
 - 템플릿을 고르면 라운드와 문제 · 정답을 펼쳐 볼 수 있고, `이 템플릿으로 문제집 만들기` 를 누르면
   **복사본**이 내 문제집으로 생겨 바로 고치는 화면으로 갑니다. 템플릿은 안 바뀝니다
-- 잘 만든 문제집은 `📑 템플릿으로 저장` 으로 **내 템플릿**이 됩니다. 다음 모임에 다시 꺼내 쓰면 됩니다
+- 잘 만든 문제집은 `더 보기 → 템플릿으로 저장` 으로 **내 템플릿**이 됩니다. 다음 모임에 다시 꺼내 쓰면 됩니다
 - 내 템플릿도 같은 고치기 화면에서 고칩니다
 
 문제집과 템플릿은 같은 표(`packs`)에 들어 있고 `kind` 칸('pack' / 'template')으로 나눕니다.
@@ -139,11 +139,57 @@ PKCE(가로챈 code 로 못 쓰게) · nonce(남의 토큰 끼워 넣기 막기)
 
 ---
 
+## 디자인 (KRDS)
+
+모든 화면의 글자 크기 · 굵기 · 줄 간격 · 여백 · 색은 **KRDS(대한민국 정부 디자인 시스템) v1.0.0** 값을 씁니다.
+글꼴은 **Pretendard** 하나입니다(`pretendard` 패키지의 dynamic subset — 화면에 필요한 글자 조각만 내려받습니다).
+
+- 값은 **`app/krds.css` 한 곳에만** 있습니다. 출처는 공식 저장소 `KRDS-uiux/krds-uiux` 의
+  `tokens/figma_token.json` 으로, Figma 커뮤니티 파일 `KRDS_v1.0.0` 에서 뽑은 값과 같습니다
+- KRDS 는 `1rem = 10px` 로 적고 이 앱은 `1rem = 16px` 그대로라, **px 이 같도록** 고쳐 적었습니다
+  (KRDS `1.7rem` = 17px = 앱 `1.0625rem`)
+- 새 값을 만들지 말고 KRDS 값에서 고르세요. 한눈에 보려면 **`/design`** 을 여세요
+
+| KRDS 이름 | 앱 변수 | 값 |
+|---|---|---|
+| font-family | `--krds-font` | Pretendard Variable |
+| font-weight regular / bold | `--krds-weight-regular` / `--krds-weight-bold` | 400 / 700 (이 둘만 씁니다) |
+| line-height | `--krds-line-height` | 1.5 |
+| display large / medium / small | `--krds-display-large` … `-small` | 60 / 44 / 36px · 767px 이하 44 / 32 / 28px |
+| heading xlarge … xxsmall | `--krds-heading-xlarge` … `-xxsmall` | 40 / 32 / 24 / 19 / 17 / 15px · 767px 이하 28 / 24 / 22 / 19 / 17 / 15px |
+| body large … xsmall | `--krds-body-large` … `-xsmall` | 19 / 17 / 15 / 13px |
+| label large … xsmall | `--krds-label-large` … `-xsmall` | 19 / 17 / 15 / 13px |
+| gap-1 … gap-12 | `--krds-gap-1` … `-12` | 2 / 4 / 8 / 12 / 16 / 20 / 24 / 32 / 40 / 48 / 64 / 80px |
+| padding-1 … padding-10 | `--krds-padding-1` … `-10` | 2 / 4 / 8 / 10 / 12 / 16 / 20 / 24 / 32 / 40px |
+| size-height-1 … 9 | `--krds-height-1` … `-9` | 8 / 16 / 20 / 24 / 32 / 40 / 48 / 56 / 64px |
+| radius xsmall … xlarge, max | `--krds-radius-xsmall` … `-xlarge`, `-max` | 2 / 4 / 6 / 8(medium-3) / 10 / 12px, 알약 |
+| light 기본 색 (primary · secondary · gray · point · danger · warning · success · information · graphic) | `--krds-primary-50` 처럼 `--krds-<색>-<단계>` | 공식 값 그대로 |
+| light 글자 basic / subtle / disabled / primary | `--krds-text-basic` / `-subtle` / `-disabled` / `-primary` | gray-90 / gray-70 / gray-40 / primary-60 |
+| light 바탕 · 테두리 · 구분선 | `--krds-surface-*` · `--krds-border-*` · `--krds-divider-*` | white, gray-5 · gray-20 / 30 / 60, primary-50 |
+| 단추 primary / secondary / tertiary / text | `.btn.primary` / `.secondary` / (기본) / `.text` | primary-50 채움 / primary-5 바탕 + primary-50 테두리 / gray-60 테두리 / 테두리 없음 |
+| 단추 xsmall / small / medium / large | `.btn.xs` / `.sm` / (기본) / `.lg` | 32 / 40 / 48 / 56px |
+| 입력칸 | `input` · `select` · `textarea` | 48px, gray-60 테두리 (문제 고치기 화면은 small 40px) |
+| 초점 표시 | `--krds-focus` | primary-50, 4px 링 |
+| 덮개 (모달 뒤) | `--krds-background-dim` | black 75% |
+
+**퀴즈 화면의 크기** — 화면 높이를 45칸으로 나눈 `--u` 를 단위로, KRDS 단계에 맞춰 곱해서 씁니다
+(`app/globals.css` 맨 위). 높이 720px 에서 `--u` 가 16px 이라 KRDS 크기와 똑같고, 1080px 이면 1.5배가 됩니다.
+4:3 처럼 좁은 화면은 가로 64칸에 맞춰 줄입니다. 초성 · 이모티콘 같은 큰 그림 글자만 예외입니다.
+문제 고치기 화면의 미리보기도 1280×720 이라 KRDS 크기 그대로입니다.
+
+**라운드 색** — `lib/colors.ts` 의 KRDS 50 · 60단계 16가지에서 고릅니다. 모두 흰 바탕에서 글자로 써도
+4.5:1 이상인 색입니다. 예전 형광색으로 저장된 문제집은 **그릴 때만** 짝지은 KRDS 색으로 바꿔 보여주고
+(저장된 값은 그대로), 직접 고른 색은 흰 바탕에서 읽힐 때까지 어둡게 해서 씁니다.
+라운드 색은 탭 · 문제 번호 · 정답 왼쪽 띠 · 라운드 표지 번호에만 씁니다.
+
+---
+
 ## 짜임새
 
 ```
 app/
-  base.css                색과 글꼴 — 모든 화면
+  krds.css                KRDS 값 (색 · 글자 · 간격 · 둥글기 · 높이) — 값은 여기에만
+  base.css                모든 화면의 바탕 (Pretendard · 흰 바탕 · 초점 표시)
   globals.css             퀴즈 화면 (인쇄 규칙 포함 — 손대지 마세요)
   ui.css                  목록 · 공유 · 초대  (.page 안쪽에만 걸립니다)
   editor.css              문제 고치기        (.ed 안쪽에만 걸립니다)
@@ -151,6 +197,7 @@ app/
   templates/[id] · templates/[id]/play
   play/demo · play/[token] · edit/[packId] · share/[packId] · invite/[token]
   preview                 문제 고치기 화면이 iframe 으로 띄우는 한 장짜리 미리보기
+  design                  KRDS 값을 한눈에 보는 확인 화면 (메뉴에는 없음)
   api/auth/{google,callback,logout,dev}
   api/packs (만들기: 템플릿에서 · 문제집에서 템플릿으로) · api/packs/[id] · api/packs/copy
   api/packs/[id]/invites · api/packs/[id]/editors/[userId] · api/invites/[token]
@@ -158,8 +205,10 @@ components/
   deck/                   퀴즈 화면 (PreviewStage 는 미리보기용 한 장)
   editor/                 문제 고치기 — blocks(블록) · presets(유형) · Picker · Preview · QuestionCard
   TemplateGrid · TemplateActions · PackOutline · PackList · SharePanel · AcceptInvite · GoogleButton
+  MoreMenu                '더 보기' 펼침 메뉴 · TokenValue  /design 에서 실제 값을 읽어 보여줌
 lib/
   types · defaultPack · templates · buildSlides · previewTarget · pack · storage · ids
+  colors                  라운드 색 16가지와 예전 색 → KRDS 색 바꾸기
   db · schema · auth · google · perm · library · site
 public/art/               앨범 사진 · public/sw.js  인터넷 없이 볼 수 있게 받아두는 일꾼
 drizzle/                  표를 만드는 SQL

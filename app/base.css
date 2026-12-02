@@ -1,30 +1,38 @@
-/* 모든 화면이 함께 쓰는 색과 글꼴.
-   퀴즈 화면만 쓰는 것은 globals.css 에 있습니다. */
-
-:root {
-  --ink: #14101c;
-  --ink-2: #1d1730;
-  --haze: #2c2344;
-  --paper: #f5eff8;
-  --mute: #9a8db6;
-  --accent: #ff5f8d;
-  --taegeuk-red: #ff4d5e;
-  --taegeuk-blue: #4d8cff;
-  --sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
-          'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
-  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, 'Roboto Mono', monospace;
-  --emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
-  --dock: 1.1rem;
-}
+/* 모든 화면이 함께 쓰는 바탕 규칙. 값은 krds.css 의 KRDS 값만 씁니다.
+   퀴즈 화면만 쓰는 것은 globals.css, 보통 화면은 ui.css, 문제 고치기는 editor.css 에 있습니다. */
 
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 
 body {
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--sans);
+  background: var(--krds-background-white);
+  color: var(--krds-text-basic);
+  font-family: var(--krds-font);
+  font-size: var(--krds-body-medium);
+  font-weight: var(--krds-weight-regular);
+  line-height: var(--krds-line-height);
+  letter-spacing: var(--krds-letter-spacing);
   word-break: keep-all;          /* 한글은 띄어쓰기에서만 줄바꿈 */
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
+}
+
+/* KRDS 는 제목과 강조만 굵게(700), 나머지는 보통(400)입니다 */
+h1, h2, h3, h4, h5, h6, b, strong { font-weight: var(--krds-weight-bold); }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+
+/* KRDS 초점 표시 — 흰 테두리 2px + 파란 테두리 4px. 마우스로 누를 때는 안 뜨고, 키보드로 옮길 때만 뜹니다 */
+:focus-visible {
+  outline: 2px solid var(--krds-gray-0);
+  outline-offset: 0;
+  box-shadow: var(--krds-focus);
+}
+
+::selection { background: var(--krds-secondary-50); color: var(--krds-gray-0); }
+
+/* 숫자 자리가 흔들리지 않게 — 고정폭 글꼴 대신 씁니다 */
+.num { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

@@ -43,7 +43,7 @@ export function StatsBody({ rounds, teams, scores, roundOfKey, onRestart, onClea
         <table>
           <thead>
             <tr>
-              <th style={{ textAlign: 'left' }}>라운드</th>
+              <th>라운드</th>
               {teams.map((t) => (
                 <th key={t.id}>{t.name}</th>
               ))}
@@ -58,7 +58,7 @@ export function StatsBody({ rounds, teams, scores, roundOfKey, onRestart, onClea
                 </th>
                 {teams.map((t) => (
                   <td key={t.id} className={cells[t.id] ? 'has' : ''}>
-                    {cells[t.id] || '·'}
+                    {cells[t.id] || '-'}
                   </td>
                 ))}
               </tr>
@@ -66,7 +66,7 @@ export function StatsBody({ rounds, teams, scores, roundOfKey, onRestart, onClea
           </tbody>
           <tfoot>
             <tr>
-              <th style={{ textAlign: 'left' }}>합계</th>
+              <th>합계</th>
               {teams.map((t) => (
                 <td key={t.id} className={totals[t.id] === best && best > 0 ? 'win' : ''}>
                   {totals[t.id]}
@@ -79,7 +79,7 @@ export function StatsBody({ rounds, teams, scores, roundOfKey, onRestart, onClea
       <p className="champ">
         {champs.length ? (
           <>
-            🏆 우승 — <em>{champs.join(' · ')}</em>
+            우승 <em>{champs.join(', ')}</em>
           </>
         ) : (
           '아직 기록된 점수가 없습니다'
@@ -87,7 +87,7 @@ export function StatsBody({ rounds, teams, scores, roundOfKey, onRestart, onClea
       </p>
       <div className="actions">
         <button type="button" className="primary" onClick={onRestart}>
-          ↺ 점수 지우고 처음부터
+          점수 지우고 처음부터
         </button>
         <button type="button" onClick={onClear}>
           점수만 지우기

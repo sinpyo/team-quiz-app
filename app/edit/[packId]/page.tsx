@@ -4,6 +4,8 @@ import { Editor } from '@/components/editor/Editor';
 import { currentUserId } from '@/lib/auth';
 import { packForEdit } from '@/lib/perm';
 import { loginHref } from '@/lib/site';
+// 순서가 중요합니다: 공통 부품(ui.css) 다음에 이 화면만의 배치(editor.css)
+import '../../ui.css';
 import '../../editor.css';
 
 export const dynamic = 'force-dynamic';

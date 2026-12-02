@@ -8,7 +8,7 @@ export function Answer({ item, open }: { item: Question; open: boolean }) {
   if (!item.a && !item.list && !item.note && !item.full) return null;
   return (
     <div className="answer" hidden={!open}>
-      <span className="alabel">ANSWER</span>
+      <span className="alabel">정답</span>
       {/* 이어 듣기 문제는 원래 문제 전문을 정답과 같이 보여줍니다 */}
       {item.full ? <p className="aquote">{item.full}</p> : null}
       {item.list ? (

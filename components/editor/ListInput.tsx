@@ -24,15 +24,15 @@ export function StringsInput({ value, addLabel, placeholder, onType, onShape }: 
           />
           <button
             type="button"
-            className="x"
-            aria-label="이 칸 빼기"
+            className="btn sm text"
+            aria-label={`${i + 1}번째 칸 빼기`}
             onClick={() => onShape(value.filter((_, k) => k !== i))}
           >
-            ✕
+            빼기
           </button>
         </div>
       ))}
-      <button type="button" className="add-row" onClick={() => onShape([...value, ''])}>
+      <button type="button" className="btn sm secondary" onClick={() => onShape([...value, ''])}>
         + {addLabel}
       </button>
     </div>
@@ -56,15 +56,15 @@ export function PairsInput({ value, onType, onShape }: PairsProps) {
           <input type="text" value={v} placeholder="내용" onChange={(e) => put(i, 1, e.target.value)} />
           <button
             type="button"
-            className="x"
-            aria-label="이 줄 빼기"
+            className="btn sm text"
+            aria-label={`${i + 1}번째 줄 빼기`}
             onClick={() => onShape(value.filter((_, n) => n !== i))}
           >
-            ✕
+            빼기
           </button>
         </div>
       ))}
-      <button type="button" className="add-row" onClick={() => onShape([...value, ['', '']])}>
+      <button type="button" className="btn sm secondary" onClick={() => onShape([...value, ['', '']])}>
         + 줄 추가
       </button>
     </div>

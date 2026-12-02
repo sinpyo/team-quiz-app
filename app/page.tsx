@@ -38,10 +38,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             <div className="row">
               {googleReady() ? <GoogleButton /> : null}
               <a className="btn" href="/play/demo">
-                ▶ 로그인 없이 해보기
+                로그인 없이 해 보기
               </a>
               {fakeLoginOn() ? (
-                <a className="btn quiet" href="/api/auth/dev?who=나">
+                <a className="btn text" href="/api/auth/dev?who=나">
                   (개발용) 그냥 들어가기
                 </a>
               ) : null}
@@ -70,8 +70,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {me.avatarUrl ? <img src={me.avatarUrl} alt="" referrerPolicy="no-referrer" /> : null}
             <form action="/api/auth/logout" method="post">
-              <button type="submit" className="btn quiet sm">
-                나가기
+              <button type="submit" className="btn sm text">
+                로그아웃
               </button>
             </form>
           </div>
@@ -94,10 +94,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ e
         </section>
 
         <p className="note">
-          {me.email ? <>{me.email} 로 들어와 있습니다 · </> : null}
-          <a className="back" href="/play/demo">
-            기본 문제집으로 그냥 해보기
-          </a>
+          {me.email ? <>{me.email}로 로그인했습니다. </> : null}
+          <a href="/play/demo">기본 문제집으로 그냥 해 보기</a>
         </p>
         <LegalLinks />
       </div>

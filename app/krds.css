@@ -1,0 +1,217 @@
+/* KRDS(대한민국 정부 디자인 시스템) v1.0.0 값.
+   출처: github.com/KRDS-uiux/krds-uiux 의 tokens/figma_token.json · resources/css/token/krds_tokens.css ·
+   resources/css/common/common.css — Figma 커뮤니티 파일 'KRDS_v1.0.0' 에서 뽑아 둔 값과 같습니다.
+
+   KRDS 는 html 글자 크기를 62.5%(1rem = 10px)로 두고 값을 적습니다.
+   이 앱은 1rem = 16px 그대로라, 같은 px 이 되도록 고쳐 적었습니다 (예: KRDS 1.7rem = 17px = 1.0625rem).
+   여기 없는 값을 새로 만들지 말고, 필요하면 KRDS 에서 골라 와 주세요. */
+
+:root {
+  /* ── 색: light 모드 기본 색 (primitive) ───────────── */
+  /* primary */
+  --krds-primary-5: #ecf2fe; --krds-primary-10: #d8e5fd; --krds-primary-20: #b1cefb; --krds-primary-30: #86aff9;
+  --krds-primary-40: #4c87f6; --krds-primary-50: #256ef4; --krds-primary-60: #0b50d0; --krds-primary-70: #083891;
+  --krds-primary-80: #052561; --krds-primary-90: #03163a; --krds-primary-95: #020f27;
+  /* secondary */
+  --krds-secondary-5: #eef2f7; --krds-secondary-10: #d6e0eb; --krds-secondary-20: #bacbde; --krds-secondary-30: #90b0d5;
+  --krds-secondary-40: #6b96c7; --krds-secondary-50: #346fb2; --krds-secondary-60: #1c589c; --krds-secondary-70: #063a74;
+  --krds-secondary-80: #052b57; --krds-secondary-90: #031f3f; --krds-secondary-95: #02162c;
+  /* gray */
+  --krds-gray-0: #ffffff; --krds-gray-5: #f4f5f6; --krds-gray-10: #e6e8ea; --krds-gray-20: #cdd1d5;
+  --krds-gray-30: #b1b8be; --krds-gray-40: #8a949e; --krds-gray-50: #6d7882; --krds-gray-60: #58616a;
+  --krds-gray-70: #464c53; --krds-gray-80: #33363d; --krds-gray-90: #1e2124; --krds-gray-95: #131416;
+  --krds-gray-100: #000000;
+  /* point */
+  --krds-point-5: #fbeff0; --krds-point-10: #f5d6d9; --krds-point-20: #ebadb2; --krds-point-30: #e0858c;
+  --krds-point-40: #d65c66; --krds-point-50: #d63d4a; --krds-point-60: #ab2b36; --krds-point-70: #7a1f26;
+  --krds-point-80: #521419; --krds-point-90: #310c0f; --krds-point-95: #21080a;
+  /* danger */
+  --krds-danger-5: #fdefec; --krds-danger-10: #fcdfd9; --krds-danger-20: #f7afa1; --krds-danger-30: #f48771;
+  --krds-danger-40: #f05f42; --krds-danger-50: #de3412; --krds-danger-60: #bd2c0f; --krds-danger-70: #8a240f;
+  --krds-danger-80: #5c180a; --krds-danger-90: #390d05; --krds-danger-95: #260903;
+  /* warning */
+  --krds-warning-5: #fff3db; --krds-warning-10: #ffe0a3; --krds-warning-20: #ffc95c; --krds-warning-30: #ffb114;
+  --krds-warning-40: #c78500; --krds-warning-50: #9e6a00; --krds-warning-60: #8a5c00; --krds-warning-70: #614100;
+  --krds-warning-80: #422c00; --krds-warning-90: #2e1f00; --krds-warning-95: #241800;
+  /* success */
+  --krds-success-5: #eaf6ec; --krds-success-10: #d8eedd; --krds-success-20: #a9dab4; --krds-success-30: #7ec88e;
+  --krds-success-40: #3fa654; --krds-success-50: #228738; --krds-success-60: #267337; --krds-success-70: #285d33;
+  --krds-success-80: #1f4727; --krds-success-90: #122b18; --krds-success-95: #0e2012;
+  /* information */
+  --krds-information-5: #e7f4fe; --krds-information-10: #d3ebfd; --krds-information-20: #9ed2fa; --krds-information-30: #5fb5f7;
+  --krds-information-40: #2098f3; --krds-information-50: #0b78cb; --krds-information-60: #096ab3; --krds-information-70: #085691;
+  --krds-information-80: #053961; --krds-information-90: #03253f; --krds-information-95: #021a2c;
+  /* graphic */
+  --krds-graphic-10: #e5ecf9; --krds-graphic-30: #98acc5; --krds-graphic-50: #61758f; --krds-graphic-70: #39506c;
+  --krds-graphic-90: #223a58;
+  --krds-black-75: #000000bf;          /* alpha-black75 — 창 뒤 덮개 */
+  --krds-shadow-1: #0000000d;          /* alpha-shadow1  5% */
+  --krds-shadow-2: #00000014;          /* alpha-shadow2  8% */
+  --krds-shadow-3: #0000001f;          /* alpha-shadow3 12% */
+
+  /* ── 색: 쓰임새 (semantic, light 모드 짝 그대로) ──── */
+  --krds-text-bolder: var(--krds-gray-95);
+  --krds-text-basic: var(--krds-gray-90);
+  --krds-text-subtle: var(--krds-gray-70);
+  --krds-text-disabled: var(--krds-gray-40);
+  --krds-text-disabled-on: var(--krds-gray-50);
+  --krds-text-primary: var(--krds-primary-60);
+  --krds-text-danger: var(--krds-danger-60);
+  --krds-text-success: var(--krds-success-60);
+  --krds-text-warning: var(--krds-warning-60);
+  --krds-text-point: var(--krds-point-60);
+  --krds-text-inverse: var(--krds-gray-0);
+
+  --krds-surface-white: var(--krds-gray-0);
+  --krds-surface-gray-subtler: var(--krds-gray-5);
+  --krds-surface-gray-subtle: var(--krds-gray-10);
+  --krds-surface-disabled: var(--krds-gray-20);
+  --krds-surface-primary-subtler: var(--krds-primary-5);
+  --krds-surface-secondary-subtler: var(--krds-secondary-5);
+  --krds-surface-danger-subtler: var(--krds-danger-5);
+  --krds-surface-warning-subtler: var(--krds-warning-5);
+  --krds-surface-success-subtler: var(--krds-success-5);
+  --krds-surface-information-subtler: var(--krds-information-5);
+  --krds-surface-inverse: var(--krds-gray-90);
+
+  --krds-border-gray-light: var(--krds-gray-20);
+  --krds-border-gray: var(--krds-gray-30);
+  --krds-border-gray-dark: var(--krds-gray-60);
+  --krds-border-primary: var(--krds-primary-50);
+  --krds-border-primary-light: var(--krds-primary-10);
+  --krds-border-danger: var(--krds-danger-50);
+  --krds-border-danger-light: var(--krds-danger-10);
+  --krds-border-success: var(--krds-success-50);
+  --krds-border-success-light: var(--krds-success-10);
+  --krds-border-warning-light: var(--krds-warning-10);
+  --krds-border-disabled: var(--krds-gray-30);
+  --krds-divider-gray-light: var(--krds-gray-20);
+
+  --krds-background-white: var(--krds-gray-0);
+  --krds-background-gray-subtler: var(--krds-gray-5);
+  --krds-background-dim: var(--krds-black-75);
+
+  --krds-link: var(--krds-primary-50);
+  --krds-link-hover: var(--krds-primary-60);
+  --krds-link-pressed: var(--krds-primary-70);
+  --krds-link-visited: #5917b8;
+
+  --krds-button-primary-fill: var(--krds-primary-50);
+  --krds-button-primary-fill-hover: var(--krds-primary-60);
+  --krds-button-primary-fill-pressed: var(--krds-primary-70);
+  --krds-button-secondary-fill: var(--krds-primary-5);
+  --krds-button-secondary-fill-hover: var(--krds-primary-10);
+  --krds-button-secondary-fill-pressed: var(--krds-primary-20);
+  --krds-button-secondary-border: var(--krds-primary-50);
+  --krds-button-tertiary-fill: transparent;
+  --krds-button-tertiary-fill-hover: var(--krds-gray-5);
+  --krds-button-tertiary-fill-pressed: var(--krds-gray-10);
+  --krds-button-tertiary-border: var(--krds-gray-60);
+  --krds-button-text-fill-hover: var(--krds-secondary-5);
+  --krds-button-text-fill-pressed: var(--krds-secondary-10);
+  --krds-button-disabled-fill: var(--krds-gray-20);
+  --krds-button-disabled-border: var(--krds-gray-30);
+
+  /* ── 글자 ─────────────────────────────────────────── */
+  --krds-font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+               'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  --krds-font-emoji: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  --krds-weight-regular: 400;
+  --krds-weight-bold: 700;
+  --krds-line-height: 1.5;             /* line-height-base */
+  --krds-line-height-none: 1;
+  --krds-letter-spacing: 0;            /* typo-letter-spacing-0 */
+  --krds-letter-spacing-wide: 1px;     /* typo-letter-spacing-1 */
+
+  /* 글자 크기 — PC (KRDS pc-font-size-*) */
+  --krds-display-large: 3.75rem;       /* 60px */
+  --krds-display-medium: 2.75rem;      /* 44px */
+  --krds-display-small: 2.25rem;       /* 36px */
+  --krds-heading-xlarge: 2.5rem;       /* 40px */
+  --krds-heading-large: 2rem;          /* 32px */
+  --krds-heading-medium: 1.5rem;       /* 24px */
+  --krds-heading-small: 1.1875rem;     /* 19px */
+  --krds-heading-xsmall: 1.0625rem;    /* 17px */
+  --krds-heading-xxsmall: .9375rem;    /* 15px */
+  --krds-body-large: 1.1875rem;        /* 19px */
+  --krds-body-medium: 1.0625rem;       /* 17px */
+  --krds-body-small: .9375rem;         /* 15px */
+  --krds-body-xsmall: .8125rem;        /* 13px */
+  --krds-label-large: 1.1875rem;       /* 19px */
+  --krds-label-medium: 1.0625rem;      /* 17px */
+  --krds-label-small: .9375rem;        /* 15px */
+  --krds-label-xsmall: .8125rem;       /* 13px */
+
+  /* ── 간격 · 크기 (KRDS number 단계) ───────────────── */
+  --krds-gap-1: .125rem;   /*  2px */
+  --krds-gap-2: .25rem;    /*  4px */
+  --krds-gap-3: .5rem;     /*  8px */
+  --krds-gap-4: .75rem;    /* 12px */
+  --krds-gap-5: 1rem;      /* 16px */
+  --krds-gap-6: 1.25rem;   /* 20px */
+  --krds-gap-7: 1.5rem;    /* 24px */
+  --krds-gap-8: 2rem;      /* 32px */
+  --krds-gap-9: 2.5rem;    /* 40px */
+  --krds-gap-10: 3rem;     /* 48px */
+  --krds-gap-11: 4rem;     /* 64px */
+  --krds-gap-12: 5rem;     /* 80px */
+
+  --krds-padding-1: .125rem;  /*  2px */
+  --krds-padding-2: .25rem;   /*  4px */
+  --krds-padding-3: .5rem;    /*  8px */
+  --krds-padding-4: .625rem;  /* 10px */
+  --krds-padding-5: .75rem;   /* 12px */
+  --krds-padding-6: 1rem;     /* 16px */
+  --krds-padding-7: 1.25rem;  /* 20px */
+  --krds-padding-8: 1.5rem;   /* 24px */
+  --krds-padding-9: 2rem;     /* 32px */
+  --krds-padding-10: 2.5rem;  /* 40px */
+
+  --krds-height-1: .5rem;     /*  8px */
+  --krds-height-2: 1rem;      /* 16px */
+  --krds-height-3: 1.25rem;   /* 20px */
+  --krds-height-4: 1.5rem;    /* 24px */
+  --krds-height-5: 2rem;      /* 32px — 단추 xsmall */
+  --krds-height-6: 2.5rem;    /* 40px — 단추 small · 입력칸 small */
+  --krds-height-7: 3rem;      /* 48px — 단추 medium · 입력칸 medium */
+  --krds-height-8: 3.5rem;    /* 56px — 단추 large · 입력칸 large */
+  --krds-height-9: 4rem;      /* 64px — 단추 xlarge */
+
+  --krds-radius-xsmall: .125rem;   /*  2px */
+  --krds-radius-small: .25rem;     /*  4px */
+  --krds-radius-medium: .375rem;   /*  6px (medium1·2) */
+  --krds-radius-medium-3: .5rem;   /*  8px (medium3·4) */
+  --krds-radius-large: .625rem;    /* 10px */
+  --krds-radius-xlarge: .75rem;    /* 12px */
+  --krds-radius-max: 999px;
+
+  /* 카드 안쪽 여백 (pc-padding-card-*) */
+  --krds-card-large: 2.5rem;       /* 40px */
+  --krds-card-medium: 2rem;        /* 32px */
+  --krds-card-small: 1.5rem;       /* 24px */
+  --krds-card-xsmall: 1rem;        /* 16px */
+
+  /* 펼침 · 그림자 · 초점 */
+  --krds-transition: .4s ease-in-out;
+  --krds-elevation-1: 0 0 .125rem 0 var(--krds-shadow-1), 0 .25rem .5rem 0 var(--krds-shadow-2);
+  --krds-elevation-2: 0 0 .125rem 0 var(--krds-shadow-2), 0 .5rem 1rem 0 var(--krds-shadow-3);
+  --krds-focus: 0 0 0 .25rem var(--krds-border-primary);          /* box-shadow-outline (4px) */
+  --krds-focus-inset: inset 0 0 0 .125rem var(--krds-border-primary);
+  --krds-contents-size: 1200px;
+}
+
+/* KRDS 는 화면이 767px 이하면 큰 글자를 한 단계씩 줄입니다 (mobile-font-size-*) */
+@media (max-width: 767px) {
+  :root {
+    --krds-display-large: 2.75rem;     /* 44px */
+    --krds-display-medium: 2rem;       /* 32px */
+    --krds-display-small: 1.75rem;     /* 28px */
+    --krds-heading-xlarge: 1.75rem;    /* 28px */
+    --krds-heading-large: 1.5rem;      /* 24px */
+    --krds-heading-medium: 1.375rem;   /* 22px */
+    --krds-card-large: 1.5rem;
+    --krds-card-medium: 1.5rem;
+    --krds-card-small: 1.25rem;
+    --krds-card-xsmall: .75rem;
+  }
+}

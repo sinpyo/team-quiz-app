@@ -29,11 +29,11 @@ export default async function SharePage({ params }: Props) {
   return (
     <main className="page">
       <div className="wrap narrow">
+        <a className="back" href="/">
+          ← 내 문제집
+        </a>
         <div className="top">
-          <h1>{pack.title} 나눠주기</h1>
-          <a className="back" href="/">
-            ← 내 문제집
-          </a>
+          <h1>{pack.title} 나눠 주기</h1>
         </div>
         <SharePanel packId={packId} title={pack.title} viewUrl={siteUrl() + '/play/' + pack.viewToken} />
       </div>
