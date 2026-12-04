@@ -12,6 +12,8 @@ export interface BuiltinTemplate {
   title: string;
   desc: string;
   pack: Pack;
+  /** 템플릿 목록에서 숨김 (빈 문제집) */
+  hidden?: boolean;
 }
 
 /** 준비물 없이 말로만 할 수 있는 라운드 — 줄자·저울·종이·노래가 필요 없는 것들 */
@@ -31,8 +33,11 @@ const blankPack: Pack = {
   kicker: '팀 대항',
   lede: '',
   face: '🎲',
-  rounds: [{ id: 'r1', t: '첫 번째 라운드', c: '#256ef4', q: [] }],
+  rounds: [{ id: 'r1', t: '첫 번째 라운드', c: '#256ef4', how: '', q: [{ id: 'q1' }] }],
 };
+
+/** 홈의 템플릿 목록에 보이는 것 — 빈 문제집은 '새 문제집' 카드로 따로 띄웁니다 */
+export const listedTemplates = () => BUILTIN_TEMPLATES.filter((t) => !t.hidden);
 
 export const BUILTIN_TEMPLATES: BuiltinTemplate[] = [
   {
@@ -53,7 +58,8 @@ export const BUILTIN_TEMPLATES: BuiltinTemplate[] = [
     slug: 'blank',
     face: '✨',
     title: '빈 문제집',
-    desc: '라운드 하나만 들어 있습니다. 처음부터 직접 쌓고 싶을 때',
+    desc: '빈 문제 하나에서 시작합니다. 처음부터 직접 쌓고 싶을 때',
+    hidden: true,
     pack: blankPack,
   },
 ];

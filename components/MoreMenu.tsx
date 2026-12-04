@@ -36,9 +36,8 @@ export function MoreMenu({ label = '더 보기', size = 'sm', children }: Props)
 
   return (
     <details className="more" ref={ref}>
-      <summary className={'btn with-icon ' + size}>
+      <summary className={'btn icon ' + size} aria-label={label} data-tip={label}>
         <Ellipsis size={18} strokeWidth={1.75} aria-hidden="true" />
-        <span className="lbl">{label}</span>
       </summary>
       <div
         className="more-pop"

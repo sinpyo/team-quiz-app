@@ -12,8 +12,11 @@ export function PresetGrid({ onPick, compact }: { onPick: (p: Preset) => void; c
   return (
     <div className={'presets' + (compact ? ' compact' : '')}>
       {PRESETS.map((p) => (
-        <button key={p.id} type="button" className="preset" onClick={() => onPick(p)}>
-          <b>{p.name}</b>
+        <button key={p.id} type="button" className={'preset' + (p.kind === 'song' ? ' song' : '')} onClick={() => onPick(p)}>
+          <b>
+            {p.name}
+            {p.kind === 'song' ? <span className="badge">노래 라운드</span> : null}
+          </b>
           <span className="d">{p.desc}</span>
           {p.ex && !compact ? <span className="ex">{p.ex}</span> : null}
         </button>
@@ -52,8 +55,8 @@ export function Picker({ mode, onPick, onClose, onAi }: Props) {
             <h2 id="picker-h">{mode === 'round' ? '어떤 라운드를 넣을까요?' : '어떤 문제를 넣을까요?'}</h2>
             <p>
               {mode === 'round'
-                ? '라운드의 문제 유형을 고르세요. 이 라운드의 문제는 모두 같은 유형으로 만들어집니다.'
-                : '유형은 출발점일 뿐입니다. 고른 뒤에도 블록을 마음대로 붙이고 뗄 수 있습니다.'}
+                ? '예시는 블록을 미리 채워 주는 출발점입니다. 문제마다 블록을 마음대로 넣고 뺄 수 있습니다.'
+                : '예시는 블록을 미리 채워 주는 출발점입니다. 고른 뒤에도 블록을 마음대로 넣고 뺄 수 있습니다.'}
             </p>
           </div>
           <IconButton className="btn sm text" icon={X} size={20} label="닫기" onClick={onClose} />
@@ -63,7 +66,7 @@ export function Picker({ mode, onPick, onClose, onAi }: Props) {
           <div className="ai-start">
             <span>
               <b>AI로 라운드 만들기</b>
-              <span className="d">유형과 주제만 정하면 라운드 이름, 하는 방법, 문제까지 만들어 줍니다</span>
+              <span className="d">모양과 주제만 정하면 라운드 이름, 하는 방법, 문제까지 만들어 줍니다</span>
             </span>
             <IconButton className="btn sm primary" icon={Sparkles} label="AI로 라운드 만들기" onClick={onAi}>
               AI로 만들기
@@ -80,7 +83,7 @@ export function Picker({ mode, onPick, onClose, onAi }: Props) {
                 <span className="ex">{SOLO.ex}</span>
               </span>
             </button>
-            <h3>문제가 이어지는 라운드 (문제 유형)</h3>
+            <h3>문제가 이어지는 라운드, 예시로 시작</h3>
           </>
         ) : null}
         <PresetGrid onPick={onPick} />

@@ -1,5 +1,7 @@
 import type { LibraryRow } from '@/lib/library';
-import { BUILTIN_TEMPLATES, packCounts } from '@/lib/templates';
+import { listedTemplates, packCounts } from '@/lib/templates';
+
+import { NewPackCard } from './NewPackCard';
 
 interface Card {
   href: string;
@@ -15,7 +17,7 @@ interface Card {
 /** 홈 화면의 템플릿 목록. 기본 템플릿 뒤에 내가 만든 템플릿이 붙습니다 */
 export function TemplateGrid({ mine }: { mine: LibraryRow[] }) {
   const cards: Card[] = [
-    ...BUILTIN_TEMPLATES.map((t) => ({
+    ...listedTemplates().map((t) => ({
       href: '/templates/' + t.slug,
       face: t.face,
       title: t.title,
@@ -38,6 +40,7 @@ export function TemplateGrid({ mine }: { mine: LibraryRow[] }) {
 
   return (
     <div className="tpl-grid">
+      <NewPackCard />
       {cards.map((c) => (
         <a key={c.href} className={'tpl' + (c.own ? ' own' : '')} href={c.href}>
           <span className="face" aria-hidden="true">

@@ -1,31 +1,33 @@
-/* 문제 유형 — 블록을 미리 몇 개 쌓아 둔 출발점입니다.
-   유형을 고른 뒤에도 블록은 마음대로 붙이고 뗄 수 있습니다. */
+/* 문제 예시 — 블록을 미리 몇 개 쌓아 둔 출발점입니다.
+   라운드는 '문제' 와 '노래' 두 가지뿐이고, 초성 · 이모티콘 같은 것은 블록을 채워 주는 예시입니다.
+   예시로 시작한 뒤에도 블록은 마음대로 붙이고 뗄 수 있습니다. */
 
 import { ROUND_COLORS, roundColor } from '@/lib/colors';
 import { newItemId } from '@/lib/ids';
 import type { AiKind } from '@/lib/ai/kinds';
-import { answerForm, blankOf, fitToKind, kindDef, roundKind, type AnswerForm, type RoundKind } from '@/lib/kinds';
+import { fitToKind, roundKind, type RoundKind } from '@/lib/kinds';
 import type { Question, Round } from '@/lib/types';
 
 export interface Preset {
   id: string;
   name: string;
   desc: string;
-  /** 기본 문제집에서 이 유형을 쓴 라운드 */
+  /** 예시 — 어떻게 쓰는지 한눈에 */
   ex?: string;
-  /** 이 유형으로 만든 라운드의 문제 유형 */
+  /** 노래면 노래 라운드, 나머지는 모두 자유(문제) 라운드 */
   kind: RoundKind;
-  /** 정답 모양 — 비우면 그 유형의 기본 */
-  form?: AnswerForm;
+  /** AI 로 만들 수 있으면 그 모양 */
+  ai?: AiKind;
   make: () => Question;
-  /** 이 유형으로 라운드를 새로 만들 때 붙일 이름과 하는 방법 */
+  /** 이 예시로 라운드를 새로 만들 때 붙일 이름과 하는 방법 */
   round: { t: string; how: string };
 }
 
 export const PRESETS: Preset[] = [
   {
     id: 'cho',
-    kind: 'cho',
+    kind: 'free',
+    ai: 'cho',
     name: '초성',
     desc: '초성만 보고 맞히기',
     ex: 'ㅆㄴ → 써니',
@@ -34,7 +36,8 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'emoji',
-    kind: 'emoji',
+    kind: 'free',
+    ai: 'emoji',
     name: '이모티콘',
     desc: '이모티콘을 보고 맞히기',
     ex: '🥁🎼🩸 → 위플래쉬',
@@ -43,7 +46,8 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'sym',
-    kind: 'sym',
+    kind: 'free',
+    ai: 'sym',
     name: '기호와 글자',
     desc: '기호나 짧은 글자가 무엇인지 맞히기',
     ex: 'lb → 파운드',
@@ -52,47 +56,37 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'text',
-    kind: 'text',
+    kind: 'free',
+    ai: 'text',
     name: '글 문제',
     desc: '문제를 읽고 답하기',
-    ex: '상식 퀴즈',
+    ex: '수도가 시드니가 아닌 나라는?',
     make: () => ({ q: '', a: '', note: '' }),
     round: { t: '상식 퀴즈', how: '문제를 듣고 먼저 손 든 팀이 답하기' },
   },
   {
     id: 'choice',
-    kind: 'text',
-    form: 'opts',
+    kind: 'free',
+    ai: 'choice',
     name: '보기 고르기',
     desc: '보기 중에서 정답 고르기',
+    ex: '보기 셋 중 하나',
     make: () => ({ q: '', opts: ['', '', ''], a: '' }),
     round: { t: '골라 보세요', how: '보기 중에서 정답을 고르기' },
   },
   {
-    id: 'song',
-    kind: 'song',
-    name: '노래',
-    desc: '유튜브로 전주를 들려주고 맞히기',
-    ex: '전주 듣고 노래 맞추기',
-    make: () => ({ yt: '', s: '전주 재생', a: '' }),
-    round: {
-      t: '전주 듣고 노래 맞추기',
-      how: '팀에서 한 명씩 제목, 가수, 한 소절을 나눠 맡습니다. 통과 여부는 진행자가 판단합니다',
-    },
-  },
-  {
     id: 'table',
-    kind: 'emoji',
-    form: 'list',
-    name: '표로 정답',
+    kind: 'free',
+    name: '여러 줄 정답',
     desc: '정답을 이름과 설명처럼 여러 줄로 풀어 주기',
     ex: '아이콘 빨리 찾기',
     make: () => ({ k: 'emoji', g: '', s: '', list: [['이름', ''], ['설명', '']] }),
-    round: { t: '아이콘 빨리 찾기', how: '화면에 뜬 아이콘을 각자 휴대폰에서 찾아 먼저 보여주기' },
+    round: { t: '새 라운드', how: '' },
   },
   {
     id: 'relay',
-    kind: 'relay',
+    kind: 'free',
+    ai: 'relay',
     name: '이어 듣기',
     desc: '긴 문제를 나눠 읽고, 정답과 함께 원문 공개',
     ex: '문제 이어 듣기',
@@ -111,14 +105,39 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'mission',
-    kind: 'mission',
+    kind: 'free',
     name: '미션 화면',
     desc: '정답 없이 할 일만 크게 띄우기',
-    ex: '절반 무게로 자르기, 그림 이어그리기',
+    ex: '절반 무게로 자르기',
     make: () => ({ k: 'emoji', g: '🎯', q: '', s: '' }),
     round: { t: '미션 게임', how: '' },
   },
+  {
+    id: 'blank',
+    kind: 'free',
+    name: '빈 문제',
+    desc: '블록을 직접 골라 쌓기',
+    make: () => ({ q: '', a: '' }),
+    round: { t: '새 라운드', how: '' },
+  },
+  {
+    id: 'song',
+    kind: 'song',
+    ai: 'song',
+    name: '노래',
+    desc: '유튜브 링크로 전주를 들려주고 맞히기',
+    ex: '전주 듣고 노래 맞추기',
+    make: () => ({ yt: '', s: '전주 재생', a: '' }),
+    round: {
+      t: '전주 듣고 노래 맞추기',
+      how: '팀에서 한 명씩 제목, 가수, 한 소절을 나눠 맡습니다. 통과 여부는 진행자가 판단합니다',
+    },
+  },
 ];
+
+/** 자유 라운드에서 쓰는 예시 (노래 빼고) */
+export const FREE_PRESETS = PRESETS.filter((p) => p.kind === 'free');
+export const SONG_PRESET = PRESETS.find((p) => p.id === 'song')!;
 
 /** '게임 한 장' — 문제 화면 없이 라운드 표지 한 장으로 하는 게임 */
 export const SOLO = {
@@ -149,7 +168,7 @@ export function newRound(rounds: Round[], p: Preset | null): Round {
     c: nextColor(rounds),
     how: p ? p.round.how : '',
     pen: '',
-    ...(p ? { kind: p.kind } : {}),
+    ...(p?.kind === 'song' ? { kind: 'song' as const } : {}),
     q: p ? [questionFrom(p)] : [],
   };
 }
@@ -185,24 +204,27 @@ export function sameShape(qs: Question[]): Question {
   return out;
 }
 
-/** 이 라운드에 AI 로 문제를 더할 때의 유형. 미션 · 여러 줄 정답처럼 AI 로 못 만드는 모양이면 null */
-export function aiKindOf(r: Round | undefined): AiKind | null {
-  const k = r ? roundKind(r) : null;
-  if (!k || k === 'mission') return null;
-  const last = r?.q?.at(-1);
-  const form = last ? answerForm(last) : kindDef(k).answers[0];
-  if (form === 'list') return null;
-  if (k === 'text') return form === 'opts' ? 'choice' : 'text';
-  return k;
+/** 문제 모양을 보고 AI 로 만들 때의 모양을 짐작합니다. 못 만드는 모양(여러 줄 정답, 미션)이면 null */
+export function aiShapeOf(q: Question | undefined): AiKind | null {
+  if (!q) return null;
+  if (q.yt !== undefined) return 'song';
+  if (q.full !== undefined) return 'relay';
+  if (q.list !== undefined) return null;
+  if (q.opts !== undefined) return 'choice';
+  if (q.a === undefined) return null;
+  if (q.k === 'cho' || q.k === 'emoji' || q.k === 'sym') return q.k;
+  if (q.q !== undefined) return 'text';
+  return null;
 }
 
-/** 라운드에 문제 하나 더 — 같은 유형, 마지막 문제와 같은 모양 */
+/** 라운드에 문제 하나 더 — 마지막 문제와 같은 모양. 노래 라운드면 노래 링크 칸이 꼭 있습니다 */
 export function nextQuestion(r: Round): Question {
   const qs = r.q || [];
-  const k = roundKind(r);
-  if (!k) return sameShape(qs);
-  const base = qs.length ? sameShape(qs) : { id: newItemId(), ...blankOf(k) };
-  return { ...fitToKind(base, k), id: base.id };
+  const k = roundKind(r) ?? 'free';
+  const base = qs.length ? sameShape(qs) : { id: newItemId(), ...(k === 'song' ? SONG_PRESET.make() : { q: '', a: '' }) };
+  const out = fitToKind(base, k);
+  delete out.roles; // 예전 '역할 나누기' 는 새 문제에 옮기지 않습니다
+  return { ...out, id: base.id };
 }
 
 /** 큰 글자를 옮겨 적을지 — 모든 문제가 같은 글자를 쓰면(🎵 처럼) 옮기고, 문제마다 다르면 비웁니다 */

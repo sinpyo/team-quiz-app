@@ -181,14 +181,18 @@ export function SongField({ it, path, onPut, onPatch }: Props) {
                 className="btn xs"
                 icon={listening ? Square : Play}
                 size={16}
-                label={listening ? '그만 듣기' : '들어 보기'}
+                label={listening ? '그만 듣기' : it.ys ? `${clock(it.ys)}부터 들어 보기` : '들어 보기'}
                 onClick={() => setListening((v) => !v)}
+              />
+              <a
+                className="btn xs text icon"
+                href={watchUrl(id, it.ys)}
+                target="_blank"
+                rel="noopener"
+                aria-label="유튜브에서 열기"
+                data-tip="유튜브에서 열기"
               >
-                {listening ? '그만 듣기' : it.ys ? `${clock(it.ys)}부터 들어 보기` : '들어 보기'}
-              </IconButton>
-              <a className="btn xs text with-icon" href={watchUrl(id, it.ys)} target="_blank" rel="noopener">
                 <Ico icon={ExternalLink} size={16} />
-                유튜브에서 열기
               </a>
             </span>
           </div>

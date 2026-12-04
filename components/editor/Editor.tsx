@@ -22,8 +22,9 @@ import { CoverPane, RoundPane } from './Panes';
 import { setPath } from './paths';
 import { Picker } from './Picker';
 import { AiDialog } from './AiDialog';
-import { PRESETS, aiKindOf, newRound, nextQuestion, questionFrom, type Preset } from './presets';
-import { blankOf, fitToKind, kindDef, lostOnChange, roundKind, type RoundKind } from '@/lib/kinds';
+import { PRESETS, aiShapeOf, newRound, nextQuestion, questionFrom, type Preset } from './presets';
+import { KIND_NAMES, fitToKind, lostLinks, roundKind, type RoundKind } from '@/lib/kinds';
+import { AI_KINDS, type AiKind as AiShape } from '@/lib/ai/kinds';
 import { Preview } from './Preview';
 
 type Where = 'cover' | number;
@@ -74,6 +75,26 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
   const scrollTo = useRef<string | null>(null);
   /** 라운드를 바꾸면서 미리보기를 라운드 표지가 아닌 다른 장으로 보내고 싶을 때 */
   const pendingFocus = useRef<PreviewTarget | null>(null);
+
+  /* 새 문제집(?start=1)으로 들어왔으면 표지 대신 첫 라운드의 첫 문제를 펼쳐 둡니다 */
+  useEffect(() => {
+    const u = new URL(window.location.href);
+    if (!u.searchParams.has('start')) return;
+    u.searchParams.delete('start');
+    window.history.replaceState(null, '', u.pathname + u.search + u.hash);
+    const first = packRef.current.rounds?.[0]?.q?.[0];
+    if (first?.id) {
+      const id = first.id;
+      setOpen(new Set([id]));
+      // 라운드를 고르면 미리보기가 라운드 표지로 가므로, 그 뒤에 첫 문제로 옮깁니다
+      setTimeout(() => {
+        focusOn({ type: 'q', ri: 0, qid: id });
+        document.querySelector(`[data-qid="${id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }, 150);
+    }
+    setSel(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const toast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -290,7 +311,8 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
     if (ri < 0) return;
     const it = questionFrom(p);
     const next = clone(packRef.current);
-    next.rounds[ri].kind = p.kind;
+    if (p.kind === 'song') next.rounds[ri].kind = 'song';
+    else delete next.rounds[ri].kind;
     next.rounds[ri].q = [...(next.rounds[ri].q || []), it];
     apply(next);
     setOpen((s) => new Set(s).add(it.id!));
@@ -299,28 +321,26 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
     setReveal(false);
   };
 
-  /** 라운드 유형 바꾸기 — 새 유형에 없는 칸은 지웁니다(되돌리기 가능) */
+  /** 라운드 종류 바꾸기 (문제 ↔ 노래). 노래 → 문제면 노래 링크가 사라집니다(되돌리기 가능) */
   const changeKind = (k: RoundKind) => {
     const r = rounds[ri];
     if (!r) return;
     const qs = r.q || [];
-    const lost = lostOnChange(qs, k);
-    if (
-      lost.count &&
-      !window.confirm(
-        `'${kindDef(k).name}' 유형으로 바꾸면 문제 ${lost.count}개에서 ${lost.names.join(', ')} 칸이 사라집니다.\n바꾼 뒤에도 되돌리기로 돌아갈 수 있습니다. 바꿀까요?`,
-      )
-    )
-      return;
+    const lost = k === 'free' ? lostLinks(qs) : 0;
+    if (lost && !window.confirm(`문제 라운드로 바꾸면 노래 링크 ${lost}개가 사라집니다.\n바꾼 뒤에도 되돌리기로 돌아갈 수 있습니다. 바꿀까요?`)) return;
     const next = clone(packRef.current);
-    next.rounds[ri].kind = k;
-    next.rounds[ri].q = qs.length ? qs.map((q) => ({ ...fitToKind(q, k), id: q.id })) : [{ id: newItemId(), ...blankOf(k) }];
+    if (k === 'song') next.rounds[ri].kind = 'song';
+    else delete next.rounds[ri].kind;
+    next.rounds[ri].q = qs.map((q) => ({ ...fitToKind(q, k), id: q.id }));
     apply(next);
-    toast(`'${kindDef(k).name}' 유형으로 바꿨습니다`);
+    toast(`${KIND_NAMES[k]} 라운드로 바꿨습니다`);
   };
 
   /* ── AI 로 만들기 ───────────────────────────────── */
-  const aiKind = aiKindOf(rounds[ri]);
+  const curKind = rounds[ri] ? roundKind(rounds[ri]) : null;
+  /** AI 로 더할 때 고를 수 있는 모양 — 노래 라운드는 노래만, 문제 라운드는 노래 빼고 */
+  const aiChoices: AiShape[] = curKind === 'song' ? ['song'] : AI_KINDS.filter((k) => k !== 'song');
+  const aiKind: AiShape = curKind === 'song' ? 'song' : (aiShapeOf(rounds[ri]?.q?.at(-1)) ?? 'text');
   /** 문제집에 이미 있는 정답 — AI 가 겹치게 만들지 않게 */
   const allAnswers = () =>
     (packRef.current.rounds || []).flatMap((r) => (r.q || []).map((q) => q.a || '').filter(Boolean));
@@ -554,9 +574,13 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
   return (
     <div className="ed">
       <header className="top">
-        <a className="btn sm text with-icon" href={isTpl ? '/templates/' + packId : '/'}>
+        <a
+          className="btn sm text icon"
+          href={isTpl ? '/templates/' + packId : '/'}
+          aria-label={isTpl ? '템플릿으로 돌아가기' : '처음으로'}
+          data-tip={isTpl ? '템플릿으로 돌아가기' : '처음으로'}
+        >
           <Ico icon={ArrowLeft} />
-          <span className="lbl">{isTpl ? '템플릿' : '처음으로'}</span>
         </a>
         <h1>
           {isTpl ? <span className="badge primary">템플릿</span> : null}
@@ -570,9 +594,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
             </span>
           </small>
         </h1>
-        <IconButton className="btn sm" icon={Undo2} label="되돌리기 (Ctrl+Z)" onClick={undo} disabled={!canUndo}>
-          <span className="lbl">되돌리기</span>
-        </IconButton>
+        <IconButton className="btn sm" icon={Undo2} label="되돌리기 (Ctrl+Z)" onClick={undo} disabled={!canUndo} />
         <MoreMenu>
             {!isTpl ? (
               <button type="button" onClick={toTemplate} disabled={savingTpl}>
@@ -591,9 +613,8 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
             </button>
         </MoreMenu>
         {!isTpl && mine ? (
-          <a className="btn sm with-icon" href={'/share/' + packId}>
+          <a className="btn sm icon" href={'/share/' + packId} aria-label="같이 고칠 사람 초대" data-tip="같이 고칠 사람 초대">
             <Ico icon={Share2} />
-            <span className="lbl">공유</span>
           </a>
         ) : null}
         <a className="btn sm primary with-icon" href={'/play/' + viewToken} target="_blank" rel="noopener">
@@ -686,7 +707,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
               onAddSame={addSame}
               onAddPreset={addPreset}
               onChangeKind={changeKind}
-              onAddAi={aiKind ? () => setAi('add') : undefined}
+              onAddAi={curKind ? () => setAi('add') : undefined}
               onMoveRound={moveRound}
               onDelRound={delRound}
               onFocusQ={onFocusQ}
@@ -722,7 +743,8 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
       {ai ? (
         <AiDialog
           mode={ai}
-          kind={ai === 'add' ? aiKind ?? undefined : undefined}
+          kind={ai === 'add' ? aiKind : undefined}
+          choices={ai === 'add' ? aiChoices : undefined}
           round={ai === 'add' && rounds[ri] ? { t: rounds[ri].t, how: rounds[ri].how } : undefined}
           avoid={allAnswers()}
           onDone={takeAi}

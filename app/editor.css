@@ -322,3 +322,68 @@
 }
 .ed .ai-round dt { color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); letter-spacing: -0.01em; padding-top: 0.125rem; }
 .ed .ai-round dd { margin: 0; font-size: var(--krds-body-small); }
+
+/* ── 블록 쌓기 (문제 카드) ───────────────────────── */
+.ed .blk-h .blk-ico { flex: none; color: var(--krds-text-subtle); }
+.ed .blk-h { align-items: center; }
+
+/* 블록 추가 — 점선 줄을 누르면 아이콘과 설명이 있는 메뉴가 뜹니다 */
+.ed .add-blk { position: relative; }
+.ed .add-blk-btn {
+  display: flex; align-items: center; justify-content: center; gap: var(--krds-gap-2); width: 100%;
+  min-height: 2.5rem; padding: 0 var(--krds-padding-4); border: 1px dashed var(--krds-border-gray);
+  border-radius: var(--krds-radius-medium); background: transparent; color: var(--krds-text-subtle);
+  font: inherit; font-size: var(--krds-label-small); cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+.ed .add-blk-btn:hover, .ed .add-blk-btn[aria-expanded='true'] {
+  border-color: var(--krds-border-primary); color: var(--krds-text-primary); background: var(--krds-primary-5);
+}
+.ed .blk-menu {
+  position: absolute; left: 0; right: 0; top: calc(100% + 0.25rem); z-index: 30;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: var(--krds-gap-1);
+  padding: var(--krds-padding-2); background: var(--krds-surface-white);
+  border: 1px solid var(--krds-border-gray-light); border-radius: var(--krds-radius-large); box-shadow: var(--krds-elevation-2);
+}
+.ed .blk-menu button {
+  display: flex; gap: var(--krds-gap-3); align-items: flex-start; text-align: left; padding: var(--krds-padding-3);
+  border: 0; border-radius: var(--krds-radius-medium); background: transparent; font: inherit; color: inherit; cursor: pointer;
+}
+.ed .blk-menu button:is(:hover, :focus-visible) { background: var(--krds-gray-5); outline: none; }
+.ed .blk-menu .ic {
+  flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--krds-radius-small);
+  background: var(--krds-primary-5); color: var(--krds-primary-50);
+}
+.ed .blk-menu b { display: block; font-size: var(--krds-label-small); }
+.ed .blk-menu .d { display: block; margin-top: 0.125rem; font-size: var(--krds-body-xsmall); letter-spacing: -0.01em; line-height: 1.45; color: var(--krds-text-subtle); }
+
+/* 빈 문제 — 예시로 채우기 */
+.ed .ex-strip {
+  display: grid; gap: var(--krds-gap-2); padding: var(--krds-padding-4); margin-bottom: var(--krds-gap-4);
+  border-radius: var(--krds-radius-large); background: var(--krds-primary-5);
+}
+.ed .ex-strip > span { font-size: var(--krds-label-small); font-weight: var(--krds-weight-bold); }
+.ed .ex-list { display: flex; flex-wrap: wrap; gap: var(--krds-gap-2); }
+.ed .ex {
+  display: grid; gap: 0.125rem; text-align: left; padding: var(--krds-padding-2) var(--krds-padding-3);
+  border: 1px solid var(--krds-border-gray-light); border-radius: var(--krds-radius-medium);
+  background: var(--krds-surface-white); font: inherit; color: inherit; cursor: pointer;
+}
+.ed .ex:hover { border-color: var(--krds-border-primary); }
+.ed .ex b { font-size: var(--krds-label-small); }
+.ed .ex span { font-size: var(--krds-body-xsmall); color: var(--krds-text-subtle); letter-spacing: -0.01em; }
+
+/* 라운드 종류 (문제 / 노래) */
+.ed .kind-seg button { display: inline-flex; align-items: center; gap: var(--krds-gap-2); }
+
+/* 문제 추가 — 설문 만들기처럼 넓은 점선 줄 */
+.ed .addbar { display: flex; gap: var(--krds-gap-3); align-items: stretch; }
+.ed .add-q {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--krds-gap-2); min-height: 3.5rem;
+  border: 2px dashed var(--krds-border-gray); border-radius: var(--krds-radius-large); background: transparent;
+  color: var(--krds-text-subtle); font: inherit; font-size: var(--krds-label-medium); font-weight: var(--krds-weight-bold); cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+.ed .add-q:hover { border-color: var(--krds-border-primary); color: var(--krds-text-primary); background: var(--krds-primary-5); }
+.ed .addbar .ai-q { min-height: 3.5rem; }
+.ed .preset b { display: flex; align-items: center; gap: var(--krds-gap-2); }

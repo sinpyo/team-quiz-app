@@ -1,9 +1,9 @@
 'use client';
 
-import { ArrowDown, ArrowUp, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ListTodo, Music, Plus, Sparkles, Trash2 } from 'lucide-react';
 
 import { ROUND_COLORS, roundColor } from '@/lib/colors';
-import { KINDS, kindDef, roundKind, type RoundKind } from '@/lib/kinds';
+import { roundKind, type RoundKind } from '@/lib/kinds';
 import { vars } from '@/lib/css';
 import type { PreviewTarget } from '@/lib/previewTarget';
 import type { Pack, Question } from '@/lib/types';
@@ -213,13 +213,13 @@ interface RoundProps extends Common {
   onMoveQ: (i: number, dir: number) => void;
   onDupQ: (i: number) => void;
   onDelQ: (i: number) => void;
-  /** 같은 유형으로 하나 더 */
+  /** 마지막 문제 모양으로 하나 더 */
   onAddSame: () => void;
-  /** '게임 한 장' 라운드에서 유형을 고를 때 */
+  /** '게임 한 장' 라운드에서 예시를 고를 때 */
   onAddPreset: (p: Preset) => void;
-  /** 라운드 유형 바꾸기 */
+  /** 라운드 종류 바꾸기 (문제 ↔ 노래) */
   onChangeKind: (k: RoundKind) => void;
-  /** AI 로 같은 유형 문제 더하기 — 이 라운드 모양으로 못 만들면 없음 */
+  /** AI 로 문제 더하기 */
   onAddAi?: () => void;
   onMoveRound: (dir: number) => void;
   onDelRound: () => void;
@@ -249,9 +249,7 @@ export function RoundPane(props: RoundProps) {
           <div className="tools">
             <IconButton className="btn sm text" icon={ArrowUp} label="라운드 위로 옮기기" onClick={() => onMoveRound(-1)} />
             <IconButton className="btn sm text" icon={ArrowDown} label="라운드 아래로 옮기기" onClick={() => onMoveRound(1)} />
-            <IconButton className="btn sm text danger" icon={Trash2} label="라운드 삭제" onClick={onDelRound}>
-              라운드 삭제
-            </IconButton>
+            <IconButton className="btn sm text danger" icon={Trash2} label="라운드 삭제" onClick={onDelRound} />
           </div>
         </div>
 
@@ -279,23 +277,34 @@ export function RoundPane(props: RoundProps) {
           <div className="list-h">
             <h2>문제 {qs.length}개</h2>
             {kind ? (
-              <label className="kind-pick">
-                <span>문제 유형</span>
-                <select value={kind} onChange={(e) => onChangeKind(e.target.value as RoundKind)} aria-label="이 라운드의 문제 유형">
-                  {KINDS.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="seg kind-seg" role="radiogroup" aria-label="라운드 종류">
+                {(
+                  [
+                    ['free', '문제', ListTodo, '블록을 쌓아 만드는 문제'],
+                    ['song', '노래', Music, '문제마다 유튜브 링크로 노래를 틀어 줍니다'],
+                  ] as const
+                ).map(([k, n, Icon, tip]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    role="radio"
+                    aria-checked={kind === k}
+                    className={kind === k ? 'on' : ''}
+                    data-tip={tip}
+                    onClick={() => kind !== k && onChangeKind(k)}
+                  >
+                    <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+                    {n}
+                  </button>
+                ))}
+              </div>
             ) : null}
           </div>
           {qs.map((it, i) => (
             <QuestionCard
               key={it.id ?? i}
               it={it}
-              kind={kind ?? 'text'}
+              kind={kind ?? 'free'}
               i={i}
               ri={ri}
               open={open.has(it.id ?? String(i))}
@@ -312,12 +321,13 @@ export function RoundPane(props: RoundProps) {
             />
           ))}
           <div className="addbar">
-            <IconButton className="btn sm secondary" icon={Plus} label={kind ? `${kindDef(kind).name} 문제 추가` : '문제 추가'} onClick={onAddSame}>
-              {kind ? `${kindDef(kind).name} 문제 추가` : '문제 추가'}
-            </IconButton>
+            <button type="button" className="add-q" onClick={onAddSame}>
+              <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
+              {kind === 'song' ? '노래 문제 추가' : '문제 추가'}
+            </button>
             {onAddAi ? (
-              <IconButton className="btn sm" icon={Sparkles} label="AI로 문제 만들기" onClick={onAddAi}>
-                AI로 문제 만들기
+              <IconButton className="btn secondary ai-q" icon={Sparkles} label="AI로 문제 만들기" onClick={onAddAi}>
+                AI로 만들기
               </IconButton>
             ) : null}
           </div>
@@ -329,7 +339,7 @@ export function RoundPane(props: RoundProps) {
           </div>
           <p className="sub">
             위에 적은 이름, 하는 방법, 벌칙이 라운드 표지 한 장으로 나오고, 그 화면에서 이긴 팀을 고릅니다.
-            줄자 맞추기처럼 화면이 필요 없는 게임이면 이대로 두세요. 문제 화면이 필요하면 아래에서 유형을 고르세요.
+            줄자 맞추기처럼 화면이 필요 없는 게임이면 이대로 두세요. 문제 화면이 필요하면 아래 예시로 시작하세요. 고른 뒤에도 블록은 마음대로 넣고 뺄 수 있습니다.
           </p>
           <PresetGrid compact onPick={(p) => onAddPreset(p)} />
         </div>

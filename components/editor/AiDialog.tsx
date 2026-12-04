@@ -11,8 +11,8 @@ import type { Question } from '@/lib/types';
 import { PRESETS } from './presets';
 
 /* AI 로 문제 만들기 창.
-   - add   : 지금 라운드에 같은 유형으로 문제를 더합니다 (유형은 마지막 문제를 보고 정해 둠)
-   - round : 유형을 고르면 라운드 이름 · 하는 방법 · 문제까지 만듭니다 */
+   - add   : 지금 라운드에 문제를 더합니다. 처음엔 마지막 문제 모양으로 골라 두고, 바꿀 수 있습니다 (노래 라운드는 노래만)
+   - round : 모양을 고르면 라운드 이름, 하는 방법, 문제까지 만듭니다 */
 
 const COUNTS = [3, 5, 10] as const;
 const AI_PRESETS = PRESETS.filter((p) => AI_KINDS.includes(p.id as AiKind));
@@ -28,8 +28,10 @@ function line(it: Partial<Question>): { q: string; a: string } {
 
 interface Props {
   mode: 'add' | 'round';
-  /** add 일 때 정해진 유형 */
+  /** 처음 골라 둘 모양 */
   kind?: AiKind;
+  /** 고를 수 있는 모양. 하나뿐이면 고르기 칸을 숨깁니다 */
+  choices?: AiKind[];
   /** add 일 때 문제를 더할 라운드 */
   round?: { t: string; how?: string };
   /** 문제집에 이미 있는 정답 — 겹치지 않게 보냅니다 */
@@ -38,7 +40,8 @@ interface Props {
   onClose: () => void;
 }
 
-export function AiDialog({ mode, kind: fixedKind, round, avoid, onDone, onClose }: Props) {
+export function AiDialog({ mode, kind: fixedKind, choices, round, avoid, onDone, onClose }: Props) {
+  const options = AI_PRESETS.filter((p) => !choices || choices.includes(p.id as AiKind));
   const [kind, setKind] = useState<AiKind>(fixedKind ?? 'text');
   const [topic, setTopic] = useState('');
   const [count, setCount] = useState<number>(5);
@@ -185,11 +188,11 @@ export function AiDialog({ mode, kind: fixedKind, round, avoid, onDone, onClose 
               void make();
             }}
           >
-            {mode === 'round' ? (
+            {options.length > 1 ? (
               <div className="field">
-                <span>유형</span>
+                <span>문제 모양</span>
                 <div className="chips">
-                  {AI_PRESETS.map((p) => (
+                  {options.map((p) => (
                     <button
                       key={p.id}
                       type="button"
