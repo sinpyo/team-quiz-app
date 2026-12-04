@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
 
 import { PackOutline } from '@/components/PackOutline';
@@ -38,7 +39,8 @@ export default async function TemplatePage({ params }: Props) {
       <div className="wrap">
         <div className="top">
           <a className="back" href="/">
-            ← 처음으로
+            <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+            처음으로
           </a>
         </div>
 

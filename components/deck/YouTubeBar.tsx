@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
+import { Pause, Play, RotateCcw } from 'lucide-react';
+
 import { clock, watchUrl } from '@/lib/youtube';
 
 /* 노래 재생 막대.
@@ -239,9 +241,11 @@ export function YouTubeBar({ song, videoId, start, songKey, onToast, ref }: Prop
         ) : (
           <>
             <button type="button" className="play" onClick={() => act('toggle')}>
+              {playing ? <Pause size={18} strokeWidth={2} aria-hidden="true" /> : <Play size={18} strokeWidth={2} aria-hidden="true" />}
               {playing ? '일시정지' : '노래 재생'}
             </button>
             <button type="button" onClick={() => act('restart')}>
+              <RotateCcw size={16} strokeWidth={2} aria-hidden="true" />
               {start ? '시작 위치로' : '처음부터'}
             </button>
             <button type="button" onClick={() => act('back')}>

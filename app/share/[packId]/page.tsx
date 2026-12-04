@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react';
 import { notFound, redirect } from 'next/navigation';
 import { eq } from 'drizzle-orm';
 
@@ -30,7 +31,8 @@ export default async function SharePage({ params }: Props) {
     <main className="page">
       <div className="wrap narrow">
         <a className="back" href="/">
-          ← 내 문제집
+          <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+          내 문제집
         </a>
         <div className="top">
           <h1>{pack.title} 나눠 주기</h1>

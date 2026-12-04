@@ -3,6 +3,7 @@
    저장하기 전에 반드시 여기를 지나갑니다. */
 
 import { newItemId } from './ids';
+import { isRoundKind } from './kinds';
 import type { Glyph, Pack, Question, Round } from './types';
 import { isVideoId, MAX_START } from './youtube';
 
@@ -63,6 +64,7 @@ function round(v: unknown, i: number): Round | null {
   const tag = str(o.tag, 80); if (tag) r.tag = tag;
   const how = str(o.how, 1500); if (how) r.how = how;
   const pen = str(o.pen, 300); if (pen) r.pen = pen;
+  if (isRoundKind(o.kind)) r.kind = o.kind;
   if (Array.isArray(o.q)) {
     r.q = o.q.map(question).filter((x): x is Question => !!x).slice(0, 200);
   } else {

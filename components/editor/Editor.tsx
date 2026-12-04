@@ -12,14 +12,18 @@ import type { Pack, Question } from '@/lib/types';
 import type { AiKind } from '@/lib/ai/kinds';
 import { isVideoId } from '@/lib/youtube';
 
+import { ArrowLeft, Play, Plus, Share2, Undo2 } from 'lucide-react';
+
 import { MoreMenu } from '../MoreMenu';
+import { Ico, IconButton } from '../ui/IconButton';
 import { saveAsTemplate } from '../saveAsTemplate';
 import type { Zone } from './blocks';
 import { CoverPane, RoundPane } from './Panes';
 import { setPath } from './paths';
 import { Picker } from './Picker';
 import { AiDialog } from './AiDialog';
-import { PRESETS, detectPreset, newRound, questionFrom, sameShape, type Preset } from './presets';
+import { PRESETS, aiKindOf, newRound, nextQuestion, questionFrom, type Preset } from './presets';
+import { blankOf, fitToKind, kindDef, lostOnChange, roundKind, type RoundKind } from '@/lib/kinds';
 import { Preview } from './Preview';
 
 type Where = 'cover' | number;
@@ -280,27 +284,51 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
     setReveal(false);
   };
 
-  const addSame = () => pushQ(sameShape(rounds[ri]?.q || []));
-  const addPreset = (p?: Preset) => {
-    if (!p) {
-      setPicker('question');
+  const addSame = () => rounds[ri] && pushQ(nextQuestion(rounds[ri]));
+  /** '게임 한 장' 라운드에서 유형을 고르면 — 그 유형의 라운드가 되고 첫 문제가 생깁니다 */
+  const addPreset = (p: Preset) => {
+    if (ri < 0) return;
+    const it = questionFrom(p);
+    const next = clone(packRef.current);
+    next.rounds[ri].kind = p.kind;
+    next.rounds[ri].q = [...(next.rounds[ri].q || []), it];
+    apply(next);
+    setOpen((s) => new Set(s).add(it.id!));
+    scrollTo.current = it.id!;
+    focusOn({ type: 'q', ri, qid: it.id! });
+    setReveal(false);
+  };
+
+  /** 라운드 유형 바꾸기 — 새 유형에 없는 칸은 지웁니다(되돌리기 가능) */
+  const changeKind = (k: RoundKind) => {
+    const r = rounds[ri];
+    if (!r) return;
+    const qs = r.q || [];
+    const lost = lostOnChange(qs, k);
+    if (
+      lost.count &&
+      !window.confirm(
+        `'${kindDef(k).name}' 유형으로 바꾸면 문제 ${lost.count}개에서 ${lost.names.join(', ')} 칸이 사라집니다.\n바꾼 뒤에도 되돌리기로 돌아갈 수 있습니다. 바꿀까요?`,
+      )
+    )
       return;
-    }
-    setPicker(null);
-    pushQ(questionFrom(p));
+    const next = clone(packRef.current);
+    next.rounds[ri].kind = k;
+    next.rounds[ri].q = qs.length ? qs.map((q) => ({ ...fitToKind(q, k), id: q.id })) : [{ id: newItemId(), ...blankOf(k) }];
+    apply(next);
+    toast(`'${kindDef(k).name}' 유형으로 바꿨습니다`);
   };
 
   /* ── AI 로 만들기 ───────────────────────────────── */
-  const aiKind = detectPreset(rounds[ri]?.q?.at(-1));
+  const aiKind = aiKindOf(rounds[ri]);
   /** 문제집에 이미 있는 정답 — AI 가 겹치게 만들지 않게 */
   const allAnswers = () =>
     (packRef.current.rounds || []).flatMap((r) => (r.q || []).map((q) => q.a || '').filter(Boolean));
 
   const takeAi = (kind: AiKind, items: Partial<Question>[], made?: { t: string; how: string }) => {
     if (ai === 'add') {
-      const qs = rounds[ri]?.q || [];
-      // 마지막 문제 모양(안내 한 줄 · 역할 · 🎵 같은 공통 블록)을 깔고 AI 값을 덮어씁니다
-      const list = items.map((it) => ({ ...sameShape(qs), ...it }));
+      // 마지막 문제 모양(안내 한 줄처럼 늘 같은 블록)을 깔고 AI 값을 덮어씁니다
+      const list = items.map((it) => ({ ...nextQuestion(rounds[ri]), ...it }));
       withQs((old) => [...old, ...list]);
       setOpen((s) => new Set(s).add(list[0].id!));
       scrollTo.current = list[0].id!;
@@ -503,7 +531,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
     if (focus.type === 'round') return `${focus.ri + 1}라운드 표지`;
     if (focus.type === 'q') {
       const qi = (rounds[focus.ri]?.q || []).findIndex((q) => q.id === focus.qid);
-      return `${focus.ri + 1}라운드 · ${atSlide?.type === 'q' && atSlide.item.tag ? atSlide.item.tag : 'Q' + (qi + 1)}`;
+      return [`${focus.ri + 1}라운드`, atSlide?.type === 'q' && atSlide.item.tag ? atSlide.item.tag : `${qi + 1}번 문제`];
     }
     return COVER_LABEL[focus.type];
   })();
@@ -511,37 +539,40 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
 
   /* ── 화면 ──────────────────────────────────────── */
   const label: Record<SaveState, string> = {
-    clean: '고치면 저절로 저장됩니다',
-    dirty: '고치는 중…',
-    saving: '저장하는 중…',
-    saved: '저장했습니다',
-    error: '저장하지 못했습니다',
-    conflict: '다른 사람이 방금 고쳤습니다',
+    clean: '자동 저장',
+    dirty: '고치는 중',
+    saving: '저장하는 중',
+    saved: '저장됨',
+    error: '저장하지 못함',
+    conflict: '다른 사람이 방금 고침',
   };
-  const where =
-    sel === 'cover'
-      ? '표지와 앞뒤 장의 글을 고칩니다'
-      : `${ri + 1}번째 라운드 (${(rounds[ri]?.q || []).length ? `문제 ${(rounds[ri]?.q || []).length}개` : '게임 한 장'})`;
+  const nq = (rounds[ri]?.q || []).length;
+  const where = sel === 'cover' ? '표지와 앞뒤 장' : `${ri + 1}라운드`;
+  const whereCount = sel === 'cover' ? '' : nq ? `문제 ${nq}개` : '게임 한 장';
   const isTpl = kind === 'template';
-  const bad = state === 'error' || state === 'conflict';
-
+  
   return (
     <div className="ed">
       <header className="top">
-        <a className="btn sm text" href={isTpl ? '/templates/' + packId : '/'}>
-          ← {isTpl ? '템플릿' : '처음으로'}
+        <a className="btn sm text with-icon" href={isTpl ? '/templates/' + packId : '/'}>
+          <Ico icon={ArrowLeft} />
+          <span className="lbl">{isTpl ? '템플릿' : '처음으로'}</span>
         </a>
         <h1>
           {isTpl ? <span className="badge primary">템플릿</span> : null}
           {pack.title || title}
           <small>
-            {where}
-            <b className={bad ? 'bad' : undefined}>{label[state]}</b>
+            <span className="where">{where}</span>
+            {whereCount ? <span className="badge">{whereCount}</span> : null}
+            <span className={'save ' + state} role="status">
+              <i aria-hidden="true" />
+              {label[state]}
+            </span>
           </small>
         </h1>
-        <button className="btn sm" type="button" title="되돌리기 (Ctrl+Z)" onClick={undo} disabled={!canUndo}>
-          되돌리기
-        </button>
+        <IconButton className="btn sm" icon={Undo2} label="되돌리기 (Ctrl+Z)" onClick={undo} disabled={!canUndo}>
+          <span className="lbl">되돌리기</span>
+        </IconButton>
         <MoreMenu>
             {!isTpl ? (
               <button type="button" onClick={toTemplate} disabled={savingTpl}>
@@ -560,11 +591,13 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
             </button>
         </MoreMenu>
         {!isTpl && mine ? (
-          <a className="btn sm" href={'/share/' + packId}>
-            공유
+          <a className="btn sm with-icon" href={'/share/' + packId}>
+            <Ico icon={Share2} />
+            <span className="lbl">공유</span>
           </a>
         ) : null}
-        <a className="btn sm primary" href={'/play/' + viewToken} target="_blank" rel="noopener">
+        <a className="btn sm primary with-icon" href={'/play/' + viewToken} target="_blank" rel="noopener">
+          <Ico icon={Play} />
           퀴즈 열기
         </a>
       </header>
@@ -620,9 +653,9 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
               </button>
             ))}
           </div>
-          <button className="btn sm secondary add-round" type="button" onClick={() => setPicker('round')}>
-            + 라운드 추가
-          </button>
+          <IconButton className="btn sm secondary add-round" icon={Plus} label="라운드 추가" onClick={() => setPicker('round')}>
+            라운드 추가
+          </IconButton>
         </aside>
 
         <section className="pane">
@@ -652,6 +685,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
               onDelQ={delQ}
               onAddSame={addSame}
               onAddPreset={addPreset}
+              onChangeKind={changeKind}
               onAddAi={aiKind ? () => setAi('add') : undefined}
               onMoveRound={moveRound}
               onDelRound={delRound}

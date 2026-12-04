@@ -73,8 +73,10 @@ export function PackList({ packs }: { packs: LibraryRow[] }) {
                   <b>{p.title}</b>
                   {p.mine ? null : <span className="badge">초대받음</span>}
                 </a>
-                <span>
-                  {p.rounds}라운드, 문제 {p.questions}개 · {when(p.updatedAt)} 고침
+                <span className="meta">
+                  <span className="badge">{p.rounds}라운드</span>
+                  <span className="badge">문제 {p.questions}개</span>
+                  <span>{when(p.updatedAt)} 고침</span>
                 </span>
               </div>
               <div className="row">

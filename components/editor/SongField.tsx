@@ -1,6 +1,9 @@
 'use client';
 
+import { ExternalLink, Play, Search, Square } from 'lucide-react';
 import { useEffect, useState } from 'react';
+
+import { Ico, IconButton } from '../ui/IconButton';
 
 import type { Question } from '@/lib/types';
 import {
@@ -174,24 +177,34 @@ export function SongField({ it, path, onPut, onPatch }: Props) {
               <span className="sub">영상 정보를 가져오지 못했습니다. 링크는 그대로 저장됩니다.</span>
             )}
             <span className="acts">
-              <button type="button" className="btn xs" onClick={() => setListening((v) => !v)}>
+              <IconButton
+                className="btn xs"
+                icon={listening ? Square : Play}
+                size={16}
+                label={listening ? '그만 듣기' : '들어 보기'}
+                onClick={() => setListening((v) => !v)}
+              >
                 {listening ? '그만 듣기' : it.ys ? `${clock(it.ys)}부터 들어 보기` : '들어 보기'}
-              </button>
-              <a className="btn xs text" href={watchUrl(id, it.ys)} target="_blank" rel="noopener">
+              </IconButton>
+              <a className="btn xs text with-icon" href={watchUrl(id, it.ys)} target="_blank" rel="noopener">
+                <Ico icon={ExternalLink} size={16} />
                 유튜브에서 열기
               </a>
             </span>
           </div>
         </div>
       ) : (
-        <p className="hint">
-          watch · youtu.be · shorts · 유튜브 뮤직 주소 모두 됩니다. 주소에 시작 시간(t=)이 있으면 같이 넣어 둡니다.{' '}
+        <div className="song-empty">
+          <p className="hint" title="watch, youtu.be, shorts, 유튜브 뮤직 주소를 모두 알아봅니다. 주소에 t= 가 있으면 시작 위치로 넣습니다">
+            유튜브 영상 주소를 그대로 붙여 넣으면 됩니다. 주소에 시작 시간이 있으면 같이 넣어 둡니다.
+          </p>
           {findBy ? (
-            <a className="linkish" href={searchUrl(findBy)} target="_blank" rel="noopener">
-              &lsquo;{findBy.length > 20 ? findBy.slice(0, 20) + '…' : findBy}&rsquo; 유튜브에서 찾기
+            <a className="btn xs with-icon" href={searchUrl(findBy)} target="_blank" rel="noopener">
+              <Ico icon={Search} size={16} />
+              &lsquo;{findBy.length > 16 ? findBy.slice(0, 16) + '…' : findBy}&rsquo; 유튜브에서 찾기
             </a>
           ) : null}
-        </p>
+        </div>
       )}
 
       {listening && id ? (

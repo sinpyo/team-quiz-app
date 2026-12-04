@@ -1,6 +1,10 @@
 'use client';
 
-/* 여러 칸짜리 입력 — 보기 · 역할(글자 여러 개), 표로 된 정답(이름 = 뜻 여러 줄) */
+import { Plus, X } from 'lucide-react';
+
+import { IconButton } from '../ui/IconButton';
+
+/* 여러 칸짜리 입력 — 보기처럼 글자 여러 개, 또는 여러 줄 정답(이름과 내용 짝) */
 
 interface StringsProps {
   value: string[];
@@ -22,19 +26,12 @@ export function StringsInput({ value, addLabel, placeholder, onType, onShape }: 
             placeholder={placeholder?.(i)}
             onChange={(e) => onType(value.map((x, k) => (k === i ? e.target.value : x)))}
           />
-          <button
-            type="button"
-            className="btn sm text"
-            aria-label={`${i + 1}번째 칸 빼기`}
-            onClick={() => onShape(value.filter((_, k) => k !== i))}
-          >
-            빼기
-          </button>
+          <IconButton className="btn sm text" icon={X} label={`${i + 1}번째 칸 빼기`} onClick={() => onShape(value.filter((_, k) => k !== i))} />
         </div>
       ))}
-      <button type="button" className="btn sm secondary" onClick={() => onShape([...value, ''])}>
-        + {addLabel}
-      </button>
+      <IconButton className="btn sm secondary" icon={Plus} label={addLabel} onClick={() => onShape([...value, ''])}>
+        {addLabel}
+      </IconButton>
     </div>
   );
 }
@@ -54,19 +51,12 @@ export function PairsInput({ value, onType, onShape }: PairsProps) {
         <div className="li pair" key={i}>
           <input type="text" className="k" value={k} placeholder="이름" onChange={(e) => put(i, 0, e.target.value)} />
           <input type="text" value={v} placeholder="내용" onChange={(e) => put(i, 1, e.target.value)} />
-          <button
-            type="button"
-            className="btn sm text"
-            aria-label={`${i + 1}번째 줄 빼기`}
-            onClick={() => onShape(value.filter((_, n) => n !== i))}
-          >
-            빼기
-          </button>
+          <IconButton className="btn sm text" icon={X} label={`${i + 1}번째 줄 빼기`} onClick={() => onShape(value.filter((_, n) => n !== i))} />
         </div>
       ))}
-      <button type="button" className="btn sm secondary" onClick={() => onShape([...value, ['', '']])}>
-        + 줄 추가
-      </button>
+      <IconButton className="btn sm secondary" icon={Plus} label="줄 추가" onClick={() => onShape([...value, ['', '']])}>
+        줄 추가
+      </IconButton>
     </div>
   );
 }

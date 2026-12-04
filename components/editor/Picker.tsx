@@ -1,6 +1,9 @@
 'use client';
 
+import { Sparkles, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+
+import { IconButton } from '../ui/IconButton';
 
 import { PRESETS, SOLO, type Preset } from './presets';
 
@@ -49,13 +52,11 @@ export function Picker({ mode, onPick, onClose, onAi }: Props) {
             <h2 id="picker-h">{mode === 'round' ? '어떤 라운드를 넣을까요?' : '어떤 문제를 넣을까요?'}</h2>
             <p>
               {mode === 'round'
-                ? '문제가 이어지는 라운드는 첫 문제의 유형을 고르면 됩니다.'
+                ? '라운드의 문제 유형을 고르세요. 이 라운드의 문제는 모두 같은 유형으로 만들어집니다.'
                 : '유형은 출발점일 뿐입니다. 고른 뒤에도 블록을 마음대로 붙이고 뗄 수 있습니다.'}
             </p>
           </div>
-          <button type="button" className="btn sm text" onClick={onClose}>
-            닫기
-          </button>
+          <IconButton className="btn sm text" icon={X} size={20} label="닫기" onClick={onClose} />
         </div>
 
         {mode === 'round' && onAi ? (
@@ -64,9 +65,9 @@ export function Picker({ mode, onPick, onClose, onAi }: Props) {
               <b>AI로 라운드 만들기</b>
               <span className="d">유형과 주제만 정하면 라운드 이름, 하는 방법, 문제까지 만들어 줍니다</span>
             </span>
-            <button type="button" className="btn sm primary" onClick={onAi}>
+            <IconButton className="btn sm primary" icon={Sparkles} label="AI로 라운드 만들기" onClick={onAi}>
               AI로 만들기
-            </button>
+            </IconButton>
           </div>
         ) : null}
         {mode === 'round' ? (
@@ -79,7 +80,7 @@ export function Picker({ mode, onPick, onClose, onAi }: Props) {
                 <span className="ex">{SOLO.ex}</span>
               </span>
             </button>
-            <h3>문제가 이어지는 라운드</h3>
+            <h3>문제가 이어지는 라운드 (문제 유형)</h3>
           </>
         ) : null}
         <PresetGrid onPick={onPick} />

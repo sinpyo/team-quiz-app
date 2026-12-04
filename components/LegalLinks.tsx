@@ -2,7 +2,8 @@
 export function LegalLinks() {
   return (
     <p className="legal">
-      <a href="/privacy">개인정보처리방침</a> · <a href="/terms">서비스 약관</a>
+      <a href="/privacy">개인정보처리방침</a>
+      <a href="/terms">서비스 약관</a>
     </p>
   );
 }

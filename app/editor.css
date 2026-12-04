@@ -23,26 +23,29 @@
 @media (max-width: 640px) { .ed .grid.two { grid-template-columns: 1fr; } }
 
 /* ── 맨 위 막대 ─────────────────────────────────── */
+.ed { --top-h: 4.5rem; }
 .ed header.top {
+  position: sticky; top: 0; z-index: 40;
   flex: none; display: flex; align-items: center; gap: var(--krds-gap-3); flex-wrap: wrap;
-  min-height: var(--krds-gap-11); padding: var(--krds-padding-3) var(--krds-padding-8);
+  min-height: var(--top-h); padding: var(--krds-padding-3) var(--krds-padding-8);
   border-bottom: 1px solid var(--krds-border-gray-light); background: var(--krds-surface-white);
 }
 .ed header.top h1 {
-  margin: 0 auto 0 var(--krds-gap-3); min-width: 0;
-  font-size: var(--krds-heading-xsmall); line-height: var(--krds-line-height);
+  flex: 1; min-width: 0; margin: 0 var(--krds-gap-3);
+  font-size: var(--krds-heading-xsmall); line-height: 1.35;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+/* 지금 위치 + 문제 수 배지 + 저장 상태(점) */
 .ed header.top h1 small {
-  display: block; color: var(--krds-text-subtle);
-  font-size: var(--krds-body-xsmall); font-weight: var(--krds-weight-regular);
+  display: flex; align-items: center; gap: var(--krds-gap-3); margin-top: var(--krds-gap-1);
+  color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); font-weight: var(--krds-weight-regular);
 }
-.ed header.top h1 small b { font-weight: var(--krds-weight-regular); }
-/* 지금 위치와 저장 상태 사이의 세로 구분선 */
-.ed header.top h1 small b::before {
-  content: ''; display: inline-block; width: 1px; height: .85em; margin: 0 var(--krds-gap-3);
-  background: var(--krds-border-gray); vertical-align: -1px;
-}
-.ed header.top h1 small b.bad { color: var(--krds-text-danger); font-weight: var(--krds-weight-bold); }
+.ed header.top h1 small .badge { margin: 0; }
+.ed header.top .save { display: inline-flex; align-items: center; gap: var(--krds-gap-2); margin-left: var(--krds-gap-2); }
+.ed header.top .save i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--krds-success-50, #228738); }
+.ed header.top .save:is(.dirty, .saving) i { background: var(--krds-warning-50, #c27b00); }
+.ed header.top .save:is(.error, .conflict) { color: var(--krds-text-danger); font-weight: var(--krds-weight-bold); }
+.ed header.top .save:is(.error, .conflict) i { background: var(--krds-danger-50, #de3412); }
 .ed header.top .badge { margin-right: var(--krds-gap-3); vertical-align: 1px; }
 .ed .conflict { margin: var(--krds-gap-5) var(--krds-padding-8) 0; }
 .ed .conflict .btn { vertical-align: middle; }
@@ -58,11 +61,13 @@
 }
 @media (max-width: 820px) {
   .ed main { grid-template-columns: 1fr; }
-  .ed aside { border-right: 0; border-bottom: 1px solid var(--krds-border-gray-light); }
+  .ed aside { position: static; max-height: none; border-right: 0; border-bottom: 1px solid var(--krds-border-gray-light); }
 }
 
 /* 왼쪽: 라운드 목록 */
 .ed aside {
+  /* 맨 위 막대 아래에 붙어서 따로 스크롤 */
+  position: sticky; top: var(--top-h); align-self: start; max-height: calc(100dvh - var(--top-h));
   overflow-y: auto; padding: var(--krds-padding-7) var(--krds-padding-5);
   border-right: 1px solid var(--krds-border-gray-light); background: var(--krds-surface-white);
 }
@@ -126,7 +131,7 @@
 .ed .step-row .check input { width: 1.125rem; height: 1.125rem; accent-color: var(--krds-primary-50); }
 .ed .list-h { display: flex; align-items: center; justify-content: space-between; gap: var(--krds-gap-5); margin: var(--krds-gap-8) 0 var(--krds-gap-4); }
 .ed .list-h h2 { margin: 0; font-size: var(--krds-heading-small); line-height: var(--krds-line-height); }
-.ed .list-h span { color: var(--krds-text-subtle); font-size: var(--krds-body-small); }
+.ed .list-h > span { color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); letter-spacing: -0.01em; }
 
 /* ── 문제 카드 ──────────────────────────────────── */
 .ed .qcard {
@@ -155,7 +160,7 @@
 .ed .zone-h { display: flex; align-items: baseline; gap: var(--krds-gap-3); margin-bottom: var(--krds-gap-4); }
 .ed .zone-h b { font-size: var(--krds-heading-xxsmall); }
 .ed .zone.answer .zone-h b { color: var(--krds-text-success); }
-.ed .zone-h em { font-style: normal; color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); }
+.ed .zone-h em { font-style: normal; color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); letter-spacing: -0.01em; }
 .ed .zone > .hint { margin: 0 0 var(--krds-gap-4); }
 
 /* 블록 하나 */
@@ -235,10 +240,10 @@
 
 /* ── 미리보기 ───────────────────────────────────── */
 .ed .pvcol { padding: var(--krds-padding-7); border-left: 1px solid var(--krds-border-gray-light); background: var(--krds-surface-white); }
-.ed .pv { position: sticky; top: var(--krds-padding-7); display: grid; gap: var(--krds-gap-4); }
+.ed .pv { position: sticky; top: calc(var(--top-h) + var(--krds-padding-7)); display: grid; gap: var(--krds-gap-4); }
 .ed .pv-h { display: flex; align-items: center; gap: var(--krds-gap-3); min-height: var(--krds-height-6); }
 .ed .pv-h b { font-size: var(--krds-heading-xxsmall); }
-.ed .pv-h .where { flex: 1; min-width: 0; color: var(--krds-text-subtle); font-size: var(--krds-body-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed .pv-h .where { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--krds-gap-2); color: var(--krds-text-subtle); font-size: var(--krds-body-small); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ed .pv-h .pv-toggle { display: none; }
 .ed .pv-frame {
   position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden;
@@ -260,7 +265,13 @@
   .ed section.pane { padding-bottom: 20rem; }
 }
 @media (max-width: 767px) {
-  .ed header.top { padding: var(--krds-padding-3) var(--krds-padding-6); }
+  .ed header.top { padding: var(--krds-padding-3) var(--krds-padding-6); flex-wrap: nowrap; gap: var(--krds-gap-2); }
+  /* 좁은 화면: 보조 단추는 아이콘만 (이름은 마우스 올림 · 화면 낭독기로) */
+  .ed header.top .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ed header.top :is(.with-icon, summary.btn) { padding: 0 var(--krds-padding-3); }
+  .ed header.top h1 { margin: 0 var(--krds-gap-1); font-size: var(--krds-label-medium); }
+  .ed header.top h1 small .where, .ed header.top h1 small .badge { display: none; }
+  .ed header.top .save { margin-left: 0; }
   .ed section.pane { padding: var(--krds-padding-6) var(--krds-padding-6) 20rem; }
 }
 
@@ -294,3 +305,20 @@
 .ed .ai-list .a { color: var(--krds-text-primary); }
 .ed .ai-list .n { color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); }
 @media (max-width: 640px) { .ed .ai-start { flex-direction: column; align-items: stretch; } }
+
+/* ── 라운드 유형 · 정답 모양 ─────────────────────── */
+.ed .list-h .kind-pick { display: inline-flex; align-items: center; gap: var(--krds-gap-3); margin-left: auto; }
+.ed .list-h .kind-pick > span { color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); letter-spacing: -0.01em; }
+.ed .list-h .kind-pick select { height: var(--krds-height-5); font-size: var(--krds-label-small); font-weight: var(--krds-weight-bold); }
+.ed .answer-form { display: flex; align-items: center; gap: var(--krds-gap-4); flex-wrap: wrap; }
+.ed .answer-form > span { color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); letter-spacing: -0.01em; }
+.ed .blk.stray { border-style: dashed; border-color: var(--krds-border-gray); background: var(--krds-surface-gray-subtler); }
+.ed .blk.stray .badge { margin-right: auto; }
+.ed .song-empty { display: flex; align-items: center; justify-content: space-between; gap: var(--krds-gap-4); flex-wrap: wrap; }
+.ed .song-empty .hint { margin: 0; flex: 1; min-width: 14rem; }
+.ed .ai-round {
+  display: grid; grid-template-columns: auto 1fr; gap: var(--krds-gap-2) var(--krds-gap-5); margin: 0 0 var(--krds-gap-5);
+  padding: var(--krds-padding-5) var(--krds-padding-6); border-radius: var(--krds-radius-medium-3); background: var(--krds-surface-gray-subtler);
+}
+.ed .ai-round dt { color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); letter-spacing: -0.01em; padding-top: 0.125rem; }
+.ed .ai-round dd { margin: 0; font-size: var(--krds-body-small); }

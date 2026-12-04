@@ -1,8 +1,11 @@
 'use client';
 
+import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 
+import { ANSWER_NAMES, allowedBlocks, answerForm, hasBlock, kindDef, setAnswerForm, strayBlocks, type RoundKind } from '@/lib/kinds';
 import type { Glyph, Question } from '@/lib/types';
+import { IconButton } from '../ui/IconButton';
 import { BLOCKS, peekOf, type BlockDef, type BlockId, type Zone } from './blocks';
 import { Area, Text } from './Field';
 import { PairsInput, StringsInput } from './ListInput';
@@ -21,6 +24,8 @@ const ZONES: { z: Zone; name: string; sub: string }[] = [
 
 interface Props {
   it: Question;
+  /** 이 라운드의 문제 유형 — 넣을 수 있는 블록이 정해집니다 */
+  kind: RoundKind;
   i: number;
   ri: number;
   open: boolean;
@@ -36,14 +41,25 @@ interface Props {
   onFocusZone: (zone: Zone) => void;
 }
 
-function Shell({ def, onRemove, children }: { def: BlockDef; onRemove: () => void; children: ReactNode }) {
+function Shell({
+  def,
+  onRemove,
+  stray,
+  children,
+}: {
+  def: BlockDef;
+  /** 없으면 빼지 못하는 블록(유형의 기본 블록) */
+  onRemove?: () => void;
+  /** 이 유형에 없는데 예전부터 남아 있는 블록 */
+  stray?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className="blk" data-blk={def.id}>
+    <div className={'blk' + (stray ? ' stray' : '')} data-blk={def.id}>
       <div className="blk-h">
         <b>{def.name}</b>
-        <button type="button" className="btn xs text" aria-label={def.name + ' 블록 빼기'} onClick={onRemove}>
-          빼기
-        </button>
+        {stray ? <span className="badge">이 유형에 없는 블록</span> : null}
+        {onRemove ? <IconButton icon={Trash2} label={def.name + ' 블록 빼기'} onClick={onRemove} className="btn xs text danger" /> : null}
       </div>
       {children}
     </div>
@@ -51,7 +67,13 @@ function Shell({ def, onRemove, children }: { def: BlockDef; onRemove: () => voi
 }
 
 export function QuestionCard(props: Props) {
-  const { it, i, ri, open, onToggle, onPut, onPatch, onMove, onDup, onDel, onFocusZone } = props;
+  const { it, kind, i, ri, open, onToggle, onPut, onPatch, onMove, onDup, onDel, onFocusZone } = props;
+  const def = kindDef(kind);
+  const form = answerForm(it);
+  const allowed = allowedBlocks(kind, form);
+  const stray = new Set(strayBlocks(kind, it));
+  /** 유형이 정한 블록 — 빼기 단추가 없습니다. 보기 · 여러 줄 · 정답은 정답 모양이 정합니다 */
+  const fixed = new Set<BlockId>([...def.fixed, ...(form === 'opts' ? ['opts', 'a'] : form === 'list' ? ['list'] : form === 'one' ? ['a'] : [])] as BlockId[]);
   const p = `rounds.${ri}.q.${i}.`;
   const peek = peekOf(it);
 
@@ -64,6 +86,7 @@ export function QuestionCard(props: Props) {
         const spec = GLYPHS.find((x) => x.v === k)!;
         return (
           <>
+            {def.glyph ? null : (
             <div className="seg" role="radiogroup" aria-label="큰 글자 종류">
               {GLYPHS.map((x) => (
                 <button
@@ -78,6 +101,7 @@ export function QuestionCard(props: Props) {
                 </button>
               ))}
             </div>
+            )}
             <div className="glyph-row">
               <Text path={p + 'g'} value={it.g ?? ''} onSet={onPut} big placeholder={spec.ph} />
               <select
@@ -153,18 +177,10 @@ export function QuestionCard(props: Props) {
           </span>
         </button>
         <div className="qtools">
-          <button className="btn xs icon text" type="button" title="위로 옮기기" aria-label={`${i + 1}번 문제 위로 옮기기`} onClick={() => onMove(i, -1)}>
-            ↑
-          </button>
-          <button className="btn xs icon text" type="button" title="아래로 옮기기" aria-label={`${i + 1}번 문제 아래로 옮기기`} onClick={() => onMove(i, 1)}>
-            ↓
-          </button>
-          <button className="btn xs text" type="button" aria-label={`${i + 1}번 문제 복제`} onClick={() => onDup(i)}>
-            복제
-          </button>
-          <button className="btn xs text danger" type="button" aria-label={`${i + 1}번 문제 삭제`} onClick={() => onDel(i)}>
-            삭제
-          </button>
+          <IconButton icon={ArrowUp} label={`${i + 1}번 문제 위로 옮기기`} onClick={() => onMove(i, -1)} />
+          <IconButton icon={ArrowDown} label={`${i + 1}번 문제 아래로 옮기기`} onClick={() => onMove(i, 1)} />
+          <IconButton icon={Copy} label={`${i + 1}번 문제 복제`} onClick={() => onDup(i)} />
+          <IconButton icon={Trash2} label={`${i + 1}번 문제 삭제`} className="btn xs text danger" onClick={() => onDel(i)} />
         </div>
       </div>
 
@@ -172,32 +188,53 @@ export function QuestionCard(props: Props) {
         <div className="qbody">
           {ZONES.map(({ z, name, sub }) => {
             const defs = BLOCKS.filter((b) => b.zone === z);
-            const here = defs.filter((b) => b.has(it));
-            const missing = defs.filter((b) => !b.has(it));
+            const here = defs.filter((b) => hasBlock(it, b.id));
+            // 넣을 수 있는 것: 이 유형에서 넣고 뺄 수 있는 블록 중 아직 없는 것
+            const missing = defs.filter((b) => allowed.has(b.id) && !fixed.has(b.id) && !hasBlock(it, b.id));
             return (
               <div key={z} className={'zone ' + z} onFocusCapture={() => onFocusZone(z)} onPointerDown={() => onFocusZone(z)}>
                 <div className="zone-h">
                   <b>{name}</b>
                   <em>{sub}</em>
                 </div>
+                {z === 'answer' && def.answers.length > 1 ? (
+                  <div className="answer-form">
+                    <span>정답 모양</span>
+                    <div className="seg" role="radiogroup" aria-label="정답 모양">
+                      {def.answers.map((f) => (
+                        <button
+                          key={f}
+                          type="button"
+                          role="radio"
+                          aria-checked={form === f}
+                          className={form === f ? 'on' : undefined}
+                          onClick={() => onPatch(i, (q) => setAnswerForm(q, f))}
+                        >
+                          {ANSWER_NAMES[f]}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
                 {here.map((b) => (
-                  <Shell key={b.id} def={b} onRemove={() => onPatch(i, b.remove)}>
+                  <Shell
+                    key={b.id}
+                    def={b}
+                    stray={stray.has(b.id)}
+                    onRemove={fixed.has(b.id) ? undefined : () => onPatch(i, b.remove)}
+                  >
                     {body(b.id)}
                   </Shell>
                 ))}
-                {here.length === 0 ? (
-                  <p className="hint">
-                    {z === 'answer'
-                      ? '정답이 없으면 → 한 번에 다음 화면으로 넘어갑니다. 미션처럼 정답이 필요 없을 때 이대로 두세요.'
-                      : '아래에서 화면에 띄울 블록을 골라 넣으세요.'}
-                  </p>
+                {z === 'answer' && form === 'none' ? (
+                  <p className="hint">정답이 없으면 → 한 번에 다음 화면으로 넘어갑니다. 미션처럼 정답이 필요 없을 때 씁니다.</p>
                 ) : null}
                 {missing.length ? (
                   <div className="chips">
                     {missing.map((b) => (
-                      <button key={b.id} type="button" className="btn xs" title={b.hint} onClick={() => onPatch(i, b.add)}>
-                        + {b.name}
-                      </button>
+                      <IconButton key={b.id} className="btn xs" icon={Plus} size={16} label={b.hint} onClick={() => onPatch(i, b.add)}>
+                        {b.name}
+                      </IconButton>
                     ))}
                   </div>
                 ) : null}

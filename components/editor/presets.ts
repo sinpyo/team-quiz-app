@@ -4,6 +4,7 @@
 import { ROUND_COLORS, roundColor } from '@/lib/colors';
 import { newItemId } from '@/lib/ids';
 import type { AiKind } from '@/lib/ai/kinds';
+import { answerForm, blankOf, fitToKind, kindDef, roundKind, type AnswerForm, type RoundKind } from '@/lib/kinds';
 import type { Question, Round } from '@/lib/types';
 
 export interface Preset {
@@ -12,6 +13,10 @@ export interface Preset {
   desc: string;
   /** 기본 문제집에서 이 유형을 쓴 라운드 */
   ex?: string;
+  /** 이 유형으로 만든 라운드의 문제 유형 */
+  kind: RoundKind;
+  /** 정답 모양 — 비우면 그 유형의 기본 */
+  form?: AnswerForm;
   make: () => Question;
   /** 이 유형으로 라운드를 새로 만들 때 붙일 이름과 하는 방법 */
   round: { t: string; how: string };
@@ -20,6 +25,7 @@ export interface Preset {
 export const PRESETS: Preset[] = [
   {
     id: 'cho',
+    kind: 'cho',
     name: '초성',
     desc: '초성만 보고 맞히기',
     ex: 'ㅆㄴ → 써니',
@@ -28,6 +34,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'emoji',
+    kind: 'emoji',
     name: '이모티콘',
     desc: '이모티콘을 보고 맞히기',
     ex: '🥁🎼🩸 → 위플래쉬',
@@ -36,6 +43,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'sym',
+    kind: 'sym',
     name: '기호와 글자',
     desc: '기호나 짧은 글자가 무엇인지 맞히기',
     ex: 'lb → 파운드',
@@ -44,6 +52,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'text',
+    kind: 'text',
     name: '글 문제',
     desc: '문제를 읽고 답하기',
     ex: '상식 퀴즈',
@@ -52,6 +61,8 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'choice',
+    kind: 'text',
+    form: 'opts',
     name: '보기 고르기',
     desc: '보기 중에서 정답 고르기',
     make: () => ({ q: '', opts: ['', '', ''], a: '' }),
@@ -59,17 +70,20 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'song',
+    kind: 'song',
     name: '노래',
     desc: '유튜브로 전주를 들려주고 맞히기',
     ex: '전주 듣고 노래 맞추기',
-    make: () => ({ yt: '', s: '전주 재생', roles: ['제목', '가수', '한 소절'], a: '' }),
+    make: () => ({ yt: '', s: '전주 재생', a: '' }),
     round: {
       t: '전주 듣고 노래 맞추기',
-      how: '팀에서 한 명씩 나눠서 제목 · 가수 · 한 소절을 맡습니다. 통과 여부는 진행자가 판단합니다',
+      how: '팀에서 한 명씩 제목, 가수, 한 소절을 나눠 맡습니다. 통과 여부는 진행자가 판단합니다',
     },
   },
   {
     id: 'table',
+    kind: 'emoji',
+    form: 'list',
     name: '표로 정답',
     desc: '정답을 이름과 설명처럼 여러 줄로 풀어 주기',
     ex: '아이콘 빨리 찾기',
@@ -78,13 +92,14 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'relay',
+    kind: 'relay',
     name: '이어 듣기',
     desc: '긴 문제를 나눠 읽고, 정답과 함께 원문 공개',
     ex: '문제 이어 듣기',
     make: () => ({
       k: 'emoji',
       g: '🎧',
-      s: '진행자가 1번에게만 읽어 줍니다 · 감이 오면 "스톱"',
+      s: '진행자가 1번에게만 읽어 줍니다. 감이 오면 "스톱"',
       full: '',
       a: '',
       note: '',
@@ -96,18 +111,12 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'mission',
+    kind: 'mission',
     name: '미션 화면',
     desc: '정답 없이 할 일만 크게 띄우기',
     ex: '절반 무게로 자르기, 그림 이어그리기',
     make: () => ({ k: 'emoji', g: '🎯', q: '', s: '' }),
     round: { t: '미션 게임', how: '' },
-  },
-  {
-    id: 'blank',
-    name: '빈 문제',
-    desc: '블록을 직접 골라 쌓기',
-    make: () => ({}),
-    round: { t: '새 라운드', how: '' },
   },
 ];
 
@@ -140,6 +149,7 @@ export function newRound(rounds: Round[], p: Preset | null): Round {
     c: nextColor(rounds),
     how: p ? p.round.how : '',
     pen: '',
+    ...(p ? { kind: p.kind } : {}),
     q: p ? [questionFrom(p)] : [],
   };
 }
@@ -175,17 +185,24 @@ export function sameShape(qs: Question[]): Question {
   return out;
 }
 
-/** 마지막 문제를 보고 AI 로 더 만들 수 있는 유형을 알아냅니다. 표 · 미션처럼 AI 로 못 만드는 모양이면 null */
-export function detectPreset(q: Question | undefined): AiKind | null {
-  if (!q) return null;
-  if (q.yt !== undefined) return 'song';
-  if (q.full !== undefined) return 'relay';
-  if (q.list !== undefined) return null;
-  if (q.opts !== undefined) return 'choice';
-  if (q.a === undefined) return null;
-  if (q.k === 'cho' || q.k === 'emoji' || q.k === 'sym') return q.k;
-  if (q.q !== undefined) return 'text';
-  return null;
+/** 이 라운드에 AI 로 문제를 더할 때의 유형. 미션 · 여러 줄 정답처럼 AI 로 못 만드는 모양이면 null */
+export function aiKindOf(r: Round | undefined): AiKind | null {
+  const k = r ? roundKind(r) : null;
+  if (!k || k === 'mission') return null;
+  const last = r?.q?.at(-1);
+  const form = last ? answerForm(last) : kindDef(k).answers[0];
+  if (form === 'list') return null;
+  if (k === 'text') return form === 'opts' ? 'choice' : 'text';
+  return k;
+}
+
+/** 라운드에 문제 하나 더 — 같은 유형, 마지막 문제와 같은 모양 */
+export function nextQuestion(r: Round): Question {
+  const qs = r.q || [];
+  const k = roundKind(r);
+  if (!k) return sameShape(qs);
+  const base = qs.length ? sameShape(qs) : { id: newItemId(), ...blankOf(k) };
+  return { ...fitToKind(base, k), id: base.id };
 }
 
 /** 큰 글자를 옮겨 적을지 — 모든 문제가 같은 글자를 쓰면(🎵 처럼) 옮기고, 문제마다 다르면 비웁니다 */

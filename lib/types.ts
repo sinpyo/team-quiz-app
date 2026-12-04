@@ -46,6 +46,8 @@ export interface Round {
   t: string;
   /** 라운드 색 */
   c: string;
+  /** 문제 유형 (lib/kinds.ts). 예전 문제집에는 없고, 없으면 문제를 보고 알아냅니다 */
+  kind?: import('./kinds').RoundKind;
   tag?: string;
   /** 하는 방법 */
   how?: string;

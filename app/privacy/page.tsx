@@ -1,6 +1,7 @@
+import { ArrowLeft } from 'lucide-react';
 import '../ui.css';
 
-export const metadata = { title: '개인정보처리방침 · 단체 게임 퀴즈' };
+export const metadata = { title: '개인정보처리방침 | 단체 게임 퀴즈' };
 
 /* 구글 로그인 동의 화면에 걸리는 페이지입니다. 실제로 하는 일과 똑같이 적어야 합니다 —
    거두는 정보를 늘리면 여기도 같이 고쳐 주세요. */
@@ -10,7 +11,8 @@ export default function PrivacyPage() {
       <div className="wrap narrow doc">
         <div className="top">
           <a className="back" href="/">
-            ← 처음으로
+            <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+            처음으로
           </a>
         </div>
         <h1>개인정보처리방침</h1>
@@ -51,7 +53,7 @@ export default function PrivacyPage() {
           넘기지 않습니다. 다만 문제집의 보기 링크를 받은 사람은 그 문제집의 내용을 볼 수 있습니다.
         </p>
         <p>
-          <b>AI로 문제 만들기</b>를 쓸 때만, 적은 주제 · 개수 · 난이도 · 함께하는 사람 설명과 그 문제집에 이미 있는
+          <b>AI로 문제 만들기</b>를 쓸 때만, 적은 주제, 개수, 난이도, 함께하는 사람 설명과 그 문제집에 이미 있는
           정답이 Google의 Gemini API로 전달됩니다. 이름이나 이메일은 보내지 않습니다. 무료 등급을 쓰므로 Google이
           보낸 내용을 서비스 개선에 쓸 수 있으니, 다른 사람의 개인정보는 적지 말아 주세요.
         </p>

@@ -18,7 +18,7 @@ interface Props {
   canReveal: boolean;
   /** 정답 공개 단추가 없을 때 대신 띄우는 말 */
   noRevealHint: string;
-  label: string;
+  label: string | string[];
   onReveal: (on: boolean) => void;
   /** 진행 화면에서 이 장부터 열기. 이 장이 퀴즈에 안 나오면 null */
   playHref: string | null;
@@ -68,7 +68,15 @@ export function Preview({ pack, target, reveal, canReveal, noRevealHint, label, 
     <div className={'pv' + (small ? ' min' : '')}>
       <div className="pv-h">
         <b>미리보기</b>
-        <span className="where">{label}</span>
+        <span className="where">
+          {Array.isArray(label)
+            ? label.map((x) => (
+                <span key={x} className="badge">
+                  {x}
+                </span>
+              ))
+            : label}
+        </span>
         <button type="button" className="btn sm pv-toggle" onClick={() => setSmall((v) => !v)}>
           {small ? '펼치기' : '접기'}
         </button>

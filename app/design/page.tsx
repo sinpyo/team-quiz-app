@@ -1,3 +1,5 @@
+import { ArrowLeft, Plus, Trash2, X } from 'lucide-react';
+
 import { MoreMenu } from '@/components/MoreMenu';
 import { TokenValue } from '@/components/TokenValue';
 import { ROUND_COLORS, contrastOnWhite } from '@/lib/colors';
@@ -5,7 +7,7 @@ import { vars } from '@/lib/css';
 import '../ui.css';
 import './design.css';
 
-export const metadata = { title: '디자인 확인 · 단체 게임 퀴즈', robots: { index: false } };
+export const metadata = { title: '디자인 확인 | 단체 게임 퀴즈', robots: { index: false } };
 
 /* 메뉴에는 없는 확인용 페이지입니다. 색 · 글자 · 단추 · 입력칸 · 카드를 한 화면에 모아
    KRDS(대한민국 정부 디자인 시스템) v1.0.0 값과 맞는지 한눈에 봅니다.
@@ -72,7 +74,8 @@ export default function DesignPage() {
     <main className="page design">
       <div className="wrap">
         <a className="back" href="/">
-          ← 처음으로
+          <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+          처음으로
         </a>
         <div className="top">
           <h1>디자인 확인</h1>
@@ -109,7 +112,7 @@ export default function DesignPage() {
         <section className="sec">
           <div className="sec-head">
             <h2>라운드 색</h2>
-            <p>흰 바탕에서 글자로 써도 읽히는 KRDS 50 · 60 단계만 씁니다. 숫자는 흰 바탕과의 대비(4.5 이상이면 통과)입니다.</p>
+            <p>흰 바탕에서 글자로 써도 읽히는 KRDS 50, 60 단계만 씁니다. 숫자는 흰 바탕과의 대비(4.5 이상이면 통과)입니다.</p>
           </div>
           <div className="rounds">
             {ROUND_COLORS.map((c, i) => (
@@ -171,7 +174,16 @@ export default function DesignPage() {
             ))}
             <div className="row">
               <span className="lab">기타</span>
-              <button type="button" className="btn sm text danger">삭제</button>
+              <button type="button" className="btn sm text danger icon" aria-label="블록 빼기 (휴지통)" title="블록 빼기 (휴지통)">
+                <Trash2 size={18} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+              <button type="button" className="btn sm text icon" aria-label="칸 빼기 (X)" title="칸 빼기 (X)">
+                <X size={18} strokeWidth={1.75} aria-hidden="true" />
+              </button>
+              <button type="button" className="btn sm secondary with-icon">
+                <Plus size={18} strokeWidth={1.75} aria-hidden="true" />
+                문제 추가
+              </button>
               <MoreMenu>
                 <button type="button">템플릿으로 저장</button>
                 <button type="button">파일로 내보내기</button>
@@ -199,7 +211,7 @@ export default function DesignPage() {
             <div className="form-grid">
               <label className="f">
                 <span>
-                  라운드 이름 <em>도움말은 이렇게</em>
+                  라운드 이름 <em>설명은 이름 아래 줄에 13px, 옅은 회색, 자간 -0.01em</em>
                 </span>
                 <input type="text" defaultValue="초성 퀴즈" />
               </label>
@@ -236,7 +248,7 @@ export default function DesignPage() {
 
         <section className="sec">
           <div className="sec-head">
-            <h2>카드 · 배지 · 알림</h2>
+            <h2>카드, 배지, 알림</h2>
             <p>카드는 흰 바탕, gray 20 테두리, 둥글기 12px. 배지는 높이 24px, 둥글기 4px.</p>
           </div>
           <div className="tpl-grid">
@@ -260,7 +272,7 @@ export default function DesignPage() {
 
         <section className="sec">
           <div className="sec-head">
-            <h2>간격 · 둥글기</h2>
+            <h2>간격과 둥글기</h2>
             <p>KRDS gap 1~12 와 radius 단계입니다.</p>
           </div>
           <div className="gaps">

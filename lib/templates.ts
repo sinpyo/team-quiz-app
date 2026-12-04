@@ -39,14 +39,14 @@ export const BUILTIN_TEMPLATES: BuiltinTemplate[] = [
     slug: 'party',
     face: '🎲',
     title: '단체 게임 퀴즈',
-    desc: '노래·초성·상식에 몸으로 하는 게임까지. 모임 하나를 통째로 채우는 구성입니다',
+    desc: '노래, 초성, 상식에 몸으로 하는 게임까지. 모임 하나를 통째로 채우는 구성입니다',
     pack: defaultPack,
   },
   {
     slug: 'talk',
     face: '🗣️',
     title: '준비물 없는 퀴즈',
-    desc: '화면만 있으면 됩니다. 초성·이모티콘·기호·상식처럼 말로만 하는 라운드만 모았습니다',
+    desc: '화면만 있으면 됩니다. 초성, 이모티콘, 기호, 상식처럼 말로만 하는 라운드만 모았습니다',
     pack: talkPack,
   },
   {

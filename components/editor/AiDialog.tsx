@@ -1,6 +1,9 @@
 'use client';
 
+import { Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+
+import { IconButton } from '../ui/IconButton';
 
 import { AI_KINDS, LEVELS, type AiKind, type AiResponse, type Level } from '@/lib/ai/kinds';
 import type { Question } from '@/lib/types';
@@ -117,20 +120,22 @@ export function AiDialog({ mode, kind: fixedKind, round, avoid, onDone, onClose 
                 : `'${round?.t}' 라운드에 ${kindName} 문제를 더합니다.`}
             </p>
           </div>
-          <button type="button" className="btn sm text" onClick={onClose}>
-            닫기
-          </button>
+          <IconButton className="btn sm text" icon={X} size={20} label="닫기" onClick={onClose} />
         </div>
 
         {res ? (
           <>
+            {res.round ? (
+              <dl className="ai-round">
+                <dt>라운드 이름</dt>
+                <dd>
+                  <b>{res.round.t}</b>
+                </dd>
+                <dt>하는 방법</dt>
+                <dd>{res.round.how}</dd>
+              </dl>
+            ) : null}
             <p className="hint ai-top">
-              {res.round ? (
-                <>
-                  라운드 이름 <b>{res.round.t}</b> · {res.round.how}
-                  <br />
-                </>
-              ) : null}
               넣을 문제를 고르세요.{res.dropped ? ` 형식이 맞지 않거나 이미 있는 문제 ${res.dropped}개는 뺐습니다.` : ''}
             </p>
             <ul className="ai-list">
@@ -256,7 +261,8 @@ export function AiDialog({ mode, kind: fixedKind, round, avoid, onDone, onClose 
               <button type="button" className="btn text" onClick={onClose}>
                 취소
               </button>
-              <button type="submit" className="btn primary" disabled={busy}>
+              <button type="submit" className="btn primary with-icon" disabled={busy}>
+                <Sparkles size={18} strokeWidth={1.75} aria-hidden="true" />
                 {busy ? `만드는 중… ${sec}초` : '만들기'}
               </button>
             </div>

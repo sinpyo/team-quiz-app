@@ -1,6 +1,7 @@
+import { ArrowLeft } from 'lucide-react';
 import '../ui.css';
 
-export const metadata = { title: '서비스 약관 · 단체 게임 퀴즈' };
+export const metadata = { title: '서비스 약관 | 단체 게임 퀴즈' };
 
 export default function TermsPage() {
   return (
@@ -8,7 +9,8 @@ export default function TermsPage() {
       <div className="wrap narrow doc">
         <div className="top">
           <a className="back" href="/">
-            ← 처음으로
+            <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+            처음으로
           </a>
         </div>
         <h1>서비스 약관</h1>
@@ -37,7 +39,9 @@ export default function TermsPage() {
 
         <h2>문의</h2>
         <p>
-          <a href="mailto:ksp6061@gmail.com">ksp6061@gmail.com</a> · <a href="/privacy">개인정보처리방침</a>
+          <a href="mailto:ksp6061@gmail.com">ksp6061@gmail.com</a>
+          <br />
+          <a href="/privacy">개인정보처리방침</a>
         </p>
       </div>
     </main>

@@ -1,5 +1,6 @@
 'use client';
 
+import { Ellipsis } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 
 interface Props {
@@ -35,7 +36,10 @@ export function MoreMenu({ label = '더 보기', size = 'sm', children }: Props)
 
   return (
     <details className="more" ref={ref}>
-      <summary className={'btn ' + size}>{label}</summary>
+      <summary className={'btn with-icon ' + size}>
+        <Ellipsis size={18} strokeWidth={1.75} aria-hidden="true" />
+        <span className="lbl">{label}</span>
+      </summary>
       <div
         className="more-pop"
         onClick={(e) => {
