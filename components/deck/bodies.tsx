@@ -3,6 +3,7 @@
 import { vars } from '@/lib/css';
 import type { NumberedRound } from '@/lib/buildSlides';
 import type { Pack, Question, Team } from '@/lib/types';
+import { thumbUrl } from '@/lib/youtube';
 
 /* ── 표지 ─────────────────────────────────────────── */
 
@@ -208,11 +209,12 @@ function glyphSize(it: Question): string {
   return '';
 }
 
-export function QuestionBody({ item, i }: { item: Question; i: number }) {
+export function QuestionBody({ item: raw, i }: { item: Question; i: number }) {
+  // 노래 문제에 큰 글자가 없으면 🎵 를 대신 띄웁니다 (예전 문제집처럼 🎵 를 직접 넣어 둔 것도 그대로)
+  const item: Question = raw.yt !== undefined && !raw.g ? { ...raw, k: 'emoji', g: '🎵' } : raw;
   const size = glyphSize(item);
   // 앨범 사진이 따로 없는 노래는 유튜브 표지를 대신 씁니다 (새 노래를 넣어도 사진이 붙습니다)
-  const artSrc =
-    item.art || (item.yt && !item.artText ? 'https://img.youtube.com/vi/' + item.yt + '/hqdefault.jpg' : '');
+  const artSrc = item.art || (item.yt && !item.artText ? thumbUrl(item.yt) : '');
   const hasArt = !!(artSrc || item.artText);
 
   return (

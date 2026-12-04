@@ -7,8 +7,9 @@ import { BRAND, roundColor } from '@/lib/colors';
 import { newItemId } from '@/lib/ids';
 import { findSlide, type PreviewTarget } from '@/lib/previewTarget';
 import type { PackKind } from '@/lib/schema';
-import { LS, drop } from '@/lib/storage';
+import { LS, drop, load, save as saveLocal } from '@/lib/storage';
 import type { Pack, Question } from '@/lib/types';
+import { isVideoId } from '@/lib/youtube';
 
 import { MoreMenu } from '../MoreMenu';
 import { saveAsTemplate } from '../saveAsTemplate';
@@ -394,6 +395,38 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
     fr.readAsText(file);
   };
 
+  /* ── 예전에 진행 중 🔗 로 바꿔 둔 노래 링크 ─────────
+     이제 링크는 문제집에만 둡니다. 이 브라우저에 남은 것이 있으면 옮겨 넣을지 묻습니다 */
+  const [oldLinks, setOldLinks] = useState<{ id: string; yt: string }[]>([]);
+  useEffect(() => {
+    const over = load<Record<string, string>>(LS.yt, {});
+    const found: { id: string; yt: string }[] = [];
+    for (const r of packRef.current.rounds || [])
+      for (const q of r.q || [])
+        if (q.id && q.yt !== undefined && isVideoId(over[q.id]) && over[q.id] !== q.yt) found.push({ id: q.id, yt: over[q.id] });
+    setOldLinks(found);
+  }, []);
+  const forgetOldLinks = () => {
+    const over = load<Record<string, string>>(LS.yt, {});
+    for (const x of oldLinks) delete over[x.id];
+    if (Object.keys(over).length) saveLocal(LS.yt, over);
+    else drop(LS.yt);
+    setOldLinks([]);
+  };
+  const takeOldLinks = () => {
+    const map = new Map(oldLinks.map((x) => [x.id, x.yt]));
+    const next = clone(packRef.current);
+    for (const r of next.rounds || [])
+      for (const q of r.q || [])
+        if (q.id && map.has(q.id)) {
+          q.yt = map.get(q.id)!;
+          delete q.ys;
+        }
+    apply(next);
+    toast(`노래 링크 ${map.size}개를 문제집에 넣었습니다`);
+    forgetOldLinks();
+  };
+
   const wipeLocal = () => {
     if (!window.confirm('이 브라우저에 저장된 팀 이름과 점수를 지울까요? 문제는 그대로입니다.')) return;
     drop(LS.teams);
@@ -496,6 +529,17 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
         </a>
       </header>
 
+      {oldLinks.length ? (
+        <p className="conflict info">
+          진행하면서 이 브라우저에서 바꿔 둔 노래 링크가 {oldLinks.length}개 있습니다. 이제 링크는 문제집에 저장하니 옮겨 넣을까요?{' '}
+          <button className="btn xs primary" type="button" onClick={takeOldLinks}>
+            옮겨 넣기
+          </button>{' '}
+          <button className="btn xs text" type="button" onClick={forgetOldLinks}>
+            버리기
+          </button>
+        </p>
+      ) : null}
       {state === 'conflict' ? (
         <p className="conflict warn">
           다른 사람이 방금 이 {isTpl ? '템플릿' : '문제집'}을 고쳤습니다. 덮어쓰지 않으려고 저장을 멈췄습니다.{' '}

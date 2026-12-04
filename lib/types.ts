@@ -22,8 +22,10 @@ export interface Question {
   opts?: string[];
   /** 역할 나누기 */
   roles?: string[];
-  /** 유튜브 번호 11자 */
+  /** 유튜브 번호 11자. 노래 문제인데 링크를 아직 안 넣었으면 빈 글자 */
   yt?: string;
+  /** 노래 시작 위치(초). 처음부터면 없음 */
+  ys?: number;
   /** 앨범 사진 경로 */
   art?: string;
   /** 사진 대신 쓸 글자 */

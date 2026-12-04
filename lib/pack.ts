@@ -4,6 +4,7 @@
 
 import { newItemId } from './ids';
 import type { Glyph, Pack, Question, Round } from './types';
+import { isVideoId, MAX_START } from './youtube';
 
 /** 문제집 하나가 차지할 수 있는 최대 크기 */
 export const MAX_PACK_BYTES = 2_000_000;
@@ -32,7 +33,10 @@ function question(v: unknown): Question | null {
   const s = str(o.s, 500); if (s) q.s = s;
   const opts = strs(o.opts); if (opts) q.opts = opts;
   const roles = strs(o.roles, 12); if (roles) q.roles = roles;
-  const yt = str(o.yt, 20); if (yt && /^[\w-]{11}$/.test(yt)) q.yt = yt;
+  // 노래 블록은 링크가 비어 있어도 남깁니다 — 링크는 나중에 붙일 수 있어서입니다
+  if (o.yt === '') q.yt = '';
+  else if (isVideoId(o.yt)) q.yt = o.yt;
+  if (q.yt && typeof o.ys === 'number' && Number.isFinite(o.ys) && o.ys >= 1) q.ys = Math.min(Math.floor(o.ys), MAX_START);
   const art = str(o.art, 500); if (art && /^(\/|https:\/\/)/.test(art)) q.art = art;
   const artText = str(o.artText, 100); if (artText) q.artText = artText;
   const a = str(o.a, 1000); if (a) q.a = a;
@@ -54,7 +58,7 @@ function round(v: unknown, i: number): Round | null {
   const r: Round = {
     id: str(o.id, 64) || 'r' + (i + 1),
     t: str(o.t, 120) || `${i + 1}라운드`,
-    c: (str(o.c, 40) && /^#[0-9a-fA-F]{3,8}$/.test(o.c as string) ? (o.c as string) : '#ff5f8d'),
+    c: (str(o.c, 40) && /^#[0-9a-fA-F]{3,8}$/.test(o.c as string) ? (o.c as string) : '#256ef4'),
   };
   const tag = str(o.tag, 80); if (tag) r.tag = tag;
   const how = str(o.how, 1500); if (how) r.how = how;

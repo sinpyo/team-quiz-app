@@ -4,7 +4,7 @@ import type { Pack, Question } from '@/lib/types';
 
 /** 문제 하나를 한 줄로 — 화면에 크게 뜨는 것, 없으면 문제 문장 */
 function shown(it: Question): { text: string; cls: string } {
-  if (it.yt !== undefined) return { text: '노래 (유튜브)', cls: 'song' };
+  if (it.yt !== undefined) return { text: it.yt ? '노래 (유튜브)' : '노래 (링크 아직 없음)', cls: 'song' };
   if (it.g) return { text: it.g + (it.q ? '  ' + it.q : ''), cls: it.k || '' };
   return { text: it.q || it.s || '빈 문제', cls: '' };
 }

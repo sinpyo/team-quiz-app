@@ -68,12 +68,23 @@
 - `+ 같은 모양으로 문제 추가` — 마지막 문제와 같은 블록을 빈 채로 깔아 줍니다.
   🎵 · 안내 한 줄 · 역할처럼 문제마다 똑같이 쓰는 것은 옮겨 적습니다
 
+**노래 문제**는 문제를 만들 때 유튜브 링크 한 칸만 채우면 됩니다.
+
+- watch · youtu.be · shorts · 유튜브 뮤직 · embed 주소를 그대로 붙여 넣으면 영상 번호(`yt`)와
+  시작 위치(`ys`, 주소의 `t=`)로 나눠 저장합니다. 시작 위치는 옆 칸에서 `1:05` 처럼 고칠 수도 있습니다
+- 링크 아래에 영상 제목 · 채널이 뜨고(`/api/yt` 가 유튜브 oEmbed 로 확인), **들어 보기**로 그 자리에서 틀어 봅니다.
+  다른 사이트에서 재생을 막아 둔 영상이면 미리 알려 줍니다
+- 링크가 비어 있으면 정답 글자로 **유튜브에서 찾기**를 띄웁니다. 링크 없는 노래 블록도 저장됩니다
+- 화면에는 🎵 가 알아서 뜨고, 정답을 열면 유튜브 표지가 앨범 사진처럼 뜹니다
+- 진행 중에는 링크를 바꾸지 않습니다. 예전에 진행하면서 브라우저에 바꿔 둔 링크가 있으면,
+  고치기 화면이 문제집으로 옮겨 넣을지 물어봅니다
+
 오른쪽 **미리보기**는 퀴즈 화면을 `/preview` 에 진짜 부품 · 진짜 CSS 로 그린 뒤 줄인 것이라
 진행할 때와 똑같이 보입니다. 정답 쪽 칸을 만지면 정답이 열린 화면으로 바뀝니다.
 
 블록은 따로 '종류' 를 적어 두지 않고 문제 데이터의 칸이 있는지로 정합니다
 (`components/editor/blocks.ts`). 그래서 문제집 모양이 예전 그대로이고, 예전 `.json` 도 그대로 열립니다.
-블록을 넣고 아직 비워 둔 칸은 저장할 때 `sanitizePack()` 이 걸러 냅니다.
+블록을 넣고 아직 비워 둔 칸은 저장할 때 `sanitizePack()` 이 걸러 냅니다(노래 링크 칸만 빈 채로 남깁니다).
 
 ---
 
@@ -86,7 +97,7 @@
 | `→` `Space` | 정답 공개 → 다음 화면 |
 | `←` | 정답 다시 덮기 → 이전 화면 |
 | `[` `]` | 라운드 통째로 건너뛰기 |
-| `P` | 노래 재생 · 멈춤 |
+| `P` | 노래 재생 · 멈춤 (문제 만들 때 정한 시작 위치부터) |
 | `F` | 전체화면 |
 | `M` | 라운드 이동 메뉴 |
 | `E` | 문제 고치기 (고칠 수 있는 사람만) |
@@ -201,6 +212,7 @@ app/
   api/auth/{google,callback,logout,dev}
   api/packs (만들기: 템플릿에서 · 문제집에서 템플릿으로) · api/packs/[id] · api/packs/copy
   api/packs/[id]/invites · api/packs/[id]/editors/[userId] · api/invites/[token]
+  api/yt                  노래 링크의 영상 제목 · 채널 · 재생 막힘 확인 (로그인 필요)
 components/
   deck/                   퀴즈 화면 (PreviewStage 는 미리보기용 한 장)
   editor/                 문제 고치기 — blocks(블록) · presets(유형) · Picker · Preview · QuestionCard
@@ -209,6 +221,7 @@ components/
 lib/
   types · defaultPack · templates · buildSlides · previewTarget · pack · storage · ids
   colors                  라운드 색 16가지와 예전 색 → KRDS 색 바꾸기
+  youtube                 유튜브 주소 알아보기 (영상 번호 · 시작 위치) — 고치기 · 진행 · 서버가 같이 씀
   db · schema · auth · google · perm · library · site
 public/art/               앨범 사진 · public/sw.js  인터넷 없이 볼 수 있게 받아두는 일꾼
 drizzle/                  표를 만드는 SQL

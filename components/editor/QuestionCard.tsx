@@ -6,7 +6,7 @@ import type { Glyph, Question } from '@/lib/types';
 import { BLOCKS, peekOf, type BlockDef, type BlockId, type Zone } from './blocks';
 import { Area, Text } from './Field';
 import { PairsInput, StringsInput } from './ListInput';
-import { parseYt } from './paths';
+import { SongField } from './SongField';
 
 const GLYPHS: { v: Glyph; n: string; ph: string }[] = [
   { v: 'cho', n: '초성', ph: '예: ㄱㅂㅈ' },
@@ -94,36 +94,13 @@ export function QuestionCard(props: Props) {
           </>
         );
       }
-      case 'song': {
-        const thumb = it.art || (it.yt && it.yt.length === 11 ? `https://img.youtube.com/vi/${it.yt}/hqdefault.jpg` : '');
+      case 'song':
         return (
           <>
-            <div className="song-row">
-              <input
-                type="text"
-                value={it.yt ?? ''}
-                placeholder="유튜브 주소를 그대로 붙여 넣으세요"
-                onChange={(e) => onPut(p + 'yt', parseYt(e.target.value))}
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {thumb ? <img className="thumb" src={thumb} alt="앨범 사진" /> : null}
-            </div>
-            <p className="hint">
-              {it.art ? (
-                <>
-                  직접 넣은 앨범 사진을 씁니다.{' '}
-                  <button type="button" className="linkish" onClick={() => onPatch(i, (q) => ({ ...q, art: undefined }))}>
-                    유튜브 표지로 바꾸기
-                  </button>
-                </>
-              ) : (
-                '정답을 열면 유튜브 표지가 앨범 사진처럼 뜹니다'
-              )}
-            </p>
+            <SongField it={it} path={p} onPut={onPut} onPatch={(fn) => onPatch(i, fn)} />
             <Text path={p + 'artText'} value={it.artText ?? ''} onSet={onPut} placeholder="사진 대신 글자를 띄우려면 (없어도 됩니다)" />
           </>
         );
-      }
       case 'q':
         return <Area path={p + 'q'} value={it.q ?? ''} onSet={onPut} rows={2} />;
       case 's':

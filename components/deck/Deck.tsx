@@ -134,14 +134,6 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
     save(LS.scores, v);
   }, []);
 
-  const [ytLinks, setYtLinksState] = useState<Record<string, string>>({});
-  const ytLinksRef = useRef<Record<string, string>>({});
-  const setYtLinks = useCallback((v: Record<string, string>) => {
-    ytLinksRef.current = v;
-    setYtLinksState(v);
-    save(LS.yt, v);
-  }, []);
-
   /* 서버에서 그린 화면과 어긋나지 않도록, 저장된 값은 켜진 뒤에 읽습니다 */
   useEffect(() => {
     const t = load<Team[]>(LS.teams, DEFAULT_TEAMS);
@@ -153,9 +145,6 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
     const s = load<Scores>(LS.scores, {});
     scoresRef.current = s;
     setScoresState(s);
-    const y = load<Record<string, string>>(LS.yt, {});
-    ytLinksRef.current = y;
-    setYtLinksState(y);
 
     const at = parseInt(window.location.hash.slice(1), 10);
     if (Number.isFinite(at) && at > 0) {
@@ -340,15 +329,10 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
 
   /* ── 지금 화면의 노래 ───────────────────────────── */
   const here = slides[cur];
-  const songKey = here && here.type === 'q' && here.item.yt ? scoreKeyOf(here) : null;
-  const videoId = songKey ? ytLinks[songKey] || (here.type === 'q' ? here.item.yt ?? null : null) : null;
-
-  const relink = useCallback(
-    (key: string, id: string) => {
-      setYtLinks({ ...ytLinksRef.current, [key]: id });
-    },
-    [setYtLinks],
-  );
+  const songItem = here && here.type === 'q' && here.item.yt !== undefined ? here.item : null;
+  const songKey = songItem ? scoreKeyOf(here) : null;
+  const videoId = songItem?.yt || null;
+  const songStart = songItem?.ys || 0;
 
   /* ── 그리기 ─────────────────────────────────────── */
   const body = (s: Slide, i: number) => {
@@ -443,7 +427,7 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
       </main>
 
       <div id="dock">
-        <YouTubeBar ref={ytRef} videoId={videoId} songKey={songKey} onRelink={relink} onToast={toast} />
+        <YouTubeBar ref={ytRef} song={!!songItem} videoId={videoId} start={songStart} songKey={songKey} onToast={toast} />
         <div id="rail">
           <i style={{ width: (((cur + 1) / total) * 100).toFixed(2) + '%' }} />
         </div>

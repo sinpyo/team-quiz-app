@@ -170,12 +170,25 @@
 .ed .glyph-row { display: flex; align-items: center; gap: var(--krds-gap-3); }
 .ed .glyph-row > input { flex: 1; min-width: 0; }
 .ed .glyph-row > select { flex: none; }
+/* 노래 블록: 링크 칸 + 시작 위치, 아래에 영상 정보 */
+.ed .song { display: grid; gap: var(--krds-gap-3); }
 .ed .song-row { display: flex; align-items: center; gap: var(--krds-gap-3); }
 .ed .song-row > input { flex: 1; min-width: 0; }
-.ed .song-row img.thumb {
-  flex: none; width: var(--krds-height-9); height: var(--krds-height-7); object-fit: cover;
-  border: 1px solid var(--krds-border-gray-light); border-radius: var(--krds-radius-small);
+.ed .song-row .start { flex: none; display: flex; align-items: center; gap: var(--krds-gap-2); font-size: var(--krds-label-small); color: var(--krds-text-subtle); }
+.ed .song-row .start input { width: 5.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+.ed .song-info { display: flex; align-items: flex-start; gap: var(--krds-gap-4); }
+.ed .song-info img.thumb {
+  flex: none; width: 7.5rem; aspect-ratio: 16 / 9; object-fit: cover;
+  border: 1px solid var(--krds-border-gray-light); border-radius: var(--krds-radius-medium);
 }
+.ed .song-info .meta { display: grid; gap: var(--krds-gap-1); min-width: 0; font-size: var(--krds-body-small); }
+.ed .song-info .meta b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed .song-info .sub { color: var(--krds-text-subtle); }
+.ed .song-info .warn-text { color: var(--krds-text-danger); }
+.ed .song-info .acts { display: flex; flex-wrap: wrap; gap: var(--krds-gap-2); margin-top: var(--krds-gap-2); }
+.ed .song .hint.bad { color: var(--krds-text-danger); }
+.ed .song iframe.listen { width: 100%; max-width: 26rem; aspect-ratio: 16 / 9; border: 0; border-radius: var(--krds-radius-medium); background: var(--krds-gray-90); }
+@media (max-width: 640px) { .ed .song-row { flex-wrap: wrap; } }
 .ed .linkish { padding: 0; border: 0; background: none; color: var(--krds-link); font: inherit; cursor: pointer; text-decoration: underline; }
 .ed .linkish:hover { color: var(--krds-link-hover); }
 

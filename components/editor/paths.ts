@@ -30,9 +30,3 @@ export function setPath<T>(root: T, path: string, val: unknown, keepEmpty = fals
 
   return walk(root, 0) as T;
 }
-
-/** 유튜브 주소를 붙여 넣으면 11자 번호만 남깁니다 */
-export function parseYt(raw: string): string {
-  const m = raw.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/);
-  return m ? m[1] : raw.trim();
-}

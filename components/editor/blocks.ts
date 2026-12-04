@@ -61,11 +61,10 @@ export const BLOCKS: BlockDef[] = [
     id: 'song',
     zone: 'show',
     name: '노래 (유튜브)',
-    hint: '유튜브로 전주를 들려줍니다. 정답을 열면 앨범 사진이 뜹니다',
+    hint: '유튜브 링크로 노래를 들려줍니다. 화면에는 🎵 가 뜨고, 정답을 열면 앨범 사진이 뜹니다',
     has: (it) => it.yt !== undefined,
-    // 큰 글자가 없으면 🎵 를 같이 넣어 줍니다 — 정답을 열면 이 자리에 앨범 사진이 뜹니다
-    add: (it) => (it.k !== undefined || it.g !== undefined ? { ...it, yt: '' } : { ...it, yt: '', k: 'emoji', g: '🎵' }),
-    remove: (it) => without(it, 'yt', 'art', 'artText'),
+    add: (it) => ({ ...it, yt: '' }),
+    remove: (it) => without(it, 'yt', 'ys', 'art', 'artText'),
   },
   textBlock('q', 'show', '문제 문장', '문제를 글로 크게 띄웁니다'),
   textBlock('s', 'show', '안내 한 줄', '화면 아래에 작은 글씨로 하는 방법을 알려 줍니다'),
@@ -105,6 +104,8 @@ export const blockById = (id: BlockId) => BLOCKS.find((b) => b.id === id)!;
 
 /** 이 문제를 목록에서 한 줄로 보여줄 때 */
 export function peekOf(it: Question): string {
-  if (it.g && it.yt === undefined) return it.g;
-  return it.q || it.g || it.s || it.a || '';
+  // 노래는 문제마다 같은 안내(전주 재생)보다 🎵 가 알아보기 쉽습니다
+  if (it.yt !== undefined) return it.q || it.g || '🎵';
+  if (it.g) return it.g;
+  return it.q || it.s || it.a || '';
 }

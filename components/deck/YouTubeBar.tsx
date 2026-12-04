@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
+import { clock, watchUrl } from '@/lib/youtube';
+
 /* 노래 재생 막대.
    유튜브 재생기는 React 밖에서 도는 물건이라 여기 한 군데에 가둬 둡니다.
    재생 시간이 흘러도 슬라이드 150장이 다시 그려지지 않게 하려는 것입니다. */
@@ -50,18 +52,7 @@ function loadApi(): Promise<YTNamespace> {
   return apiPromise;
 }
 
-const clock = (t: number) => {
-  const s = Math.max(0, Math.floor(t || 0));
-  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-};
-
-export function parseYouTube(v: string): string | null {
-  const t = String(v).trim();
-  const m = t.match(/(?:v=|youtu\.be\/|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
-  return m ? m[1] : /^[\w-]{11}$/.test(t) ? t : null;
-}
-
-export type YouTubeAction = 'toggle' | 'restart' | 'back' | 'fwd' | 'link';
+export type YouTubeAction = 'toggle' | 'restart' | 'back' | 'fwd';
 
 export interface YouTubeHandle {
   act: (what: YouTubeAction) => void;
@@ -69,17 +60,22 @@ export interface YouTubeHandle {
 }
 
 interface Props {
-  /** 지금 화면의 유튜브 번호. 없으면 막대가 사라집니다 */
+  /** 지금 화면이 노래 문제인지 — 링크가 아직 없어도 막대를 띄워 알려줍니다 */
+  song: boolean;
+  /** 지금 화면의 유튜브 번호. 링크가 없으면 null */
   videoId: string | null;
+  /** 시작 위치(초) — 문제 만들 때 정한 곳부터 틉니다 */
+  start: number;
   /** 이 곡을 가리키는 이름표 — 곡이 바뀌었는지 가릅니다 */
   songKey: string | null;
-  /** 이 곡의 링크를 바꿨을 때 */
-  onRelink: (songKey: string, videoId: string) => void;
   onToast: (msg: string) => void;
   ref?: React.Ref<YouTubeHandle>;
 }
 
-export function YouTubeBar({ videoId, songKey, onRelink, onToast, ref }: Props) {
+/* 링크는 문제 만들 때 한 곳에서만 정합니다. 진행 중에는 바꾸지 않습니다 */
+const FIX = '문제 고치기에서 다른 링크를 넣어 주세요';
+
+export function YouTubeBar({ song, videoId, start, songKey, onToast, ref }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<Player | null>(null);
   const loadedKey = useRef<string | null>(null);
@@ -98,11 +94,12 @@ export function YouTubeBar({ videoId, songKey, onRelink, onToast, ref }: Props) 
         setBlocked(true);
         onToast('여기서는 바로 못 틉니다. ▶ 유튜브에서 열기 로 여세요');
       } else if (code === 101 || code === 150) {
-        onToast('이 영상은 바깥에서 트는 게 막혀 있습니다. 🔗 로 다른 링크를 넣어주세요');
+        setBlocked(true);
+        onToast('이 영상은 다른 사이트에서 트는 게 막혀 있어, 유튜브에서 열기로 엽니다');
       } else if (code === 100) {
-        onToast('이 영상이 사라졌습니다. 🔗 로 다른 링크를 넣어주세요');
+        onToast('이 영상이 사라졌습니다. ' + FIX);
       } else {
-        onToast('재생하지 못했습니다. 🔗 로 링크를 바꿔보세요');
+        onToast('재생하지 못했습니다. ' + FIX);
       }
     },
     [onToast],
@@ -160,20 +157,9 @@ export function YouTubeBar({ videoId, songKey, onRelink, onToast, ref }: Props) 
 
   const act = useCallback(
     (what: YouTubeAction) => {
-      if (!videoId || !songKey) return;
-
-      if (what === 'link') {
-        const v = window.prompt('이 곡의 유튜브 주소를 넣으세요', 'https://www.youtube.com/watch?v=' + videoId);
-        if (v === null) return;
-        const nid = parseYouTube(v);
-        if (!nid) {
-          onToast('주소를 알아볼 수 없습니다');
-          return;
-        }
-        onRelink(songKey, nid);
-        loadedKey.current = null;
-        setBlocked(false);
-        onToast('링크를 바꿨습니다');
+      if (!songKey) return;
+      if (!videoId) {
+        onToast('이 문제에는 노래 링크가 없습니다');
         return;
       }
 
@@ -186,14 +172,14 @@ export function YouTubeBar({ videoId, songKey, onRelink, onToast, ref }: Props) 
       try {
         if (loadedKey.current !== songKey) {
           // 이 곡을 처음 트는 경우
-          p.loadVideoById({ videoId, startSeconds: 0 });
+          p.loadVideoById({ videoId, startSeconds: start });
           loadedKey.current = songKey;
-          setAt(0);
+          setAt(start);
         } else if (what === 'toggle') {
           if (p.getPlayerState() === 1) p.pauseVideo();
           else p.playVideo();
         } else if (what === 'restart') {
-          p.seekTo(0, true);
+          p.seekTo(start, true);
           p.playVideo();
         } else if (what === 'back') {
           p.seekTo(Math.max(0, p.getCurrentTime() - 5), true);
@@ -203,10 +189,10 @@ export function YouTubeBar({ videoId, songKey, onRelink, onToast, ref }: Props) 
           setAt(p.getCurrentTime() + 5);
         }
       } catch {
-        onToast('재생하지 못했습니다. 🔗 로 링크를 바꿔보세요');
+        onToast('재생하지 못했습니다. ' + FIX);
       }
     },
-    [videoId, songKey, ready, onRelink, onToast],
+    [videoId, start, songKey, ready, onToast],
   );
 
   const pause = useCallback(() => {
@@ -221,8 +207,13 @@ export function YouTubeBar({ videoId, songKey, onRelink, onToast, ref }: Props) 
 
   /* 노래가 있는 화면에서만 아래 막대가 두꺼워집니다 */
   useEffect(() => {
-    document.body.classList.toggle('yt-on', !!videoId);
+    document.body.classList.toggle('yt-on', song);
     return () => document.body.classList.remove('yt-on');
+  }, [song]);
+
+  /* 다른 노래로 넘어가면 '막힘' 표시를 새로 봅니다 */
+  useEffect(() => {
+    setBlocked(false);
   }, [videoId]);
 
   const here = songKey !== null && loadedKey.current === songKey;
@@ -230,21 +221,20 @@ export function YouTubeBar({ videoId, songKey, onRelink, onToast, ref }: Props) 
   return (
     <>
       <div id="yt">
-        {!videoId ? null : dead || blocked ? (
+        {!song ? null : !videoId ? (
+          <span className="warn">이 문제에는 노래 링크가 없습니다. 문제 고치기에서 넣어 주세요</span>
+        ) : dead || blocked ? (
           <>
             {/* 여기서 바로 못 트는 경우에는 유튜브를 새 탭으로 여는 단추를 대신 내줍니다 */}
             <a
               className="play"
-              href={'https://www.youtube.com/watch?v=' + encodeURIComponent(videoId)}
+              href={watchUrl(videoId, start)}
               target="_blank"
               rel="noopener"
             >
               유튜브에서 열기
             </a>
             <span className="warn">여기서 바로 트는 게 막혀서, 새 탭으로 엽니다</span>
-            <button type="button" className="quiet" title="이 곡의 유튜브 링크 바꾸기" onClick={() => act('link')}>
-              링크 바꾸기
-            </button>
           </>
         ) : (
           <>
@@ -252,7 +242,7 @@ export function YouTubeBar({ videoId, songKey, onRelink, onToast, ref }: Props) 
               {playing ? '일시정지' : '노래 재생'}
             </button>
             <button type="button" onClick={() => act('restart')}>
-              처음부터
+              {start ? '시작 위치로' : '처음부터'}
             </button>
             <button type="button" onClick={() => act('back')}>
               −5초
@@ -260,10 +250,7 @@ export function YouTubeBar({ videoId, songKey, onRelink, onToast, ref }: Props) 
             <button type="button" onClick={() => act('fwd')}>
               +5초
             </button>
-            <span className="t">{clock(here ? at : 0)}</span>
-            <button type="button" className="quiet" title="이 곡의 유튜브 링크 바꾸기" onClick={() => act('link')}>
-              링크 바꾸기
-            </button>
+            <span className="t">{clock(here ? at : start)}</span>
           </>
         )}
       </div>
