@@ -239,19 +239,6 @@
 .ed .preset.ai { border-color: var(--krds-border-primary); background: var(--krds-surface-primary-subtler); }
 .ed .solo-card .presets { margin-top: var(--krds-gap-6); }
 
-/* 고르는 창 안의 '게임 한 장' 단추 */
-.ed .modal .solo {
-  display: flex; gap: var(--krds-gap-5); align-items: center; width: 100%;
-  padding: var(--krds-padding-6); border: 1px solid var(--krds-border-gray-light); border-radius: var(--krds-radius-medium-3);
-  background: var(--krds-surface-white); color: var(--krds-text-basic); text-align: left; cursor: pointer;
-  transition: border-color var(--krds-transition), background-color var(--krds-transition);
-}
-.ed .modal .solo:hover { border-color: var(--krds-border-primary); background: var(--krds-surface-primary-subtler); }
-.ed .modal .solo > span:last-child { display: flex; flex-direction: column; gap: var(--krds-gap-1); }
-.ed .modal .solo b { font-size: var(--krds-label-medium); }
-.ed .modal .solo .d { color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); }
-.ed .modal .solo .ex { color: var(--krds-text-primary); font-size: var(--krds-body-xsmall); }
-
 /* ── 미리보기 ───────────────────────────────────── */
 .ed .pvcol { padding: var(--krds-padding-7); border-left: 1px solid var(--krds-border-gray-light); background: var(--krds-surface-white); }
 .ed .pv { position: sticky; top: calc(var(--top-h) + var(--krds-padding-7)); display: grid; gap: var(--krds-gap-4); }
@@ -372,22 +359,6 @@
 .ed .blk-menu b { display: block; font-size: var(--krds-label-small); }
 .ed .blk-menu .d { display: block; margin-top: 0.125rem; font-size: var(--krds-body-xsmall); letter-spacing: -0.01em; line-height: 1.45; color: var(--krds-text-subtle); }
 
-/* 빈 문제 — 예시로 채우기 */
-.ed .ex-strip {
-  display: grid; gap: var(--krds-gap-2); padding: var(--krds-padding-4); margin-bottom: var(--krds-gap-4);
-  border-radius: var(--krds-radius-large); background: var(--krds-primary-5);
-}
-.ed .ex-strip > span { font-size: var(--krds-label-small); font-weight: var(--krds-weight-bold); }
-.ed .ex-list { display: flex; flex-wrap: wrap; gap: var(--krds-gap-2); }
-.ed .ex {
-  display: grid; gap: 0.125rem; text-align: left; padding: var(--krds-padding-2) var(--krds-padding-3);
-  border: 1px solid var(--krds-border-gray-light); border-radius: var(--krds-radius-medium);
-  background: var(--krds-surface-white); font: inherit; color: inherit; cursor: pointer;
-}
-.ed .ex:hover { border-color: var(--krds-border-primary); }
-.ed .ex b { font-size: var(--krds-label-small); }
-.ed .ex span { font-size: var(--krds-body-xsmall); color: var(--krds-text-subtle); letter-spacing: -0.01em; }
-
 /* 라운드 종류 (문제 / 노래) */
 .ed .kind-seg button { display: inline-flex; align-items: center; gap: var(--krds-gap-2); }
 
@@ -401,7 +372,6 @@
 }
 .ed .add-q:hover { border-color: var(--krds-border-primary); color: var(--krds-text-primary); background: var(--krds-primary-5); }
 .ed .addbar .ai-q { min-height: 3.5rem; }
-.ed .preset b { display: flex; align-items: center; gap: var(--krds-gap-2); }
 
 /* ── 꾸미기 ───────────────────────────────────────
    라운드 색(--rc)을 문제 카드 번호와 왼쪽 띠에 써서, 지금 어느 라운드인지 한눈에 보이게 합니다 */
@@ -457,16 +427,104 @@
 }
 .ed .blk-menu .ic { background: color-mix(in srgb, var(--rc) 10%, white); color: var(--rc); }
 
-/* 빈 문제의 '무엇으로 시작할까요?' — 큰 카드 셋 */
-.ed .ex-strip { background: color-mix(in srgb, var(--rc) 6%, white); border: 1px dashed color-mix(in srgb, var(--rc) 35%, white); }
-.ed .ex-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
-.ed .ex { padding: var(--krds-padding-4); transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease; }
-.ed .ex:hover { border-color: var(--rc); box-shadow: 0 4px 12px rgb(0 0 0 / 0.06); transform: translateY(-1px); }
-.ed .ex b { font-size: var(--krds-label-medium); }
-
 .ed header.top .title-edit input:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
-.ed .ex { grid-template-columns: auto 1fr; column-gap: var(--krds-gap-3); align-items: start; }
-.ed .ex .ex-ic {
-  grid-row: span 2; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--krds-radius-medium);
-  background: color-mix(in srgb, var(--rc) 12%, white); color: var(--rc);
+
+/* ════════════════════════════════════════════════════
+   놀이 꾸미기 — 홈과 같은 느낌(점무늬 바탕, 두툼한 카드, 색 타일)
+   ════════════════════════════════════════════════════ */
+.ed section.pane {
+  background-color: var(--krds-primary-5);
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--krds-primary-50) 12%, transparent) 1px, transparent 0);
+  background-size: 1.5rem 1.5rem;
 }
+.ed .pane > .card { border-radius: 1.25rem; border-color: var(--krds-gray-20); box-shadow: 0 4px 0 var(--krds-gray-20); }
+.ed .list-h h2, .ed .card-h h2 { font-weight: 800; letter-spacing: -0.02em; }
+
+/* 라운드 카드 머리 — 라운드 색 띠 */
+.ed .round-card { overflow: hidden; }
+.ed .round-card > .card-h {
+  margin: calc(-1 * var(--krds-card-small)) calc(-1 * var(--krds-card-small)) var(--krds-gap-6);
+  padding: var(--krds-padding-6) var(--krds-card-small);
+  background:
+    radial-gradient(circle at 92% -20%, rgb(255 255 255 / 0.22) 0 4rem, transparent 4rem),
+    var(--rc);
+  color: #fff;
+}
+.ed .round-card > .card-h h2::before { background: #fff; }
+.ed .round-card > .card-h h2 .badge { background: rgb(255 255 255 / 0.22); color: #fff; font-weight: var(--krds-weight-bold); }
+.ed .round-card > .card-h .btn.text { color: rgb(255 255 255 / 0.85); }
+.ed .round-card > .card-h .btn.text:hover { color: #fff; background: rgb(255 255 255 / 0.16); }
+
+/* 왼쪽 라운드 목록 — 색 번호 타일 */
+.ed .rlist { gap: var(--krds-gap-2); }
+.ed .ritem { min-height: 2.75rem; padding: 0 var(--krds-padding-3) 0 var(--krds-padding-2); border: 2px solid transparent; border-radius: 0.875rem; }
+.ed .ritem i {
+  width: 1.875rem; height: 1.875rem; display: grid; place-items: center; border-radius: 0.625rem;
+  background: var(--dot, var(--krds-primary-50)); color: #fff; font-style: normal; font-size: var(--krds-label-small); font-weight: 800;
+  font-family: var(--krds-font), var(--krds-font-emoji); font-variant-numeric: tabular-nums; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+}
+.ed .ritem:hover { background: color-mix(in srgb, var(--dot, var(--krds-primary-50)) 7%, white); }
+.ed .ritem.on {
+  border-color: var(--dot, var(--krds-primary-50)); background: color-mix(in srgb, var(--dot, var(--krds-primary-50)) 10%, white);
+  color: var(--krds-text-basic); font-weight: 800;
+}
+.ed aside .add-round { margin-top: var(--krds-gap-2); }
+
+/* 문제 카드 — 둥글고 두툼하게 */
+.ed .qcard { border-radius: 1rem; border-color: var(--krds-gray-20); box-shadow: 0 3px 0 var(--krds-gray-20); }
+.ed .qcard:hover { box-shadow: 0 3px 0 var(--krds-gray-20), 0 8px 20px rgb(16 24 64 / 0.06); }
+.ed .qcard[data-open='1'] { box-shadow: 0 4px 0 color-mix(in srgb, var(--rc) 30%, white), 0 14px 30px rgb(16 24 64 / 0.08); }
+.ed .qhead .badge { font-weight: 800; box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--rc) 20%, transparent); }
+.ed .blk { border-radius: 0.875rem; background: color-mix(in srgb, var(--rc) 2.5%, white); }
+.ed .zone { border-radius: 1rem; }
+
+/* 문제 추가 — 크고 둥근 점선 타일 */
+.ed .add-q { min-height: 4rem; border-radius: 1rem; background: rgb(255 255 255 / 0.65); }
+.ed .add-q svg { padding: 0.25rem; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: color-mix(in srgb, var(--rc) 12%, white); color: var(--rc); }
+.ed .addbar .ai-q { min-height: 4rem; border-radius: 1rem; }
+
+/* '문제' 블록의 모양 고르기 (글 / 초성 / 이모티콘 / 기호) */
+.ed .look-seg { justify-self: start; }
+.ed .look-seg button.on { border-color: var(--rc); color: var(--rc); }
+
+/* 보기에서 정답 고르기 */
+.ed .pick-h { margin: 0; color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); letter-spacing: -0.01em; }
+.ed .pick { display: flex; flex-wrap: wrap; gap: var(--krds-gap-2); }
+.ed .pick-o {
+  display: inline-flex; align-items: center; gap: var(--krds-gap-2); min-height: 2.5rem; padding: 0 var(--krds-padding-5) 0 var(--krds-padding-3);
+  border: 2px solid var(--krds-gray-20); border-radius: 0.75rem; background: #fff; color: var(--krds-text-basic);
+  font: inherit; font-size: var(--krds-label-small); cursor: pointer; box-shadow: 0 2px 0 var(--krds-gray-20);
+  transition: border-color 120ms ease, background 120ms ease, transform 80ms ease;
+}
+.ed .pick-o:hover { border-color: color-mix(in srgb, var(--krds-success-50, #228738) 50%, white); }
+.ed .pick-o:active { transform: translateY(1px); }
+.ed .pick-o .box {
+  display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border: 2px solid var(--krds-gray-40); border-radius: 0.375rem; color: #fff;
+}
+.ed .pick-o.on { border-color: var(--krds-success-50, #228738); background: var(--krds-success-5, #eaf6ec); font-weight: var(--krds-weight-bold); box-shadow: 0 2px 0 color-mix(in srgb, var(--krds-success-50, #228738) 40%, white); }
+.ed .pick-o.on .box { border-color: var(--krds-success-50, #228738); background: var(--krds-success-50, #228738); }
+.ed .pick-extra { display: flex; align-items: center; gap: var(--krds-gap-2); flex-wrap: wrap; margin: 0; }
+
+/* 라운드 고르기 카드 셋 — 큰 그림 글자 타일 */
+.ed .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--krds-gap-4); margin-top: var(--krds-gap-5); }
+.ed .presets.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ed .preset {
+  gap: var(--krds-gap-2); padding: var(--krds-padding-7) var(--krds-padding-6); border: 2px solid var(--krds-gray-20); border-radius: 1.25rem;
+  box-shadow: 0 4px 0 var(--krds-gray-20); transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  --pc: var(--krds-primary-50);
+}
+.ed .preset.song { --pc: #8a3fd0; }
+.ed .preset.solo { --pc: var(--krds-point-50, #d63d4a); }
+.ed .preset:hover { transform: translateY(-3px); border-color: var(--pc); background: #fff; box-shadow: 0 7px 0 color-mix(in srgb, var(--pc) 30%, white); }
+.ed .preset:active { transform: translateY(1px); box-shadow: 0 2px 0 var(--krds-gray-20); }
+.ed .preset .pface {
+  display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin-bottom: var(--krds-gap-3); border-radius: 1rem;
+  background: color-mix(in srgb, var(--pc) 14%, white); font-family: var(--krds-font-emoji); font-size: 1.875rem; line-height: 1;
+  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--pc) 22%, white); transition: transform 200ms ease;
+}
+.ed .preset:hover .pface { transform: rotate(-8deg) scale(1.08); }
+.ed .preset b { font-size: var(--krds-label-large); font-weight: 800; }
+.ed .preset .ex { color: var(--pc); font-weight: var(--krds-weight-bold); }
+@media (max-width: 640px) { .ed .presets, .ed .presets.compact { grid-template-columns: 1fr; } }
+.ed .ai-start { border-radius: 1.25rem; border-width: 2px; background: linear-gradient(120deg, var(--krds-primary-5), #f3ecfd); }
+.ed .modal { border-radius: 1.5rem; }

@@ -8,7 +8,7 @@ import { IconButton } from '../ui/IconButton';
 import { LEVELS, type AiKind, type AiResponse, type Level } from '@/lib/ai/kinds';
 import type { Question } from '@/lib/types';
 
-import { AI_GROUPS } from './presets';
+import { AI_SHAPES } from './presets';
 
 /* AI 로 문제 만들기 창.
    - add   : 지금 라운드에 문제를 더합니다. 처음엔 마지막 문제 모양으로 골라 두고, 바꿀 수 있습니다 (노래 라운드는 노래만)
@@ -40,9 +40,7 @@ interface Props {
 }
 
 export function AiDialog({ mode, kind: fixedKind, choices, round, avoid, onDone, onClose }: Props) {
-  const groups = AI_GROUPS.map((g) => ({ ...g, shapes: g.shapes.filter((x) => !choices || choices.includes(x.id)) })).filter(
-    (g) => g.shapes.length,
-  );
+  const shapes = AI_SHAPES.filter((x) => !choices || choices.includes(x.id));
   const [kind, setKind] = useState<AiKind>(fixedKind ?? 'text');
   const [topic, setTopic] = useState('');
   const [count, setCount] = useState<number>(5);
@@ -110,7 +108,7 @@ export function AiDialog({ mode, kind: fixedKind, choices, round, avoid, onDone,
   };
 
   const chosen = res ? res.items.filter((_, i) => pick[i]) : [];
-  const kindName = AI_GROUPS.flatMap((g) => g.shapes.map((x) => (g.shapes.length > 1 ? `${g.name}(${x.name})` : g.name)).map((n, k) => [g.shapes[k].id, n] as const)).find(([id]) => id === kind)?.[1] ?? '';
+  const kindName = AI_SHAPES.find((x) => x.id === kind)?.name ?? '';
 
   return (
     <div className="modal-bg" onClick={(e) => e.target === e.currentTarget && !busy && onClose()}>
@@ -120,8 +118,8 @@ export function AiDialog({ mode, kind: fixedKind, choices, round, avoid, onDone,
             <h2 id="ai-h">{mode === 'round' ? 'AI로 라운드 만들기' : 'AI로 문제 만들기'}</h2>
             <p>
               {mode === 'round'
-                ? '문제 유형과 주제를 고르면 라운드 이름, 하는 방법, 문제까지 만듭니다.'
-                : `'${round?.t}' 라운드에 ${kindName} 문제를 더합니다.`}
+                ? '문제 모양과 주제를 고르면 라운드 이름, 하는 방법, 문제까지 만듭니다.'
+                : `'${round?.t}' 라운드에 '${kindName}' 문제를 더합니다.`}
             </p>
           </div>
           <IconButton className="btn sm text" icon={X} size={20} label="닫기" onClick={onClose} />
@@ -189,45 +187,25 @@ export function AiDialog({ mode, kind: fixedKind, choices, round, avoid, onDone,
               void make();
             }}
           >
-            {(() => {
-              const cur = groups.find((g) => g.shapes.some((x) => x.id === kind)) ?? groups[0];
-              return (
-                <div className="field">
-                  <span>문제 유형</span>
-                  {groups.length > 1 ? (
-                    <div className="chips">
-                      {groups.map((g) => (
-                        <button
-                          key={g.group}
-                          type="button"
-                          className={'chip' + (cur === g ? ' on' : '')}
-                          aria-pressed={cur === g}
-                          onClick={() => cur !== g && setKind(g.shapes[0].id)}
-                        >
-                          {g.name}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                  {cur && cur.shapes.length > 1 ? (
-                    <div className="seg" role="radiogroup" aria-label={cur.name + ' 모양'}>
-                      {cur.shapes.map((x) => (
-                        <button
-                          key={x.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={kind === x.id}
-                          className={kind === x.id ? 'on' : ''}
-                          onClick={() => setKind(x.id)}
-                        >
-                          {x.name}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
+            {shapes.length > 1 ? (
+              <div className="field">
+                <span>문제 모양</span>
+                <div className="chips" role="radiogroup" aria-label="문제 모양">
+                  {shapes.map((x) => (
+                    <button
+                      key={x.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={kind === x.id}
+                      className={'chip' + (kind === x.id ? ' on' : '')}
+                      onClick={() => setKind(x.id)}
+                    >
+                      {x.name}
+                    </button>
+                  ))}
                 </div>
-              );
-            })()}
+              </div>
+            ) : null}
             <label className="f">
               <span>주제</span>
               <input

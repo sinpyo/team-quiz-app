@@ -7,35 +7,53 @@ import { IconButton } from '../ui/IconButton';
 
 import { PRESETS, SOLO, type Preset } from './presets';
 
-/** 유형 카드 목록. 창 안에서도, 빈 라운드 화면에서도 씁니다 */
-export function PresetGrid({ onPick, compact }: { onPick: (p: Preset) => void; compact?: boolean }) {
+/** 라운드 고르기 카드 셋 — 문제 라운드 / 노래 라운드 / 게임 한 장.
+    창 안에서도, 빈 라운드 화면에서도 씁니다. onSolo 가 없으면 '게임 한 장' 은 빼고 보여 줍니다 */
+export function PresetGrid({
+  onPick,
+  onSolo,
+  compact,
+}: {
+  onPick: (p: Preset) => void;
+  onSolo?: () => void;
+  compact?: boolean;
+}) {
   return (
     <div className={'presets' + (compact ? ' compact' : '')}>
       {PRESETS.map((p) => (
         <button key={p.id} type="button" className={'preset' + (p.kind === 'song' ? ' song' : '')} onClick={() => onPick(p)}>
-          <b>
-            {p.name}
-            {p.kind === 'song' ? <span className="badge">노래 라운드</span> : null}
-          </b>
+          <span className="pface" aria-hidden="true">
+            {p.face}
+          </span>
+          <b>{p.name}</b>
           <span className="d">{p.desc}</span>
           {p.ex && !compact ? <span className="ex">{p.ex}</span> : null}
         </button>
       ))}
+      {onSolo ? (
+        <button type="button" className="preset solo" onClick={onSolo}>
+          <span className="pface" aria-hidden="true">
+            {SOLO.face}
+          </span>
+          <b>{SOLO.name}</b>
+          <span className="d">{SOLO.desc}</span>
+          {!compact ? <span className="ex">{SOLO.ex}</span> : null}
+        </button>
+      ) : null}
     </div>
   );
 }
 
 interface Props {
-  /** round 면 '게임 한 장' 도 고를 수 있습니다 */
-  mode: 'round' | 'question';
+  /** null 이면 '게임 한 장' */
   onPick: (p: Preset | null) => void;
   onClose: () => void;
-  /** round 일 때 'AI로 라운드 만들기' 를 엽니다 */
+  /** 'AI로 라운드 만들기' 를 엽니다 */
   onAi?: () => void;
 }
 
-/** 무엇을 추가할지 고르는 창 (KRDS 창 — 흰 바탕, 제목, 75% 덮개) */
-export function Picker({ mode, onPick, onClose, onAi }: Props) {
+/** 라운드 추가 창 (KRDS 창 — 흰 바탕, 제목, 75% 덮개) */
+export function Picker({ onPick, onClose, onAi }: Props) {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -43,7 +61,7 @@ export function Picker({ mode, onPick, onClose, onAi }: Props) {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    box.current?.querySelector<HTMLButtonElement>('button.preset, button.solo')?.focus();
+    box.current?.querySelector<HTMLButtonElement>('button.preset')?.focus();
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
@@ -52,17 +70,13 @@ export function Picker({ mode, onPick, onClose, onAi }: Props) {
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="picker-h" ref={box}>
         <div className="modal-h">
           <div>
-            <h2 id="picker-h">{mode === 'round' ? '어떤 라운드를 넣을까요?' : '어떤 문제를 넣을까요?'}</h2>
-            <p>
-              {mode === 'round'
-                ? '예시는 블록을 미리 채워 주는 출발점입니다. 문제마다 블록을 마음대로 넣고 뺄 수 있습니다.'
-                : '예시는 블록을 미리 채워 주는 출발점입니다. 고른 뒤에도 블록을 마음대로 넣고 뺄 수 있습니다.'}
-            </p>
+            <h2 id="picker-h">어떤 라운드를 넣을까요?</h2>
+            <p>문제가 글인지, 초성인지, 이모티콘인지는 라운드를 만든 뒤 문제마다 고릅니다.</p>
           </div>
           <IconButton className="btn sm text" icon={X} size={20} label="닫기" onClick={onClose} />
         </div>
 
-        {mode === 'round' && onAi ? (
+        {onAi ? (
           <div className="ai-start">
             <span>
               <b>AI로 라운드 만들기</b>
@@ -73,20 +87,7 @@ export function Picker({ mode, onPick, onClose, onAi }: Props) {
             </IconButton>
           </div>
         ) : null}
-        {mode === 'round' ? (
-          <>
-            <h3>화면 한 장으로 하는 게임</h3>
-            <button type="button" className="solo" onClick={() => onPick(null)}>
-              <span>
-                <b>{SOLO.name}</b>
-                <span className="d">{SOLO.desc}</span>
-                <span className="ex">{SOLO.ex}</span>
-              </span>
-            </button>
-            <h3>문제가 이어지는 라운드, 예시로 시작</h3>
-          </>
-        ) : null}
-        <PresetGrid onPick={onPick} />
+        <PresetGrid onPick={onPick} onSolo={() => onPick(null)} />
       </div>
     </div>
   );

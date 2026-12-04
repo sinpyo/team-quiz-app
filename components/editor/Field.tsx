@@ -32,6 +32,6 @@ export function Text({ path, value, onSet, big, placeholder }: SetProps & { big?
   );
 }
 
-export function Area({ path, value, onSet, rows = 3 }: SetProps & { rows?: number }) {
-  return <textarea rows={rows} value={value} onChange={(e) => onSet(path, e.target.value)} />;
+export function Area({ path, value, onSet, rows = 3, placeholder }: SetProps & { rows?: number; placeholder?: string }) {
+  return <textarea rows={rows} value={value} placeholder={placeholder} onChange={(e) => onSet(path, e.target.value)} />;
 }

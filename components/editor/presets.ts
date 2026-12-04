@@ -1,6 +1,6 @@
-/* 문제 예시 — 블록을 미리 몇 개 쌓아 둔 출발점입니다.
-   라운드는 '문제' 와 '노래' 두 가지뿐이고, 초성 · 이모티콘 같은 것은 블록을 채워 주는 예시입니다.
-   예시로 시작한 뒤에도 블록은 마음대로 붙이고 뗄 수 있습니다. */
+/* 라운드 고르기와 문제 모양.
+   고르는 것은 라운드에서 한 번뿐입니다: 문제 라운드 / 노래 라운드 / 게임 한 장.
+   글, 초성, 이모티콘, 기호는 문제 안의 '문제' 블록에서 고릅니다. */
 
 import { ROUND_COLORS, roundColor } from '@/lib/colors';
 import { newItemId } from '@/lib/ids';
@@ -8,16 +8,14 @@ import type { AiKind } from '@/lib/ai/kinds';
 import { fitToKind, roundKind, type RoundKind } from '@/lib/kinds';
 import type { Question, Round } from '@/lib/types';
 
-export type Group = 'glyph' | 'text' | 'song';
-
 export interface Preset {
   id: string;
-  /** 큰 글자 / 글 문제 / 노래 — 세 가지로 합쳐 보여 줍니다 */
-  group: Group;
   name: string;
   desc: string;
   /** 예시 — 어떻게 쓰는지 한눈에 */
   ex?: string;
+  /** 고르기 카드의 그림 글자 */
+  face?: string;
   /** 노래면 노래 라운드, 나머지는 모두 자유(문제) 라운드 */
   kind: RoundKind;
   /** AI 로 만들 수 있으면 그 모양 */
@@ -31,7 +29,6 @@ export interface Preset {
 export const SHAPES: Preset[] = [
   {
     id: 'cho',
-    group: 'glyph',
     kind: 'free',
     ai: 'cho',
     name: '초성',
@@ -42,7 +39,6 @@ export const SHAPES: Preset[] = [
   },
   {
     id: 'emoji',
-    group: 'glyph',
     kind: 'free',
     ai: 'emoji',
     name: '이모티콘',
@@ -53,7 +49,6 @@ export const SHAPES: Preset[] = [
   },
   {
     id: 'sym',
-    group: 'glyph',
     kind: 'free',
     ai: 'sym',
     name: '기호와 글자',
@@ -64,7 +59,6 @@ export const SHAPES: Preset[] = [
   },
   {
     id: 'text',
-    group: 'text',
     kind: 'free',
     ai: 'text',
     name: '글 문제',
@@ -75,7 +69,6 @@ export const SHAPES: Preset[] = [
   },
   {
     id: 'choice',
-    group: 'text',
     kind: 'free',
     ai: 'choice',
     name: '보기 고르기',
@@ -86,7 +79,6 @@ export const SHAPES: Preset[] = [
   },
   {
     id: 'table',
-    group: 'glyph',
     kind: 'free',
     name: '여러 줄 정답',
     desc: '정답을 이름과 설명처럼 여러 줄로 풀어 주기',
@@ -96,7 +88,6 @@ export const SHAPES: Preset[] = [
   },
   {
     id: 'relay',
-    group: 'text',
     kind: 'free',
     ai: 'relay',
     name: '이어 듣기',
@@ -117,7 +108,6 @@ export const SHAPES: Preset[] = [
   },
   {
     id: 'mission',
-    group: 'glyph',
     kind: 'free',
     name: '미션 화면',
     desc: '정답 없이 할 일만 크게 띄우기',
@@ -127,7 +117,6 @@ export const SHAPES: Preset[] = [
   },
   {
     id: 'blank',
-    group: 'text',
     kind: 'free',
     name: '빈 문제',
     desc: '블록을 직접 골라 쌓기',
@@ -136,7 +125,6 @@ export const SHAPES: Preset[] = [
   },
   {
     id: 'song',
-    group: 'song',
     kind: 'song',
     ai: 'song',
     name: '노래',
@@ -150,48 +138,39 @@ export const SHAPES: Preset[] = [
   },
 ];
 
-/** 자유 라운드에서 쓰는 예시 (노래 빼고) */
 export const SONG_PRESET = SHAPES.find((p) => p.id === 'song')!;
 
-/** 화면에서 고르는 문제 유형 — 셋으로 합쳤습니다.
-    보기, 여러 줄 정답, 문제 전문, 정답 없음(미션)은 유형이 아니라 블록으로 넣고 뺍니다 */
+/** 라운드 추가 창에서 고르는 것 — 문제 라운드와 노래 라운드 (그리고 '게임 한 장', 아래 SOLO) */
 export const PRESETS: Preset[] = [
   {
-    id: 'glyph',
-    group: 'glyph',
-    kind: 'free',
-    ai: 'cho',
-    name: '큰 글자',
-    desc: '초성, 이모티콘, 기호를 화면 가운데 크게 띄우고 맞히기',
-    ex: 'ㅆㄴ → 써니',
-    make: () => ({ k: 'cho', g: '', a: '', note: '' }),
-    round: { t: '새 라운드', how: '' },
-  },
-  {
-    id: 'text',
-    group: 'text',
+    id: 'free',
     kind: 'free',
     ai: 'text',
-    name: '글 문제',
-    desc: '문제를 읽고 답하기. 보기나 여러 줄 정답은 블록으로 더합니다',
-    ex: '수도가 시드니가 아닌 나라는?',
-    make: () => ({ q: '', a: '', note: '' }),
+    face: '❓',
+    name: '문제 라운드',
+    desc: '글, 초성, 이모티콘, 기호 문제를 띄우고 맞힙니다. 보기나 여러 줄 정답도 넣을 수 있습니다',
+    ex: 'ㅆㄴ → 써니, 수도가 시드니가 아닌 나라는?',
+    make: () => ({ q: '', a: '' }),
     round: { t: '새 라운드', how: '' },
   },
-  SONG_PRESET,
+  { ...SONG_PRESET, face: '🎵', name: '노래 라운드' },
 ];
-export const FREE_PRESETS = PRESETS.filter((p) => p.kind === 'free');
 
-/** AI 고르기 — 유형 셋 아래 세부 모양 */
-export const AI_GROUPS: { group: Group; name: string; shapes: { id: AiKind; name: string }[] }[] = [
-  { group: 'glyph', name: '큰 글자', shapes: [{ id: 'cho', name: '초성' }, { id: 'emoji', name: '이모티콘' }, { id: 'sym', name: '기호와 글자' }] },
-  { group: 'text', name: '글 문제', shapes: [{ id: 'text', name: '답 쓰기' }, { id: 'choice', name: '보기 고르기' }, { id: 'relay', name: '이어 듣기' }] },
-  { group: 'song', name: '노래', shapes: [{ id: 'song', name: '노래' }] },
+/** AI 로 만들 수 있는 모양 — 한 줄로 고릅니다 */
+export const AI_SHAPES: { id: AiKind; name: string }[] = [
+  { id: 'text', name: '글 (답 쓰기)' },
+  { id: 'choice', name: '보기 고르기' },
+  { id: 'cho', name: '초성' },
+  { id: 'emoji', name: '이모티콘' },
+  { id: 'sym', name: '기호와 글자' },
+  { id: 'relay', name: '이어 듣기' },
+  { id: 'song', name: '노래' },
 ];
 export const shapeById = (id: string) => SHAPES.find((p) => p.id === id);
 
 /** '게임 한 장' — 문제 화면 없이 라운드 표지 한 장으로 하는 게임 */
 export const SOLO = {
+  face: '🎯',
   name: '게임 한 장',
   desc: '설명과 벌칙이 적힌 라운드 표지 한 장으로 진행합니다. 그 화면에서 이긴 팀을 고릅니다',
   ex: '줄자 cm 맞추기, 양세찬 게임',

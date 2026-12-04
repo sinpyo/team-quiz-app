@@ -55,7 +55,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [state, setState] = useState<SaveState>('clean');
   const [toastMsg, setToastMsg] = useState('');
-  const [picker, setPicker] = useState<null | 'round' | 'question'>(null);
+  const [picker, setPicker] = useState(false);
   const [ai, setAi] = useState<null | 'add' | 'round'>(null);
 
   /* 미리보기가 보여줄 장. 칸을 만질 때마다 따라갑니다 */
@@ -259,7 +259,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
       pendingFocus.current = { type: 'q', ri: next.rounds.length - 1, qid: first.id };
     }
     apply(next);
-    setPicker(null);
+    setPicker(false);
     setSel(next.rounds.length - 1);
   };
 
@@ -668,7 +668,9 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
               type="button"
               onClick={() => setSel('cover')}
             >
-              <i style={{ ['--dot' as string]: BRAND }} />
+              <i style={{ ['--dot' as string]: BRAND }} aria-hidden="true">
+                {pack.face || '★'}
+              </i>
               <b>표지와 앞뒤 장</b>
             </button>
           </div>
@@ -678,18 +680,19 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
               <button
                 key={r.id ?? i}
                 className={'ritem' + (sel === i ? ' on' : '')}
+                style={{ ['--dot' as string]: roundColor(r.c) }}
                 type="button"
                 onClick={() => setSel(i)}
               >
-                <i style={{ ['--dot' as string]: roundColor(r.c) }} />
-                <b>
-                  {i + 1}. {r.t}
-                </b>
+                <i style={{ ['--dot' as string]: roundColor(r.c) }} aria-hidden="true">
+                  {i + 1}
+                </i>
+                <b>{r.t}</b>
                 {(r.q || []).length ? <em>{(r.q || []).length}</em> : <em className="solo">한 장</em>}
               </button>
             ))}
           </div>
-          <IconButton className="btn sm secondary add-round" icon={Plus} label="라운드 추가" onClick={() => setPicker('round')}>
+          <IconButton className="btn sm secondary add-round" icon={Plus} label="라운드 추가" onClick={() => setPicker(true)}>
             라운드 추가
           </IconButton>
         </aside>
@@ -746,11 +749,10 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
 
       {picker ? (
         <Picker
-          mode={picker}
-          onPick={(p) => (picker === 'round' ? addRound(p) : p && addPreset(p))}
-          onClose={() => setPicker(null)}
+          onPick={addRound}
+          onClose={() => setPicker(false)}
           onAi={() => {
-            setPicker(null);
+            setPicker(false);
             setAi('round');
           }}
         />

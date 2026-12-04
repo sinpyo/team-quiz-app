@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { ROUND_COLORS } from '@/lib/colors';
+import { vars } from '@/lib/css';
 import type { LibraryRow } from '@/lib/library';
 import { MoreMenu } from './MoreMenu';
 import { saveAsTemplate } from './saveAsTemplate';
@@ -66,8 +68,11 @@ export function PackList({ packs }: { packs: LibraryRow[] }) {
         </div>
       ) : (
         <ul className="packs">
-          {packs.map((p) => (
-            <li className="pack" key={p.id}>
+          {packs.map((p, i) => (
+            <li className="pack" key={p.id} style={vars({ '--tc': ROUND_COLORS[(i * 3 + 1) % ROUND_COLORS.length].hex })}>
+              <span className="pface" aria-hidden="true">
+                {p.face || '📋'}
+              </span>
               <div className="name">
                 <a href={'/edit/' + p.id}>
                   <b>{p.title}</b>
@@ -80,7 +85,7 @@ export function PackList({ packs }: { packs: LibraryRow[] }) {
                 </span>
               </div>
               <div className="row">
-                <a className="btn sm secondary" href={'/play/' + p.viewToken}>
+                <a className="btn sm primary" href={'/play/' + p.viewToken}>
                   진행
                 </a>
                 <a className="btn sm" href={'/edit/' + p.id}>

@@ -3,8 +3,9 @@
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 
-/** 홈의 '새 문제집' 카드 — 누르면 빈 문제집을 만들고 바로 첫 문제를 고치는 화면으로 갑니다 */
-export function NewPackCard() {
+/** 홈의 '새 문제집' 카드 — 누르면 빈 문제집을 만들고 바로 첫 문제를 고치는 화면으로 갑니다.
+    button 이면 배너 안의 흰 단추로 그립니다 */
+export function NewPackCard({ button }: { button?: boolean } = {}) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
@@ -29,6 +30,15 @@ export function NewPackCard() {
       setErr(e instanceof Error ? e.message : '만들지 못했습니다');
       setBusy(false);
     }
+  }
+
+  if (button) {
+    return (
+      <button type="button" className="btn lg on-color with-icon" onClick={start} disabled={busy} aria-busy={busy} title={err || undefined}>
+        <Plus size={20} strokeWidth={2.25} aria-hidden="true" />
+        {busy ? '만드는 중…' : err ? '다시 해 보기' : '새 문제집 만들기'}
+      </button>
+    );
   }
 
   return (

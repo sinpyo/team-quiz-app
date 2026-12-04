@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDown, ArrowUp, CircleCheckBig, Copy, Eye, MessageSquareText, Plus, Trash2, Type, type LucideIcon } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, CircleCheckBig, Copy, Eye, Plus, Trash2, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { FIXED, allowedBlocks, hasBlock, strayBlocks, type RoundKind } from '@/lib/kinds';
@@ -9,18 +9,47 @@ import { IconButton } from '../ui/IconButton';
 import { BLOCKS, peekOf, type BlockDef, type BlockId, type Zone } from './blocks';
 import { Area, Text } from './Field';
 import { PairsInput, StringsInput } from './ListInput';
-import { FREE_PRESETS, type Preset } from './presets';
 import { SongField } from './SongField';
 
 /* 문제 카드 — 블록을 쌓아 문제를 만듭니다 (설문 만들기 도구처럼).
-   '문제 화면' 과 '정답 공개' 두 칸에 블록을 넣고 빼고, 빈 문제는 예시로 한 번에 채울 수 있습니다.
+   '문제 화면' 과 '정답 공개' 두 칸에 블록을 넣고 뺍니다.
    블록 순서는 퀴즈 화면에 그려지는 순서로 정해져 있어 옮기지 않습니다. */
 
-const GLYPHS: { v: Glyph; n: string; ph: string }[] = [
+type Look = 'text' | Glyph;
+/** '문제' 블록의 모양 — 글이면 문장(q), 나머지는 화면 가운데 큰 글자(k, g) */
+const LOOKS: { v: Look; n: string; ph: string }[] = [
+  { v: 'text', n: '글', ph: '예: 수도가 시드니가 아닌 나라는?' },
   { v: 'cho', n: '초성', ph: '예: ㄱㅂㅈ' },
   { v: 'emoji', n: '이모티콘', ph: '예: 🐧🎬' },
-  { v: 'sym', n: '기호와 글자', ph: '예: dB' },
+  { v: 'sym', n: '기호', ph: '예: dB' },
 ];
+
+const lookOf = (it: Question): Look => it.k ?? (it.g !== undefined ? 'cho' : 'text');
+
+/** 모양 바꾸기. 글로 바꿀 때 큰 글자만 적혀 있으면 그 글을 문장으로 옮깁니다 */
+function toLook(it: Question, v: Look): Question {
+  const n = { ...it };
+  if (v === 'text') {
+    if (n.g && !n.q) n.q = n.g;
+    delete n.k;
+    delete n.g;
+    delete n.size;
+    if (n.q === undefined) n.q = '';
+    return n;
+  }
+  if (n.g === undefined) n.g = '';
+  n.k = v;
+  if (!n.q) delete n.q; // 그림 글자 아래 문장은 적을 때만 생깁니다
+  return n;
+}
+
+/* 보기에서 고른 정답 — 정답 칸(a)에 보기 글을 ", " 로 이어 적습니다 */
+const splitAnswer = (a: string | undefined) => (a ?? '').split(/\s*,\s*/).filter(Boolean);
+function joinAnswer(picked: string[], opts: string[]): string {
+  const inOpts = opts.filter((o) => o && picked.includes(o));
+  const extra = picked.filter((x) => !opts.includes(x)); // 보기에 없는 예전 정답은 몰래 지우지 않습니다
+  return [...new Set([...inOpts, ...extra])].join(', ');
+}
 
 const ZONES: { z: Zone; name: string; sub: string; icon: LucideIcon }[] = [
   { z: 'show', name: '문제 화면', sub: '넘기자마자 보이는 것', icon: Eye },
@@ -128,32 +157,21 @@ function AddBlock({ zone, options, onAdd }: { zone: Zone; options: BlockDef[]; o
   );
 }
 
-/** 아직 아무것도 안 적은 문제인지 — 그러면 예시로 채우기를 보여 줍니다 */
-function isBlank(q: Question): boolean {
-  const { id: _id, ...rest } = q;
-  return Object.values(rest).every((v) =>
-    Array.isArray(v) ? v.every((x) => (Array.isArray(x) ? x.every((y) => !y || y === '이름' || y === '설명') : !x)) : !v,
-  );
-}
-
-/** 빈 문제를 예시 모양으로 — 초성, 이모티콘, 보기 고르기 등 */
-function ExampleStrip({ onPick }: { onPick: (p: Preset) => void }) {
-  return (
-    <div className="ex-strip">
-      <span>무엇으로 시작할까요?</span>
-      <div className="ex-list">
-        {FREE_PRESETS.map((p) => (
-          <button key={p.id} type="button" className="ex" onClick={() => onPick(p)} data-tip={p.desc} data-tip-at="above">
-            <span className="ex-ic" aria-hidden="true">
-              {p.group === 'glyph' ? <Type size={18} strokeWidth={1.75} /> : <MessageSquareText size={18} strokeWidth={1.75} />}
-            </span>
-            <b>{p.name}</b>
-            {p.ex ? <span>{p.ex}</span> : null}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+/** 보기를 고치거나 뺐을 때 정답을 맞춥니다. 바뀔 것이 없으면 undefined.
+    고친 보기가 정답이었으면 정답 글도 바꾸고, 뺀 보기는 정답에서도 뺍니다 */
+function syncAnswer(before: string[], after: string[], a?: string): string | undefined {
+  const picked = splitAnswer(a);
+  if (!picked.length) return undefined;
+  let next = [...picked];
+  if (before.length === after.length) {
+    before.forEach((o, k) => {
+      if (o && o !== after[k] && next.includes(o)) next = next.map((x) => (x === o ? after[k] : x)).filter(Boolean);
+    });
+  } else {
+    next = next.filter((x) => after.includes(x) || !before.includes(x));
+  }
+  const out = joinAnswer(next, after);
+  return out === (a ?? '') ? undefined : out;
 }
 
 export function QuestionCard(props: Props) {
@@ -168,38 +186,45 @@ export function QuestionCard(props: Props) {
     switch (id) {
       case 'tag':
         return <Text path={p + 'tag'} value={it.tag ?? ''} onSet={onPut} placeholder="예: 보너스" />;
-      case 'glyph': {
-        const k = it.k ?? 'cho';
-        const spec = GLYPHS.find((x) => x.v === k)!;
+      case 'main': {
+        const look = lookOf(it);
+        const spec = LOOKS.find((x) => x.v === look)!;
         return (
           <>
-            <div className="seg" role="radiogroup" aria-label="큰 글자 종류">
-              {GLYPHS.map((x) => (
+            <div className="seg look-seg" role="radiogroup" aria-label="문제 모양">
+              {LOOKS.map((x) => (
                 <button
                   key={x.v}
                   type="button"
                   role="radio"
-                  aria-checked={k === x.v}
-                  className={k === x.v ? 'on' : undefined}
-                  onClick={() => onPatch(i, (q) => ({ ...q, k: x.v }))}
+                  aria-checked={look === x.v}
+                  className={look === x.v ? 'on' : undefined}
+                  onClick={() => look !== x.v && onPatch(i, (q) => toLook(q, x.v))}
                 >
                   {x.n}
                 </button>
               ))}
             </div>
-            <div className="glyph-row">
-              <Text path={p + 'g'} value={it.g ?? ''} onSet={onPut} big placeholder={spec.ph} />
-              <select
-                aria-label="글자 크기"
-                title="글자 크기"
-                value={it.size || ''}
-                onChange={(e) => onPut(p + 'size', e.target.value || undefined)}
-              >
-                <option value="">크기 자동</option>
-                <option value="md">조금 작게</option>
-                <option value="sm">작게</option>
-              </select>
-            </div>
+            {look === 'text' ? (
+              <Area path={p + 'q'} value={it.q ?? ''} onSet={onPut} rows={2} placeholder={spec.ph} />
+            ) : (
+              <>
+                <div className="glyph-row">
+                  <Text path={p + 'g'} value={it.g ?? ''} onSet={onPut} big placeholder={spec.ph} />
+                  <select
+                    aria-label="글자 크기"
+                    title="글자 크기"
+                    value={it.size || ''}
+                    onChange={(e) => onPut(p + 'size', e.target.value || undefined)}
+                  >
+                    <option value="">크기 자동</option>
+                    <option value="md">조금 작게</option>
+                    <option value="sm">작게</option>
+                  </select>
+                </div>
+                <Text path={p + 'q'} value={it.q ?? ''} onSet={onPut} placeholder="아래에 붙일 문장 (없어도 됩니다)" />
+              </>
+            )}
           </>
         );
       }
@@ -210,8 +235,6 @@ export function QuestionCard(props: Props) {
             <Text path={p + 'artText'} value={it.artText ?? ''} onSet={onPut} placeholder="사진 대신 글자를 띄우려면 (없어도 됩니다)" />
           </>
         );
-      case 'q':
-        return <Area path={p + 'q'} value={it.q ?? ''} onSet={onPut} rows={2} />;
       case 's':
         return <Text path={p + 's'} value={it.s ?? ''} onSet={onPut} placeholder="예: 먼저 손 드는 팀이 답합니다" />;
       case 'opts':
@@ -220,8 +243,17 @@ export function QuestionCard(props: Props) {
             value={it.opts ?? []}
             addLabel="보기 추가"
             placeholder={(n) => `보기 ${n + 1}`}
-            onType={(v) => onPut(p + 'opts', v)}
-            onShape={(v) => onPatch(i, (q) => ({ ...q, opts: v }))}
+            onType={(v) => {
+              const a = syncAnswer(it.opts ?? [], v, it.a);
+              onPut(p + 'opts', v);
+              if (a !== undefined) onPut(p + 'a', a);
+            }}
+            onShape={(v) =>
+              onPatch(i, (q) => {
+                const a = syncAnswer(q.opts ?? [], v, q.a);
+                return { ...q, opts: v, ...(a !== undefined ? { a } : {}) };
+              })
+            }
           />
         );
       case 'roles':
@@ -244,8 +276,54 @@ export function QuestionCard(props: Props) {
             onShape={(v) => onPatch(i, (q) => ({ ...q, list: v }))}
           />
         );
-      case 'a':
-        return <Area path={p + 'a'} value={it.a ?? ''} onSet={onPut} rows={1} />;
+      case 'a': {
+        const opts = (it.opts ?? []).filter(Boolean);
+        if (!opts.length) return <Area path={p + 'a'} value={it.a ?? ''} onSet={onPut} rows={1} />;
+        const picked = splitAnswer(it.a);
+        const extra = picked.filter((x) => !opts.includes(x));
+        return (
+          <>
+            <p className="pick-h">보기에서 고르세요. 여러 개 고를 수 있습니다</p>
+            <div className="pick" role="group" aria-label="정답 고르기">
+              {opts.map((o, k) => {
+                const on = picked.includes(o);
+                return (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={on}
+                    className={'pick-o' + (on ? ' on' : '')}
+                    onClick={() =>
+                      onPatch(i, (q) => {
+                        const cur = splitAnswer(q.a);
+                        const next = cur.includes(o) ? cur.filter((x) => x !== o) : [...cur, o];
+                        return { ...q, a: joinAnswer(next, q.opts ?? []) };
+                      })
+                    }
+                  >
+                    <span className="box" aria-hidden="true">
+                      {on ? <Check size={14} strokeWidth={3} /> : null}
+                    </span>
+                    {o}
+                  </button>
+                );
+              })}
+            </div>
+            {extra.length ? (
+              <p className="hint pick-extra">
+                보기에 없는 정답: <b>{extra.join(', ')}</b>
+                <button
+                  type="button"
+                  className="btn xs text"
+                  onClick={() => onPatch(i, (q) => ({ ...q, a: joinAnswer(splitAnswer(q.a).filter((x) => opts.includes(x)), q.opts ?? []) }))}
+                >
+                  지우기
+                </button>
+              </p>
+            ) : null}
+          </>
+        );
+      }
       case 'note':
         return <Area path={p + 'note'} value={it.note ?? ''} onSet={onPut} rows={2} />;
     }
@@ -271,9 +349,6 @@ export function QuestionCard(props: Props) {
 
       {open ? (
         <div className="qbody">
-          {kind === 'free' && isBlank(it) ? (
-            <ExampleStrip onPick={(ex) => onPatch(i, (q) => ({ ...(q.tag !== undefined ? { tag: q.tag } : {}), ...ex.make(), id: q.id }))} />
-          ) : null}
           {ZONES.map(({ z, name, sub, icon: ZIcon }) => {
             const defs = BLOCKS.filter((b) => b.zone === z);
             const here = defs.filter((b) => hasBlock(it, b.id));

@@ -240,7 +240,7 @@ export function RoundPane(props: RoundProps) {
 
   return (
     <>
-      <div className="card" {...watchRound}>
+      <div className="card round-card" {...watchRound}>
         <div className="card-h">
           <h2>
             라운드 {ri + 1}
@@ -339,7 +339,7 @@ export function RoundPane(props: RoundProps) {
           </div>
           <p className="sub">
             위에 적은 이름, 하는 방법, 벌칙이 라운드 표지 한 장으로 나오고, 그 화면에서 이긴 팀을 고릅니다.
-            줄자 맞추기처럼 화면이 필요 없는 게임이면 이대로 두세요. 문제 화면이 필요하면 아래 예시로 시작하세요. 고른 뒤에도 블록은 마음대로 넣고 뺄 수 있습니다.
+            줄자 맞추기처럼 화면이 필요 없는 게임이면 이대로 두세요. 문제 화면이 필요하면 아래에서 고르세요.
           </p>
           <PresetGrid compact onPick={(p) => onAddPreset(p)} />
         </div>

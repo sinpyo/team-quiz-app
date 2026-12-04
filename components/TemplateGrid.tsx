@@ -1,3 +1,5 @@
+import { ROUND_COLORS, roundColor } from '@/lib/colors';
+import { vars } from '@/lib/css';
 import type { LibraryRow } from '@/lib/library';
 import { listedTemplates, packCounts } from '@/lib/templates';
 
@@ -12,6 +14,8 @@ interface Card {
   questions: number;
   badge: string;
   own: boolean;
+  /** 타일 위쪽 색 — 첫 라운드 색, 없으면 차례대로 */
+  color?: string;
 }
 
 /** 홈 화면의 템플릿 목록. 기본 템플릿 뒤에 내가 만든 템플릿이 붙습니다 */
@@ -25,6 +29,7 @@ export function TemplateGrid({ mine }: { mine: LibraryRow[] }) {
       ...packCounts(t.pack),
       badge: '기본',
       own: false,
+      color: t.pack.rounds?.[0]?.c ? roundColor(t.pack.rounds[0].c) : undefined,
     })),
     ...mine.map((t) => ({
       href: '/templates/' + t.id,
@@ -41,10 +46,15 @@ export function TemplateGrid({ mine }: { mine: LibraryRow[] }) {
   return (
     <div className="tpl-grid">
       <NewPackCard />
-      {cards.map((c) => (
-        <a key={c.href} className={'tpl' + (c.own ? ' own' : '')} href={c.href}>
-          <span className="face" aria-hidden="true">
-            {c.face}
+      {cards.map((c, i) => (
+        <a
+          key={c.href}
+          className={'tpl' + (c.own ? ' own' : '')}
+          href={c.href}
+          style={vars({ '--tc': c.color ?? ROUND_COLORS[(i * 5 + 2) % ROUND_COLORS.length].hex })}
+        >
+          <span className="thumb" aria-hidden="true">
+            <span className="face">{c.face}</span>
           </span>
           <b>{c.title}</b>
           {c.desc ? <span className="desc">{c.desc}</span> : null}

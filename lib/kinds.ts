@@ -1,5 +1,5 @@
 /* 라운드 종류 — 두 가지뿐입니다.
-   - 자유(기본): 큰 글자, 문제 문장, 보기, 정답 같은 블록을 마음대로 쌓아 문제를 만듭니다.
+   - 자유(기본): 문제(글, 초성, 이모티콘, 기호), 보기, 정답 같은 블록을 마음대로 쌓아 문제를 만듭니다.
      초성 · 이모티콘 · 상식 같은 '유형' 은 블록을 미리 채워 주는 예시일 뿐입니다 (components/editor/presets.ts).
    - 노래: 문제마다 유튜브 링크가 있고, 진행 화면에 노래 막대가 뜹니다.
    예전 문제집에는 종류가 적혀 있지 않으므로, 노래 문제가 많은 라운드를 노래 라운드로 봅니다. */
@@ -9,7 +9,7 @@ import type { Question, Round } from './types';
 export type RoundKind = 'free' | 'song';
 
 /** 블록 이름 — components/editor/blocks.ts 의 BlockId 와 같습니다 */
-export type KindBlock = 'tag' | 'glyph' | 'song' | 'q' | 's' | 'opts' | 'roles' | 'full' | 'list' | 'a' | 'note';
+export type KindBlock = 'tag' | 'main' | 'song' | 's' | 'opts' | 'roles' | 'full' | 'list' | 'a' | 'note';
 
 export const KIND_NAMES: Record<RoundKind, string> = { free: '문제', song: '노래' };
 
@@ -19,8 +19,8 @@ export const isRoundKind = (v: unknown): v is 'song' => v === 'song';
 /** 블록이 문제에 있는지 — blocks.ts 의 has 와 같은 규칙 */
 export function hasBlock(q: Question, b: KindBlock): boolean {
   switch (b) {
-    case 'glyph':
-      return q.k !== undefined || q.g !== undefined;
+    case 'main':
+      return q.k !== undefined || q.g !== undefined || q.q !== undefined;
     case 'song':
       return q.yt !== undefined;
     default:
@@ -39,8 +39,8 @@ export function roundKind(r: Round): RoundKind | null {
 
 /** 이 종류에서 넣을 수 있는 블록. 노래 라운드의 노래 블록은 빼지 못합니다 */
 const ALLOWED: Record<RoundKind, KindBlock[]> = {
-  free: ['tag', 'glyph', 'q', 's', 'opts', 'full', 'list', 'a', 'note'],
-  song: ['tag', 'song', 'glyph', 'q', 's', 'a', 'note'],
+  free: ['tag', 'main', 's', 'opts', 'full', 'list', 'a', 'note'],
+  song: ['tag', 'song', 'main', 's', 'a', 'note'],
 };
 export const FIXED: Record<RoundKind, KindBlock[]> = { free: [], song: ['song'] };
 
@@ -52,9 +52,8 @@ export const strayBlocks = (k: RoundKind, q: Question): KindBlock[] =>
 
 const BLOCK_KEYS: Record<KindBlock, (keyof Question)[]> = {
   tag: ['tag'],
-  glyph: ['k', 'g', 'size'],
+  main: ['k', 'g', 'size', 'q'],
   song: ['yt', 'ys', 'art', 'artText'],
-  q: ['q'],
   s: ['s'],
   opts: ['opts'],
   roles: ['roles'],

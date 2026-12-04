@@ -10,7 +10,6 @@ import {
   CircleCheck,
   Info,
   ListChecks,
-  MessageSquareText,
   Music,
   Rows3,
   ScrollText,
@@ -23,7 +22,7 @@ import {
 
 import type { Question } from '@/lib/types';
 
-export type BlockId = 'tag' | 'glyph' | 'song' | 'q' | 's' | 'opts' | 'roles' | 'full' | 'list' | 'a' | 'note';
+export type BlockId = 'tag' | 'main' | 'song' | 's' | 'opts' | 'roles' | 'full' | 'list' | 'a' | 'note';
 
 /** show 는 문제 화면에 바로 보이는 것, answer 는 → 를 한 번 더 눌러야 열리는 정답 상자 */
 export type Zone = 'show' | 'answer';
@@ -49,7 +48,7 @@ const without = (it: Question, ...keys: (keyof Question)[]): Question => {
 
 /** 글자 하나만 맡는 블록 */
 const textBlock = (
-  id: 'tag' | 'q' | 's' | 'full' | 'a' | 'note',
+  id: 'tag' | 's' | 'full' | 'a' | 'note',
   zone: Zone,
   name: string,
   icon: LucideIcon,
@@ -68,16 +67,6 @@ const textBlock = (
 export const BLOCKS: BlockDef[] = [
   textBlock('tag', 'show', '번호 대신 이름표', Tag, "문제 번호 자리에 '보너스'처럼 다른 이름을 띄웁니다"),
   {
-    id: 'glyph',
-    zone: 'show',
-    name: '큰 글자',
-    icon: Type,
-    hint: '초성, 이모티콘, 기호를 화면 가운데 크게 띄웁니다',
-    has: (it) => it.k !== undefined || it.g !== undefined,
-    add: (it) => ({ ...it, k: it.k ?? 'cho', g: it.g ?? '' }),
-    remove: (it) => without(it, 'k', 'g', 'size'),
-  },
-  {
     id: 'song',
     zone: 'show',
     name: '노래 (유튜브)',
@@ -87,16 +76,25 @@ export const BLOCKS: BlockDef[] = [
     add: (it) => ({ ...it, yt: '' }),
     remove: (it) => without(it, 'yt', 'ys', 'art', 'artText'),
   },
-  textBlock('q', 'show', '문제 문장', MessageSquareText, '문제를 글로 크게 띄웁니다'),
+  {
+    id: 'main',
+    zone: 'show',
+    name: '문제',
+    icon: Type,
+    hint: '화면 가운데 크게 띄우는 문제. 글, 초성, 이모티콘, 기호 중에서 고릅니다',
+    has: (it) => it.k !== undefined || it.g !== undefined || it.q !== undefined,
+    add: (it) => ({ ...it, q: it.q ?? '' }),
+    remove: (it) => without(it, 'k', 'g', 'size', 'q'),
+  },
   textBlock('s', 'show', '안내 한 줄', Info, '화면 아래에 작은 글씨로 하는 방법을 알려 줍니다'),
   {
     id: 'opts',
     zone: 'show',
     name: '보기',
     icon: ListChecks,
-    hint: '고를 수 있는 보기를 나란히 띄웁니다',
+    hint: '고를 수 있는 보기를 나란히 띄웁니다. 정답은 보기 중에서 고릅니다',
     has: (it) => it.opts !== undefined,
-    add: (it) => ({ ...it, opts: ['', ''] }),
+    add: (it) => ({ ...it, opts: ['', ''], a: it.a ?? '' }),
     remove: (it) => without(it, 'opts'),
   },
   {
@@ -130,6 +128,6 @@ export const blockById = (id: BlockId) => BLOCKS.find((b) => b.id === id)!;
 export function peekOf(it: Question): string {
   // 노래는 문제마다 같은 안내(전주 재생)보다 🎵 가 알아보기 쉽습니다
   if (it.yt !== undefined) return it.q || it.g || '🎵';
-  if (it.g) return it.g;
+  if (it.g) return it.q ? `${it.g} ${it.q}` : it.g;
   return it.q || it.s || it.a || '';
 }
