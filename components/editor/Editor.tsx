@@ -9,6 +9,7 @@ import { findSlide, type PreviewTarget } from '@/lib/previewTarget';
 import type { PackKind } from '@/lib/schema';
 import { LS, drop, load, save as saveLocal } from '@/lib/storage';
 import type { Pack, Question } from '@/lib/types';
+import type { AiKind } from '@/lib/ai/kinds';
 import { isVideoId } from '@/lib/youtube';
 
 import { MoreMenu } from '../MoreMenu';
@@ -17,7 +18,8 @@ import type { Zone } from './blocks';
 import { CoverPane, RoundPane } from './Panes';
 import { setPath } from './paths';
 import { Picker } from './Picker';
-import { newRound, questionFrom, sameShape, type Preset } from './presets';
+import { AiDialog } from './AiDialog';
+import { PRESETS, detectPreset, newRound, questionFrom, sameShape, type Preset } from './presets';
 import { Preview } from './Preview';
 
 type Where = 'cover' | number;
@@ -49,6 +51,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
   const [state, setState] = useState<SaveState>('clean');
   const [toastMsg, setToastMsg] = useState('');
   const [picker, setPicker] = useState<null | 'round' | 'question'>(null);
+  const [ai, setAi] = useState<null | 'add' | 'round'>(null);
 
   /* 미리보기가 보여줄 장. 칸을 만질 때마다 따라갑니다 */
   const [focus, setFocus] = useState<PreviewTarget>({ type: 'cover' });
@@ -285,6 +288,43 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
     }
     setPicker(null);
     pushQ(questionFrom(p));
+  };
+
+  /* ── AI 로 만들기 ───────────────────────────────── */
+  const aiKind = detectPreset(rounds[ri]?.q?.at(-1));
+  /** 문제집에 이미 있는 정답 — AI 가 겹치게 만들지 않게 */
+  const allAnswers = () =>
+    (packRef.current.rounds || []).flatMap((r) => (r.q || []).map((q) => q.a || '').filter(Boolean));
+
+  const takeAi = (kind: AiKind, items: Partial<Question>[], made?: { t: string; how: string }) => {
+    if (ai === 'add') {
+      const qs = rounds[ri]?.q || [];
+      // 마지막 문제 모양(안내 한 줄 · 역할 · 🎵 같은 공통 블록)을 깔고 AI 값을 덮어씁니다
+      const list = items.map((it) => ({ ...sameShape(qs), ...it }));
+      withQs((old) => [...old, ...list]);
+      setOpen((s) => new Set(s).add(list[0].id!));
+      scrollTo.current = list[0].id!;
+      focusOn({ type: 'q', ri, qid: list[0].id! });
+      toast(`AI가 만든 문제 ${list.length}개를 넣었습니다`);
+    } else {
+      const p = PRESETS.find((x) => x.id === kind)!;
+      const next = clone(packRef.current);
+      const r = newRound(next.rounds || [], p);
+      if (made) {
+        r.t = made.t;
+        r.how = made.how;
+      }
+      r.q = items.map((it) => ({ ...questionFrom(p), ...it }));
+      next.rounds = [...(next.rounds || []), r];
+      const first = r.q[0];
+      setOpen((s) => new Set(s).add(first.id!));
+      scrollTo.current = first.id!;
+      pendingFocus.current = { type: 'q', ri: next.rounds.length - 1, qid: first.id! };
+      apply(next);
+      setSel(next.rounds.length - 1);
+      toast(`'${r.t}' 라운드를 만들었습니다`);
+    }
+    setAi(null);
   };
 
   const patchQ = (i: number, fn: (it: Question) => Question) =>
@@ -612,6 +652,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
               onDelQ={delQ}
               onAddSame={addSame}
               onAddPreset={addPreset}
+              onAddAi={aiKind ? () => setAi('add') : undefined}
               onMoveRound={moveRound}
               onDelRound={delRound}
               onFocusQ={onFocusQ}
@@ -638,6 +679,20 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
           mode={picker}
           onPick={(p) => (picker === 'round' ? addRound(p) : p && addPreset(p))}
           onClose={() => setPicker(null)}
+          onAi={() => {
+            setPicker(null);
+            setAi('round');
+          }}
+        />
+      ) : null}
+      {ai ? (
+        <AiDialog
+          mode={ai}
+          kind={ai === 'add' ? aiKind ?? undefined : undefined}
+          round={ai === 'add' && rounds[ri] ? { t: rounds[ri].t, how: rounds[ri].how } : undefined}
+          avoid={allAnswers()}
+          onDone={takeAi}
+          onClose={() => setAi(null)}
         />
       ) : null}
 

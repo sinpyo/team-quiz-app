@@ -10,6 +10,12 @@ import { useEffect } from 'react';
 export function useOffline() {
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    // 개발 중(next dev)에는 파일 이름이 바뀌지 않아 받아 둔 옛 파일이 새 코드를 가립니다 — 쓰지 않고 치웁니다
+    if (process.env.NODE_ENV !== 'production') {
+      void navigator.serviceWorker.getRegistrations().then((rs) => rs.forEach((r) => void r.unregister()));
+      void caches?.keys().then((ks) => ks.forEach((k) => void caches.delete(k)));
+      return;
+    }
     // 파일로 열었거나 https 가 아니면 브라우저가 막습니다
     if (location.protocol !== 'https:' && location.hostname !== 'localhost') return;
 

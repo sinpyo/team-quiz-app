@@ -73,6 +73,22 @@ export const editInvites = pgTable(
   (t) => [index('edit_invites_pack_idx').on(t.packId)],
 );
 
+/** AI 로 문제를 만든 기록 — 한 사람이 하루에 몇 번 썼는지 세려고 둡니다 (주제 · 문제는 남기지 않습니다) */
+export const aiRuns = pgTable(
+  'ai_runs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    /** 받아서 넣을 수 있었던 문제 수 */
+    made: integer('made').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('ai_runs_user_idx').on(t.userId, t.createdAt)],
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type PackRow = typeof packs.$inferSelect;
 export type InviteRow = typeof editInvites.$inferSelect;

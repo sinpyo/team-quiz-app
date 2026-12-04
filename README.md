@@ -79,6 +79,22 @@
 - 진행 중에는 링크를 바꾸지 않습니다. 예전에 진행하면서 브라우저에 바꿔 둔 링크가 있으면,
   고치기 화면이 문제집으로 옮겨 넣을지 물어봅니다
 
+**AI로 문제 만들기** (Google Gemini 무료 키)
+
+- 라운드의 `AI로 문제 만들기` — 마지막 문제와 같은 유형으로 3 · 5 · 10개를 더합니다(`detectPreset()`).
+  표 · 미션처럼 AI 로 못 만드는 모양이면 단추가 안 보입니다
+- 라운드 추가 창 맨 위의 `AI로 만들기` — 유형을 고르면 라운드 이름 · 하는 방법 · 문제까지 만듭니다
+- 주제 · 개수 · 난이도 · 함께하는 사람을 받아, 결과를 고르기 목록으로 보여 주고 고른 것만 넣습니다
+- 정확도를 높이는 장치
+  - 유형마다 필요한 값만 받는 JSON 틀(`lib/ai/shape.ts`)을 Gemini 에게 주고, 받은 뒤 zod 로 한 번 더 검사
+  - 초성은 AI 에게 정답만 받고 `lib/hangul.ts` 가 직접 계산
+  - 보기는 정답이 보기 안에 있는지, 보기끼리 겹치지 않는지 검사. 이모티콘은 정말 이모티콘인지 검사
+  - 노래는 제목 · 가수만 받고, 링크는 사람이 `유튜브에서 찾기`로 붙임
+  - 문제집에 이미 있는 정답을 같이 보내고, 겹친 것은 뺌
+- 한 사람에 하루(최근 24시간) 30번까지 — `ai_runs` 표에 누가 언제 몇 개 만들었는지만 남깁니다(주제 · 문제는 안 남김).
+  무료 한도를 넘어 Gemini 가 429 를 주면 '잠시 뒤 다시' 를 보여 줍니다. 요금은 나가지 않습니다
+- 모델은 `GEMINI_MODEL` 로 바꿉니다(기본 `gemini-3.5-flash`)
+
 오른쪽 **미리보기**는 퀴즈 화면을 `/preview` 에 진짜 부품 · 진짜 CSS 로 그린 뒤 줄인 것이라
 진행할 때와 똑같이 보입니다. 정답 쪽 칸을 만지면 정답이 열린 화면으로 바뀝니다.
 
@@ -140,9 +156,11 @@ npm run dev                    # http://localhost:3000
    나온 **클라이언트 ID · 보안 비밀번호**를 `GOOGLE_CLIENT_ID` · `GOOGLE_CLIENT_SECRET` 에.
    이름 · 메일 · 프로필 사진(openid · email · profile)만 받으므로 민감한 권한 심사는 필요 없습니다.
    게시 상태가 **테스트**이면 테스트 사용자로 등록한 사람만 들어올 수 있으니, 모두 쓰게 하려면 **앱 게시**를 누르세요
-2. **Neon** — 프로젝트를 만들고 연결 문자열을 `DATABASE_URL` 에
-3. **Vercel** — 이 저장소를 연결하고 환경변수 다섯 개를 넣기
-   (`DATABASE_URL` · `GOOGLE_CLIENT_ID` · `GOOGLE_CLIENT_SECRET` · `SESSION_SECRET` · `NEXT_PUBLIC_SITE_URL`)
+2. **Neon** — 프로젝트를 만들고 연결 문자열을 `DATABASE_URL` 에. 표는 `drizzle-kit migrate` 로 만듭니다
+   (`drizzle/0000_init.sql`, `0001_ai_runs.sql`)
+3. **Google AI Studio** — API 키를 만들어 `GEMINI_API_KEY` 에 (무료 등급, 결제 수단 필요 없음)
+4. **Vercel** — 이 저장소를 연결하고 환경변수 여섯 개를 넣기
+   (`DATABASE_URL` · `GOOGLE_CLIENT_ID` · `GOOGLE_CLIENT_SECRET` · `SESSION_SECRET` · `NEXT_PUBLIC_SITE_URL` · `GEMINI_API_KEY`)
 
 구글 로그인은 `lib/google.ts` 에 직접 썼습니다. state(엉뚱한 곳에서 이어진 로그인 막기) ·
 PKCE(가로챈 code 로 못 쓰게) · nonce(남의 토큰 끼워 넣기 막기)를 쓰고, 구글이 준 id_token 은
@@ -213,6 +231,7 @@ app/
   api/packs (만들기: 템플릿에서 · 문제집에서 템플릿으로) · api/packs/[id] · api/packs/copy
   api/packs/[id]/invites · api/packs/[id]/editors/[userId] · api/invites/[token]
   api/yt                  노래 링크의 영상 제목 · 채널 · 재생 막힘 확인 (로그인 필요)
+  api/ai/questions        AI 로 문제 만들기 (로그인 필요, 하루 30번)
 components/
   deck/                   퀴즈 화면 (PreviewStage 는 미리보기용 한 장)
   editor/                 문제 고치기 — blocks(블록) · presets(유형) · Picker · Preview · QuestionCard
@@ -221,6 +240,8 @@ components/
 lib/
   types · defaultPack · templates · buildSlides · previewTarget · pack · storage · ids
   colors                  라운드 색 16가지와 예전 색 → KRDS 색 바꾸기
+  hangul                  한글 초성 뽑기
+  ai/kinds · shape · prompt · gemini   AI 로 만들 수 있는 유형 · 받는 틀과 검사 · 보내는 말 · Gemini 부르기
   youtube                 유튜브 주소 알아보기 (영상 번호 · 시작 위치) — 고치기 · 진행 · 서버가 같이 씀
   db · schema · auth · google · perm · library · site
 public/art/               앨범 사진 · public/sw.js  인터넷 없이 볼 수 있게 받아두는 일꾼

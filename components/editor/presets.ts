@@ -3,6 +3,7 @@
 
 import { ROUND_COLORS, roundColor } from '@/lib/colors';
 import { newItemId } from '@/lib/ids';
+import type { AiKind } from '@/lib/ai/kinds';
 import type { Question, Round } from '@/lib/types';
 
 export interface Preset {
@@ -172,6 +173,19 @@ export function sameShape(qs: Question[]): Question {
   if (last.a !== undefined) out.a = '';
   if (last.note !== undefined) out.note = '';
   return out;
+}
+
+/** 마지막 문제를 보고 AI 로 더 만들 수 있는 유형을 알아냅니다. 표 · 미션처럼 AI 로 못 만드는 모양이면 null */
+export function detectPreset(q: Question | undefined): AiKind | null {
+  if (!q) return null;
+  if (q.yt !== undefined) return 'song';
+  if (q.full !== undefined) return 'relay';
+  if (q.list !== undefined) return null;
+  if (q.opts !== undefined) return 'choice';
+  if (q.a === undefined) return null;
+  if (q.k === 'cho' || q.k === 'emoji' || q.k === 'sym') return q.k;
+  if (q.q !== undefined) return 'text';
+  return null;
 }
 
 /** 큰 글자를 옮겨 적을지 — 모든 문제가 같은 글자를 쓰면(🎵 처럼) 옮기고, 문제마다 다르면 비웁니다 */

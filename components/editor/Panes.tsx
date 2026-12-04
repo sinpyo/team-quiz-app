@@ -217,6 +217,8 @@ interface RoundProps extends Common {
   onAddSame: () => void;
   /** 유형을 골라서 하나 더 — preset 이 없으면 고르는 창을 엽니다 */
   onAddPreset: (p?: Preset) => void;
+  /** AI 로 같은 유형 문제 더하기 — 이 라운드 모양으로 못 만들면 없음 */
+  onAddAi?: () => void;
   onMoveRound: (dir: number) => void;
   onDelRound: () => void;
   onFocusQ: (qid: string, zone: Zone) => void;
@@ -224,7 +226,7 @@ interface RoundProps extends Common {
 
 export function RoundPane(props: RoundProps) {
   const { pack, ri, onSet, onFocusTarget, open, onToggleQ, onPut, onPatchQ, onMoveQ, onDupQ, onDelQ } = props;
-  const { onAddSame, onAddPreset, onMoveRound, onDelRound, onFocusQ } = props;
+  const { onAddSame, onAddPreset, onAddAi, onMoveRound, onDelRound, onFocusQ } = props;
   const r = pack.rounds[ri];
   if (!r) return null;
   const qs: Question[] = r.q || [];
@@ -305,6 +307,11 @@ export function RoundPane(props: RoundProps) {
             <button className="btn sm" type="button" onClick={() => onAddPreset()}>
               다른 유형으로 추가
             </button>
+            {onAddAi ? (
+              <button className="btn sm" type="button" onClick={onAddAi}>
+                AI로 문제 만들기
+              </button>
+            ) : null}
           </div>
         </>
       ) : (

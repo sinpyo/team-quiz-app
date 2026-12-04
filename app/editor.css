@@ -263,3 +263,34 @@
   .ed header.top { padding: var(--krds-padding-3) var(--krds-padding-6); }
   .ed section.pane { padding: var(--krds-padding-6) var(--krds-padding-6) 20rem; }
 }
+
+/* ── AI 로 만들기 ───────────────────────────────── */
+.ed .ai-start {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--krds-gap-5);
+  padding: var(--krds-padding-6); border: 1px solid var(--krds-border-primary-light); border-radius: var(--krds-radius-medium-3);
+  background: var(--krds-surface-primary-subtler);
+}
+.ed .ai-start > span { display: flex; flex-direction: column; gap: var(--krds-gap-1); }
+.ed .ai-start b { font-size: var(--krds-label-medium); }
+.ed .ai-start .d { color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); }
+.ed .modal.ai .chip {
+  height: var(--krds-height-5); padding: 0 var(--krds-padding-5); border: 1px solid var(--krds-border-gray); border-radius: var(--krds-radius-max);
+  background: var(--krds-surface-white); color: var(--krds-text-basic); font-size: var(--krds-label-small); cursor: pointer;
+}
+.ed .modal.ai .chip:hover { border-color: var(--krds-border-primary); }
+.ed .modal.ai .chip.on { border-color: var(--krds-border-primary); background: var(--krds-surface-primary-subtler); color: var(--krds-text-primary); font-weight: var(--krds-weight-bold); }
+.ed .modal.ai .seg { justify-self: start; }
+.ed .modal.ai .hint { margin: 0; }
+.ed .modal.ai .ai-top { margin-bottom: var(--krds-gap-5); }
+.ed .ai-list { display: grid; gap: var(--krds-gap-3); margin: 0 0 var(--krds-gap-5); padding: 0; list-style: none; }
+.ed .ai-list label {
+  display: flex; gap: var(--krds-gap-4); align-items: flex-start; padding: var(--krds-padding-5) var(--krds-padding-6);
+  border: 1px solid var(--krds-border-gray-light); border-radius: var(--krds-radius-medium-3); cursor: pointer;
+}
+.ed .ai-list label:has(input:checked) { border-color: var(--krds-border-primary-light); background: var(--krds-surface-primary-subtler); }
+.ed .ai-list input { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.125rem; accent-color: var(--krds-primary-50); }
+.ed .ai-list label > span { display: grid; gap: var(--krds-gap-1); min-width: 0; font-size: var(--krds-body-small); }
+.ed .ai-list .q { overflow-wrap: anywhere; }
+.ed .ai-list .a { color: var(--krds-text-primary); }
+.ed .ai-list .n { color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); }
+@media (max-width: 640px) { .ed .ai-start { flex-direction: column; align-items: stretch; } }

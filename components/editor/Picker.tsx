@@ -24,10 +24,12 @@ interface Props {
   mode: 'round' | 'question';
   onPick: (p: Preset | null) => void;
   onClose: () => void;
+  /** round 일 때 'AI로 라운드 만들기' 를 엽니다 */
+  onAi?: () => void;
 }
 
 /** 무엇을 추가할지 고르는 창 (KRDS 창 — 흰 바탕, 제목, 75% 덮개) */
-export function Picker({ mode, onPick, onClose }: Props) {
+export function Picker({ mode, onPick, onClose, onAi }: Props) {
   const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -56,6 +58,17 @@ export function Picker({ mode, onPick, onClose }: Props) {
           </button>
         </div>
 
+        {mode === 'round' && onAi ? (
+          <div className="ai-start">
+            <span>
+              <b>AI로 라운드 만들기</b>
+              <span className="d">유형과 주제만 정하면 라운드 이름, 하는 방법, 문제까지 만들어 줍니다</span>
+            </span>
+            <button type="button" className="btn sm primary" onClick={onAi}>
+              AI로 만들기
+            </button>
+          </div>
+        ) : null}
         {mode === 'round' ? (
           <>
             <h3>화면 한 장으로 하는 게임</h3>
