@@ -30,17 +30,31 @@
   min-height: var(--top-h); padding: var(--krds-padding-3) var(--krds-padding-8);
   border-bottom: 1px solid var(--krds-border-gray-light); background: var(--krds-surface-white);
 }
-.ed header.top h1 {
-  flex: 1; min-width: 0; margin: 0 var(--krds-gap-3);
-  font-size: var(--krds-heading-xsmall); line-height: 1.35;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+.ed header.top .ttl { flex: 1; min-width: 0; margin: 0 var(--krds-gap-3); }
+/* 문제집 이름 — 평소엔 제목처럼, 마우스를 올리면 칸 테두리와 연필이 보입니다 */
+.ed header.top .title-edit {
+  display: inline-flex; align-items: center; gap: var(--krds-gap-2); max-width: 100%;
+  margin-left: calc(-1 * var(--krds-padding-2)); padding: 0.125rem var(--krds-padding-2);
+  border: 1px solid transparent; border-radius: var(--krds-radius-small); cursor: text;
+  transition: border-color 120ms ease, background 120ms ease;
 }
+.ed header.top .title-edit input {
+  min-width: 3rem; max-width: 100%; padding: 0; height: auto; border: 0; outline: 0; background: transparent;
+  font: inherit; font-size: var(--krds-heading-xsmall); font-weight: var(--krds-weight-bold); line-height: 1.35;
+  color: var(--krds-text-basic); field-sizing: content; text-overflow: ellipsis;
+}
+.ed header.top .title-edit svg { flex: none; color: var(--krds-text-subtle); opacity: 0; transition: opacity 120ms ease; }
+.ed header.top .title-edit:hover { background: var(--krds-gray-5); }
+.ed header.top .title-edit:hover svg { opacity: 1; }
+.ed header.top .title-edit:focus-within { border-color: var(--krds-border-primary); background: var(--krds-surface-white); box-shadow: 0 0 0 3px var(--krds-primary-10); }
+.ed header.top .title-edit:focus-within svg { opacity: 0; }
+.ed header.top .title-edit:focus-within::after { display: none; }
 /* 지금 위치 + 문제 수 배지 + 저장 상태(점) */
-.ed header.top h1 small {
+.ed header.top .ttl small {
   display: flex; align-items: center; gap: var(--krds-gap-3); margin-top: var(--krds-gap-1);
   color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); font-weight: var(--krds-weight-regular);
 }
-.ed header.top h1 small .badge { margin: 0; }
+.ed header.top .ttl small .badge { margin: 0; }
 .ed header.top .save { display: inline-flex; align-items: center; gap: var(--krds-gap-2); margin-left: var(--krds-gap-2); }
 .ed header.top .save i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--krds-success-50, #228738); }
 .ed header.top .save:is(.dirty, .saving) i { background: var(--krds-warning-50, #c27b00); }
@@ -269,8 +283,9 @@
   /* 좁은 화면: 보조 단추는 아이콘만 (이름은 마우스 올림 · 화면 낭독기로) */
   .ed header.top .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ed header.top :is(.with-icon, summary.btn) { padding: 0 var(--krds-padding-3); }
-  .ed header.top h1 { margin: 0 var(--krds-gap-1); font-size: var(--krds-label-medium); }
-  .ed header.top h1 small .where, .ed header.top h1 small .badge { display: none; }
+  .ed header.top .ttl { margin: 0 var(--krds-gap-1); }
+  .ed header.top .title-edit input { font-size: var(--krds-label-medium); }
+  .ed header.top .ttl small .where, .ed header.top .ttl small .badge { display: none; }
   .ed header.top .save { margin-left: 0; }
   .ed section.pane { padding: var(--krds-padding-6) var(--krds-padding-6) 20rem; }
 }
@@ -387,3 +402,71 @@
 .ed .add-q:hover { border-color: var(--krds-border-primary); color: var(--krds-text-primary); background: var(--krds-primary-5); }
 .ed .addbar .ai-q { min-height: 3.5rem; }
 .ed .preset b { display: flex; align-items: center; gap: var(--krds-gap-2); }
+
+/* ── 꾸미기 ───────────────────────────────────────
+   라운드 색(--rc)을 문제 카드 번호와 왼쪽 띠에 써서, 지금 어느 라운드인지 한눈에 보이게 합니다 */
+.ed .pane { --rc: var(--krds-primary-50); }
+.ed .pane > .card { box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+.ed .pane > .card .card-h h2::before {
+  content: ''; display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: var(--krds-gap-3);
+  border-radius: 50%; background: var(--rc); vertical-align: 0.05em;
+}
+
+.ed .qcard {
+  position: relative; overflow: visible; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+.ed .qcard { border-left: 4px solid color-mix(in srgb, var(--rc) 30%, white); }
+.ed .qcard:hover { box-shadow: 0 4px 14px rgb(0 0 0 / 0.07); border-left-color: color-mix(in srgb, var(--rc) 65%, white); }
+.ed .qcard[data-open='1'] { border-color: color-mix(in srgb, var(--rc) 45%, white); border-left-color: var(--rc); box-shadow: 0 8px 24px rgb(0 0 0 / 0.08); }
+.ed .qhead .badge {
+  min-width: 2.25rem; height: 2.25rem; border-radius: 50%; font-weight: var(--krds-weight-bold);
+  background: color-mix(in srgb, var(--rc) 12%, white); color: var(--rc);
+}
+.ed .qcard[data-open='1'] .qhead .badge { background: var(--rc); color: #fff; }
+.ed .qtools { opacity: 0.55; transition: opacity 120ms ease; }
+.ed .qcard:is(:hover, :focus-within, [data-open='1']) .qtools { opacity: 1; }
+
+/* 두 구역 머리 — 동그란 아이콘 */
+.ed .zone { border: 1px solid transparent; }
+.ed .zone.show { background: linear-gradient(180deg, var(--krds-gray-5), color-mix(in srgb, var(--krds-gray-5) 50%, white)); }
+.ed .zone.answer { background: linear-gradient(180deg, var(--krds-success-5, #eaf6ec), color-mix(in srgb, var(--krds-success-5, #eaf6ec) 50%, white)); }
+.ed .zone-h { align-items: center; }
+.ed .zone-ico {
+  flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%;
+  background: var(--krds-surface-white); color: var(--krds-text-subtle); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+.ed .zone.answer .zone-ico { color: var(--krds-text-success); }
+
+/* 블록 — 머리의 아이콘 칸, 마우스를 올리면 살짝 떠오름 */
+.ed .blk { transition: border-color 120ms ease, box-shadow 120ms ease; }
+.ed .blk:hover { border-color: var(--krds-border-gray); }
+.ed .blk:focus-within { border-color: color-mix(in srgb, var(--rc) 50%, white); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc) 12%, transparent); }
+.ed .blk-h .blk-ico {
+  flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: var(--krds-radius-small);
+  background: color-mix(in srgb, var(--rc) 10%, white); color: var(--rc);
+}
+.ed .blk-h .btn { opacity: 0; transition: opacity 120ms ease; }
+.ed .blk:is(:hover, :focus-within) .blk-h .btn { opacity: 1; }
+@media (hover: none) { .ed .blk-h .btn, .ed .qtools { opacity: 1; } }
+
+/* 문제 추가 줄 — 라운드 색 */
+.ed .add-q:hover { border-color: var(--rc); color: var(--rc); background: color-mix(in srgb, var(--rc) 6%, white); }
+.ed .add-blk-btn:hover, .ed .add-blk-btn[aria-expanded='true'] {
+  border-color: var(--rc); color: var(--rc); background: color-mix(in srgb, var(--rc) 6%, white);
+}
+.ed .blk-menu .ic { background: color-mix(in srgb, var(--rc) 10%, white); color: var(--rc); }
+
+/* 빈 문제의 '무엇으로 시작할까요?' — 큰 카드 셋 */
+.ed .ex-strip { background: color-mix(in srgb, var(--rc) 6%, white); border: 1px dashed color-mix(in srgb, var(--rc) 35%, white); }
+.ed .ex-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+.ed .ex { padding: var(--krds-padding-4); transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease; }
+.ed .ex:hover { border-color: var(--rc); box-shadow: 0 4px 12px rgb(0 0 0 / 0.06); transform: translateY(-1px); }
+.ed .ex b { font-size: var(--krds-label-medium); }
+
+.ed header.top .title-edit input:is(:focus, :focus-visible) { outline: none; box-shadow: none; }
+.ed .ex { grid-template-columns: auto 1fr; column-gap: var(--krds-gap-3); align-items: start; }
+.ed .ex .ex-ic {
+  grid-row: span 2; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--krds-radius-medium);
+  background: color-mix(in srgb, var(--rc) 12%, white); color: var(--rc);
+}

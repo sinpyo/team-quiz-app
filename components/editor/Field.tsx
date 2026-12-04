@@ -7,7 +7,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
     <label className="f">
       <span>
         {label}
-        {hint ? <> <em>{hint}</em></> : null}
+        {hint ? <em title={hint}>{hint}</em> : null}
       </span>
       {children}
     </label>

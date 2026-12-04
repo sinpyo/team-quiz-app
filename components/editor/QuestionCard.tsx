@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, CircleCheckBig, Copy, Eye, MessageSquareText, Plus, Trash2, Type, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { FIXED, allowedBlocks, hasBlock, strayBlocks, type RoundKind } from '@/lib/kinds';
@@ -22,9 +22,9 @@ const GLYPHS: { v: Glyph; n: string; ph: string }[] = [
   { v: 'sym', n: '기호와 글자', ph: '예: dB' },
 ];
 
-const ZONES: { z: Zone; name: string; sub: string }[] = [
-  { z: 'show', name: '문제 화면', sub: '넘기자마자 보이는 것' },
-  { z: 'answer', name: '정답 공개', sub: '→ 키를 한 번 더 누르면 열립니다' },
+const ZONES: { z: Zone; name: string; sub: string; icon: LucideIcon }[] = [
+  { z: 'show', name: '문제 화면', sub: '넘기자마자 보이는 것', icon: Eye },
+  { z: 'answer', name: '정답 공개', sub: '→ 키를 한 번 더 누르면 열립니다', icon: CircleCheckBig },
 ];
 
 interface Props {
@@ -63,7 +63,9 @@ function Shell({
   return (
     <div className={'blk' + (stray ? ' stray' : '')} data-blk={def.id}>
       <div className="blk-h">
-        <Icon size={16} strokeWidth={1.75} aria-hidden="true" className="blk-ico" />
+        <span className="blk-ico" aria-hidden="true">
+          <Icon size={16} strokeWidth={1.75} />
+        </span>
         <b>{def.name}</b>
         {stray ? <span className="badge">예전 블록</span> : null}
         {onRemove ? <IconButton icon={Trash2} label={def.name + ' 블록 빼기'} onClick={onRemove} className="btn xs text danger" /> : null}
@@ -138,10 +140,13 @@ function isBlank(q: Question): boolean {
 function ExampleStrip({ onPick }: { onPick: (p: Preset) => void }) {
   return (
     <div className="ex-strip">
-      <span>예시로 채우기</span>
+      <span>무엇으로 시작할까요?</span>
       <div className="ex-list">
-        {FREE_PRESETS.filter((p) => p.id !== 'blank').map((p) => (
+        {FREE_PRESETS.map((p) => (
           <button key={p.id} type="button" className="ex" onClick={() => onPick(p)} data-tip={p.desc} data-tip-at="above">
+            <span className="ex-ic" aria-hidden="true">
+              {p.group === 'glyph' ? <Type size={18} strokeWidth={1.75} /> : <MessageSquareText size={18} strokeWidth={1.75} />}
+            </span>
             <b>{p.name}</b>
             {p.ex ? <span>{p.ex}</span> : null}
           </button>
@@ -269,13 +274,16 @@ export function QuestionCard(props: Props) {
           {kind === 'free' && isBlank(it) ? (
             <ExampleStrip onPick={(ex) => onPatch(i, (q) => ({ ...(q.tag !== undefined ? { tag: q.tag } : {}), ...ex.make(), id: q.id }))} />
           ) : null}
-          {ZONES.map(({ z, name, sub }) => {
+          {ZONES.map(({ z, name, sub, icon: ZIcon }) => {
             const defs = BLOCKS.filter((b) => b.zone === z);
             const here = defs.filter((b) => hasBlock(it, b.id));
             const missing = defs.filter((b) => allowed.has(b.id) && !hasBlock(it, b.id));
             return (
               <div key={z} className={'zone ' + z} onFocusCapture={() => onFocusZone(z)} onPointerDown={() => onFocusZone(z)}>
                 <div className="zone-h">
+                  <span className="zone-ico" aria-hidden="true">
+                    <ZIcon size={16} strokeWidth={2} />
+                  </span>
                   <b>{name}</b>
                   <em>{sub}</em>
                 </div>

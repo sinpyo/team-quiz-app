@@ -211,7 +211,7 @@ export default function DesignPage() {
             <div className="form-grid">
               <label className="f">
                 <span>
-                  라운드 이름 <em>설명은 이름 아래 줄에 13px, 옅은 회색, 자간 -0.01em</em>
+                  라운드 이름 <em>설명은 같은 줄에 13px, 옅은 회색</em>
                 </span>
                 <input type="text" defaultValue="초성 퀴즈" />
               </label>

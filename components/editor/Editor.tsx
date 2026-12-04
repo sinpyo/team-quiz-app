@@ -12,7 +12,7 @@ import type { Pack, Question } from '@/lib/types';
 import type { AiKind } from '@/lib/ai/kinds';
 import { isVideoId } from '@/lib/youtube';
 
-import { ArrowLeft, Play, Plus, Share2, Undo2 } from 'lucide-react';
+import { ArrowLeft, Pencil, Play, Plus, Share2, Undo2 } from 'lucide-react';
 
 import { MoreMenu } from '../MoreMenu';
 import { Ico, IconButton } from '../ui/IconButton';
@@ -22,7 +22,7 @@ import { CoverPane, RoundPane } from './Panes';
 import { setPath } from './paths';
 import { Picker } from './Picker';
 import { AiDialog } from './AiDialog';
-import { PRESETS, aiShapeOf, newRound, nextQuestion, questionFrom, type Preset } from './presets';
+import { shapeById, aiShapeOf, newRound, nextQuestion, questionFrom, type Preset } from './presets';
 import { KIND_NAMES, fitToKind, lostLinks, roundKind, type RoundKind } from '@/lib/kinds';
 import { AI_KINDS, type AiKind as AiShape } from '@/lib/ai/kinds';
 import { Preview } from './Preview';
@@ -355,7 +355,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
       focusOn({ type: 'q', ri, qid: list[0].id! });
       toast(`AI가 만든 문제 ${list.length}개를 넣었습니다`);
     } else {
-      const p = PRESETS.find((x) => x.id === kind)!;
+      const p = shapeById(kind)!;
       const next = clone(packRef.current);
       const r = newRound(next.rounds || [], p);
       if (made) {
@@ -582,9 +582,24 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
         >
           <Ico icon={ArrowLeft} />
         </a>
-        <h1>
-          {isTpl ? <span className="badge primary">템플릿</span> : null}
-          {pack.title || title}
+        <div className="ttl">
+          {/* 문제집 이름 — 언제든 눌러서 바로 고칩니다. 다른 칸처럼 저절로 저장됩니다 */}
+          <label className="title-edit" data-tip="눌러서 이름 바꾸기">
+            {isTpl ? <span className="badge primary">템플릿</span> : null}
+            <input
+              type="text"
+              value={pack.title ?? ''}
+              placeholder={title || '문제집 이름'}
+              aria-label="문제집 이름"
+              maxLength={80}
+              size={Math.max(4, Math.min(40, (pack.title || title || '').length + 1))}
+              onChange={(e) => onSet('title', e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
+              }}
+            />
+            <Pencil size={16} strokeWidth={1.75} aria-hidden="true" />
+          </label>
           <small>
             <span className="where">{where}</span>
             {whereCount ? <span className="badge">{whereCount}</span> : null}
@@ -593,7 +608,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
               {label[state]}
             </span>
           </small>
-        </h1>
+        </div>
         <IconButton className="btn sm" icon={Undo2} label="되돌리기 (Ctrl+Z)" onClick={undo} disabled={!canUndo} />
         <MoreMenu>
             {!isTpl ? (
@@ -679,7 +694,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
           </IconButton>
         </aside>
 
-        <section className="pane">
+        <section className="pane" style={ri >= 0 && rounds[ri] ? { ['--rc' as string]: roundColor(rounds[ri].c) } : undefined}>
           {sel === 'cover' ? (
             <CoverPane
               pack={pack}

@@ -88,15 +88,15 @@
 :is(.page, .ed) .field { display: grid; gap: var(--krds-gap-3); min-width: 0; }
 :is(.page, .ed) .field > span,
 :is(.page, .ed) label.f > span {
-  display: block; color: var(--krds-text-basic);
-  font-size: var(--krds-label-small); font-weight: var(--krds-weight-bold);
+  display: flex; align-items: baseline; gap: var(--krds-gap-2); min-width: 0; color: var(--krds-text-basic);
+  font-size: var(--krds-label-small); font-weight: var(--krds-weight-bold); white-space: nowrap;
 }
-/* 칸 설명 — 이름(15px 굵게) 아래 줄에 한 단계 작고 옅게 */
+/* 칸 설명 — 이름(15px 굵게)과 같은 줄에, 한 단계 작고 옅게. 길면 줄이고 말풍선(title)으로 전부 */
 :is(.page, .ed) .field > span em,
 :is(.page, .ed) label.f > span em {
-  display: block; margin-top: var(--krds-gap-1); color: var(--krds-text-subtle);
-  font-size: var(--krds-body-xsmall); font-style: normal; font-weight: var(--krds-weight-regular);
-  letter-spacing: -0.01em; line-height: 1.45;
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); font-style: normal;
+  font-weight: var(--krds-weight-regular); letter-spacing: -0.01em;
 }
 :is(.page, .ed) label.f { display: grid; gap: var(--krds-gap-3); min-width: 0; }
 

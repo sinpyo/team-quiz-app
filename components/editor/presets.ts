@@ -8,8 +8,12 @@ import type { AiKind } from '@/lib/ai/kinds';
 import { fitToKind, roundKind, type RoundKind } from '@/lib/kinds';
 import type { Question, Round } from '@/lib/types';
 
+export type Group = 'glyph' | 'text' | 'song';
+
 export interface Preset {
   id: string;
+  /** 큰 글자 / 글 문제 / 노래 — 세 가지로 합쳐 보여 줍니다 */
+  group: Group;
   name: string;
   desc: string;
   /** 예시 — 어떻게 쓰는지 한눈에 */
@@ -23,9 +27,11 @@ export interface Preset {
   round: { t: string; how: string };
 }
 
-export const PRESETS: Preset[] = [
+/** 세부 모양 — AI 로 만들 때와 예전 문제를 읽을 때 씁니다. 화면에 보이는 고르기는 아래 PRESETS(셋) 입니다 */
+export const SHAPES: Preset[] = [
   {
     id: 'cho',
+    group: 'glyph',
     kind: 'free',
     ai: 'cho',
     name: '초성',
@@ -36,6 +42,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'emoji',
+    group: 'glyph',
     kind: 'free',
     ai: 'emoji',
     name: '이모티콘',
@@ -46,6 +53,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'sym',
+    group: 'glyph',
     kind: 'free',
     ai: 'sym',
     name: '기호와 글자',
@@ -56,6 +64,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'text',
+    group: 'text',
     kind: 'free',
     ai: 'text',
     name: '글 문제',
@@ -66,6 +75,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'choice',
+    group: 'text',
     kind: 'free',
     ai: 'choice',
     name: '보기 고르기',
@@ -76,6 +86,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'table',
+    group: 'glyph',
     kind: 'free',
     name: '여러 줄 정답',
     desc: '정답을 이름과 설명처럼 여러 줄로 풀어 주기',
@@ -85,6 +96,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'relay',
+    group: 'text',
     kind: 'free',
     ai: 'relay',
     name: '이어 듣기',
@@ -105,6 +117,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'mission',
+    group: 'glyph',
     kind: 'free',
     name: '미션 화면',
     desc: '정답 없이 할 일만 크게 띄우기',
@@ -114,6 +127,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'blank',
+    group: 'text',
     kind: 'free',
     name: '빈 문제',
     desc: '블록을 직접 골라 쌓기',
@@ -122,6 +136,7 @@ export const PRESETS: Preset[] = [
   },
   {
     id: 'song',
+    group: 'song',
     kind: 'song',
     ai: 'song',
     name: '노래',
@@ -136,8 +151,44 @@ export const PRESETS: Preset[] = [
 ];
 
 /** 자유 라운드에서 쓰는 예시 (노래 빼고) */
+export const SONG_PRESET = SHAPES.find((p) => p.id === 'song')!;
+
+/** 화면에서 고르는 문제 유형 — 셋으로 합쳤습니다.
+    보기, 여러 줄 정답, 문제 전문, 정답 없음(미션)은 유형이 아니라 블록으로 넣고 뺍니다 */
+export const PRESETS: Preset[] = [
+  {
+    id: 'glyph',
+    group: 'glyph',
+    kind: 'free',
+    ai: 'cho',
+    name: '큰 글자',
+    desc: '초성, 이모티콘, 기호를 화면 가운데 크게 띄우고 맞히기',
+    ex: 'ㅆㄴ → 써니',
+    make: () => ({ k: 'cho', g: '', a: '', note: '' }),
+    round: { t: '새 라운드', how: '' },
+  },
+  {
+    id: 'text',
+    group: 'text',
+    kind: 'free',
+    ai: 'text',
+    name: '글 문제',
+    desc: '문제를 읽고 답하기. 보기나 여러 줄 정답은 블록으로 더합니다',
+    ex: '수도가 시드니가 아닌 나라는?',
+    make: () => ({ q: '', a: '', note: '' }),
+    round: { t: '새 라운드', how: '' },
+  },
+  SONG_PRESET,
+];
 export const FREE_PRESETS = PRESETS.filter((p) => p.kind === 'free');
-export const SONG_PRESET = PRESETS.find((p) => p.id === 'song')!;
+
+/** AI 고르기 — 유형 셋 아래 세부 모양 */
+export const AI_GROUPS: { group: Group; name: string; shapes: { id: AiKind; name: string }[] }[] = [
+  { group: 'glyph', name: '큰 글자', shapes: [{ id: 'cho', name: '초성' }, { id: 'emoji', name: '이모티콘' }, { id: 'sym', name: '기호와 글자' }] },
+  { group: 'text', name: '글 문제', shapes: [{ id: 'text', name: '답 쓰기' }, { id: 'choice', name: '보기 고르기' }, { id: 'relay', name: '이어 듣기' }] },
+  { group: 'song', name: '노래', shapes: [{ id: 'song', name: '노래' }] },
+];
+export const shapeById = (id: string) => SHAPES.find((p) => p.id === id);
 
 /** '게임 한 장' — 문제 화면 없이 라운드 표지 한 장으로 하는 게임 */
 export const SOLO = {
