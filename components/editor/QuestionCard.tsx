@@ -332,12 +332,16 @@ export function QuestionCard(props: Props) {
   return (
     <div className="qcard" data-open={open ? 1 : 0} data-qid={it.id}>
       <div className="qrow">
-        <button className="qhead" type="button" onClick={onToggle} aria-expanded={open}>
-          <span className="badge">{it.tag || i + 1}</span>
-          <span className="peek">
-            {peek || <span className="none">빈 문제</span>}
-            {it.a ? <s>정답 {it.a}</s> : null}
-          </span>
+        {/* 머리에는 번호(Q1, Q2)만 둡니다. 내용은 펼쳐서 봅니다 — 화면 낭독기에만 내용을 같이 읽어 줍니다 */}
+        <button
+          className="qhead"
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-label={[`Q${i + 1}`, it.tag, peek].filter(Boolean).join(' ')}
+        >
+          <span className="qn">Q{i + 1}</span>
+          {it.tag ? <span className="badge point">{it.tag}</span> : null}
         </button>
         <div className="qtools">
           <IconButton icon={ArrowUp} label="위로 옮기기" onClick={() => onMove(i, -1)} />

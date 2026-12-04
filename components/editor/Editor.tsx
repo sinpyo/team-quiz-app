@@ -393,8 +393,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
   const delQ = (i: number) => {
     const it = rounds[ri]?.q?.[i];
     if (!it) return;
-    const label = it.g || it.q || it.a || '이 문제';
-    if (!window.confirm(`"${label}" 을(를) 지울까요?`)) return;
+    if (!window.confirm(`Q${i + 1} 문제를 지울까요?`)) return;
     withQs((qs) => qs.filter((_, k) => k !== i));
     if (focus.type === 'q' && focus.qid === it.id) focusOn({ type: 'round', ri });
   };
@@ -551,7 +550,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
     if (focus.type === 'round') return `${focus.ri + 1}라운드 표지`;
     if (focus.type === 'q') {
       const qi = (rounds[focus.ri]?.q || []).findIndex((q) => q.id === focus.qid);
-      return [`${focus.ri + 1}라운드`, atSlide?.type === 'q' && atSlide.item.tag ? atSlide.item.tag : `${qi + 1}번 문제`];
+      return [`${focus.ri + 1}라운드`, `Q${qi + 1}`];
     }
     return COVER_LABEL[focus.type];
   })();
