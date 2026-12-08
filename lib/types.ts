@@ -91,6 +91,18 @@ export interface Finale {
   cards?: FinaleCard[];
 }
 
+/** 퀴즈 화면 꾸미기 (lib/looks.ts). 비어 있으면 흰 바탕, 무늬 없음, 기본 파랑입니다 */
+export interface Look {
+  /** 바탕 — 미리 만든 바탕 이름(BACKDROPS 의 id) 또는 직접 고른 색 '#rrggbb' */
+  bg?: string;
+  /** 바탕 무늬 — PATTERNS 의 id */
+  pattern?: string;
+  /** 강조 색 — 표지, 목차, 팀 이름, 결과, 마지막 장과 진행 막대, 단추에 씁니다 */
+  accent?: string;
+  /** 표지의 단축키 안내를 숨깁니다 */
+  hideKeys?: boolean;
+}
+
 export interface Pack {
   ver?: number;
   title?: string;
@@ -104,6 +116,8 @@ export interface Pack {
   /** 예전 '규칙 장'. 이제 화면에 나오지 않지만, 문제집에 적혀 있던 것은 지우지 않고 둡니다 */
   stop?: Stop;
   finale?: Finale;
+  /** 퀴즈 화면 꾸미기 */
+  look?: Look;
   rounds: Round[];
 }
 

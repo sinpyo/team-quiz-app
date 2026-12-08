@@ -6,6 +6,7 @@ import { buildSlides, hasAnswer, scoreKeyOf } from '@/lib/buildSlides';
 import { cheersOf } from '@/lib/cheers';
 import { NEUTRAL } from '@/lib/colors';
 import { vars } from '@/lib/css';
+import { lookProps } from '@/lib/looks';
 import { findSlide, type PreviewMessage } from '@/lib/previewTarget';
 import type { Team } from '@/lib/types';
 
@@ -31,8 +32,10 @@ export function PreviewStage() {
     document.body.classList.add('deck');
     const on = (e: MessageEvent) => {
       if (e.origin !== window.location.origin) return;
-      const d = e.data as PreviewMessage | undefined;
+      const d = e.data as PreviewMessage | { type: 'preview-hello' } | undefined;
       if (d && d.type === 'preview') setMsg(d);
+      // 편집기가 나보다 늦게 준비되면 아래의 첫 '준비됐음' 을 놓칩니다. 물어 오면 다시 알려 줍니다
+      else if (d && d.type === 'preview-hello') window.parent?.postMessage({ type: 'preview-ready' }, window.location.origin);
     };
     window.addEventListener('message', on);
     // 준비됐다고 알려야 편집기가 첫 쪽지를 보냅니다
@@ -44,9 +47,10 @@ export function PreviewStage() {
   if (!msg || !built) return <main id="deck" />;
 
   const at = findSlide(built, msg.target);
+  const look = lookProps(msg.pack);
   if (at < 0) {
     return (
-      <main id="deck">
+      <main id="deck" {...look}>
         <section className="slide pad on" style={vars({ '--accent': NEUTRAL })}>
           <span />
           <div className="cheer empty">
@@ -72,7 +76,7 @@ export function PreviewStage() {
   else if (s.type === 'q') body = <QuestionBody item={s.item} i={s.i} />;
 
   return (
-    <main id="deck">
+    <main id="deck" {...look}>
       <section
         className={'slide on' + (padded ? ' pad' : '') + (shown ? ' shown' : '')}
         style={vars({ '--accent': s.c })}

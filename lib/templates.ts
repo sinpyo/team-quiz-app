@@ -33,7 +33,8 @@ const blankPack: Pack = {
   kicker: '팀 대항',
   lede: '',
   face: '🎲',
-  rounds: [{ id: 'r1', t: '첫 번째 라운드', c: '#256ef4', how: '', q: [{ id: 'q1' }] }],
+  // 라운드는 없이 시작합니다 — 고치기 화면에서 '라운드 추가'로 하나씩 넣습니다
+  rounds: [],
 };
 
 /** 홈의 템플릿 목록에 보이는 것 — 빈 문제집은 '새 문제집' 카드로 따로 띄웁니다 */
@@ -58,7 +59,7 @@ export const BUILTIN_TEMPLATES: BuiltinTemplate[] = [
     slug: 'blank',
     face: '✨',
     title: '빈 문제집',
-    desc: '빈 문제 하나에서 시작합니다. 처음부터 직접 쌓고 싶을 때',
+    desc: '라운드 없이 표지만 있는 문제집입니다. 처음부터 직접 쌓고 싶을 때',
     hidden: true,
     pack: blankPack,
   },

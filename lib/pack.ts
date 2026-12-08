@@ -4,6 +4,7 @@
 
 import { newItemId } from './ids';
 import { isRoundKind } from './kinds';
+import { cleanLook } from './looks';
 import type { Glyph, Pack, Question, Round } from './types';
 import { isVideoId, MAX_START } from './youtube';
 
@@ -73,14 +74,14 @@ function round(v: unknown, i: number): Round | null {
   return r;
 }
 
-/** 밖에서 들어온 값을 문제집으로 다듬습니다. 라운드가 하나도 없으면 null */
+/** 밖에서 들어온 값을 문제집으로 다듬습니다. 모양이 아니면 null.
+    라운드는 없어도 됩니다 — 새 문제집은 라운드 없이 시작해서 하나씩 넣습니다 */
 export function sanitizePack(v: unknown): Pack | null {
   if (!v || typeof v !== 'object') return null;
   const o = v as Record<string, unknown>;
   if (!Array.isArray(o.rounds)) return null;
 
   const rounds = o.rounds.map(round).filter((x): x is Round => !!x).slice(0, 60);
-  if (!rounds.length) return null;
 
   const p: Pack = { ver: 1, rounds };
   const title = str(o.title, 120); if (title) p.title = title;
@@ -126,6 +127,9 @@ export function sanitizePack(v: unknown): Pack | null {
     const finale = { kicker: str(f.kicker, 80), head: str(f.head, 200), foot: str(f.foot, 300), cards };
     if (finale.head || cards.length) p.finale = finale;
   }
+
+  const look = cleanLook(o.look);
+  if (look) p.look = look;
 
   if (JSON.stringify(p).length > MAX_PACK_BYTES) return null;
   return p;

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { BtnSpin, BusyOverlay } from './ui/BusyOverlay';
+
 interface Props {
   /** 기본 템플릿 이름 또는 내 템플릿 번호 */
   templateId: string;
@@ -65,9 +67,13 @@ export function TemplateActions({ templateId, deletable, children }: Props) {
 
   return (
     <>
-      <button type="button" className="btn primary" onClick={start} disabled={!!busy}>
+      <button type="button" className="btn primary with-icon" onClick={start} disabled={!!busy} aria-busy={busy === 'start'}>
+        {busy === 'start' ? <BtnSpin /> : null}
         {busy === 'start' ? '만드는 중…' : '이 템플릿으로 문제집 만들기'}
       </button>
+      {busy === 'start' ? (
+        <BusyOverlay title="이 템플릿으로 문제집을 만드는 중입니다" sub="잠시 뒤 고치는 화면이 열립니다" />
+      ) : null}
       {children}
       {deletable ? (
         <button type="button" className="btn text danger" onClick={remove} disabled={!!busy}>

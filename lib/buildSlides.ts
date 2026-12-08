@@ -3,7 +3,8 @@
    라운드 번호는 배열 순서에서 매기므로, 라운드를 넣고 빼도 알아서 맞습니다. */
 
 import { cheersOf } from './cheers';
-import { BRAND, roundColor } from './colors';
+import { roundColor } from './colors';
+import { brandOf } from './looks';
 import type { Pack, Question, Round } from './types';
 
 export interface NumberedRound extends Round {
@@ -68,14 +69,16 @@ export function buildSlides(pack: Pack): Built {
   let qTotal = 0;
   for (const r of rounds) qTotal += qOf(r).length;
 
-  slides.push({ type: 'cover', c: BRAND });
+  // 고정 장의 색 — 꾸미기에서 강조 색을 골랐으면 그 색, 아니면 KRDS primary 50
+  const brand = brandOf(pack);
+  slides.push({ type: 'cover', c: brand });
   // 표지 다음 장 — 넣은 만큼 나옵니다 (기본은 없음)
-  cheersOf(pack).forEach((_, i) => slides.push({ type: 'cheer', c: BRAND, i }));
+  cheersOf(pack).forEach((_, i) => slides.push({ type: 'cheer', c: brand, i }));
 
-  slides.push({ type: 'toc', c: BRAND });
+  slides.push({ type: 'toc', c: brand });
   const tocAt = slides.length - 1;
 
-  slides.push({ type: 'teams', c: BRAND });
+  slides.push({ type: 'teams', c: brand });
   const teamsAt = slides.length - 1;
 
   let qSeen = 0;
@@ -113,9 +116,9 @@ export function buildSlides(pack: Pack): Built {
     });
   }
 
-  slides.push({ type: 'stats', c: BRAND });
+  slides.push({ type: 'stats', c: brand });
   const statsAt = slides.length - 1;
-  slides.push({ type: 'finale', c: BRAND });
+  slides.push({ type: 'finale', c: brand });
   const finaleAt = slides.length - 1;
 
   return { rounds, slides, roundStart, tocAt, teamsAt, statsAt, finaleAt, roundOfKey, qTotal };

@@ -42,7 +42,9 @@ export function Preview({ pack, target, reveal, canReveal, noRevealHint, label, 
     return () => ro.disconnect();
   }, [small]);
 
-  /* 미리보기 창이 준비됐다고 알려 오면 그때부터 보냅니다 */
+  /* 미리보기 창이 준비됐다고 알려 오면 그때부터 보냅니다.
+     미리보기 창이 이 화면보다 먼저 준비되면 그 '준비됐음' 쪽지를 놓치므로, 이쪽에서도 한 번 물어봅니다.
+     (어느 쪽이 먼저 준비되든 둘 중 하나는 닿습니다) */
   useEffect(() => {
     const on = (e: MessageEvent) => {
       if (e.origin !== window.location.origin) return;
@@ -51,6 +53,7 @@ export function Preview({ pack, target, reveal, canReveal, noRevealHint, label, 
       }
     };
     window.addEventListener('message', on);
+    frame.current?.contentWindow?.postMessage({ type: 'preview-hello' }, window.location.origin);
     return () => window.removeEventListener('message', on);
   }, []);
 

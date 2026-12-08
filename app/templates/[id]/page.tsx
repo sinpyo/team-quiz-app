@@ -52,9 +52,7 @@ export default async function TemplatePage({ params }: Props) {
             <span className="badge primary">{badge}</span>
             <h1>{title}</h1>
             {desc ? <p>{desc}</p> : null}
-            <p className="meta">
-              라운드 {rounds}개, 문제 {questions}개
-            </p>
+            <p className="meta">{rounds ? `라운드 ${rounds}개, 문제 ${questions}개` : '표지만 있고 라운드는 아직 없습니다'}</p>
           </div>
         </header>
 
@@ -74,13 +72,15 @@ export default async function TemplatePage({ params }: Props) {
           문제집을 만들면 이 템플릿을 그대로 복사합니다. 복사한 문제집을 고쳐도 템플릿은 바뀌지 않습니다.
         </p>
 
-        <section className="sec">
-          <div className="sec-head">
-            <h2>들어 있는 것</h2>
-            <p>라운드를 누르면 문제와 정답이 펼쳐집니다.</p>
-          </div>
-          <PackOutline pack={pack} />
-        </section>
+        {rounds ? (
+          <section className="sec">
+            <div className="sec-head">
+              <h2>들어 있는 것</h2>
+              <p>라운드를 누르면 문제와 정답이 펼쳐집니다.</p>
+            </div>
+            <PackOutline pack={pack} />
+          </section>
+        ) : null}
       </div>
     </main>
   );

@@ -4,12 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { buildSlides, hasAnswer } from '@/lib/buildSlides';
 import { cheersOf, withCheers } from '@/lib/cheers';
-import { BRAND, roundColor } from '@/lib/colors';
+import { roundColor } from '@/lib/colors';
+import { brandOf } from '@/lib/looks';
 import { newItemId } from '@/lib/ids';
 import { findSlide, type PreviewTarget } from '@/lib/previewTarget';
 import type { PackKind } from '@/lib/schema';
 import { LS, drop, load, save as saveLocal } from '@/lib/storage';
-import type { Pack, Question } from '@/lib/types';
+import type { Look, Pack, Question } from '@/lib/types';
 import type { AiKind } from '@/lib/ai/kinds';
 import { isVideoId } from '@/lib/youtube';
 
@@ -20,15 +21,18 @@ import { Ico, IconButton } from '../ui/IconButton';
 import { saveAsTemplate } from '../saveAsTemplate';
 import type { Zone } from './blocks';
 import { CoverPane, RoundPane } from './Panes';
+import { LookPane, type Sample } from './LookPane';
+import { RoundList } from './RoundList';
 import { setPath } from './paths';
 import { Picker } from './Picker';
 import { AiDialog } from './AiDialog';
-import { shapeById, aiShapeOf, newRound, nextQuestion, questionFrom, type Preset } from './presets';
+import { shapeById, aiShapeOf, newRound, newRoundId, nextQuestion, questionFrom, type Preset } from './presets';
 import { KIND_NAMES, fitToKind, lostLinks, roundKind, type RoundKind } from '@/lib/kinds';
 import { AI_KINDS, type AiKind as AiShape } from '@/lib/ai/kinds';
 import { Preview } from './Preview';
 
-type Where = 'cover' | number;
+/** 가운데에 펼친 곳 — 표지와 앞뒤 장, 퀴즈 화면 꾸미기, 또는 라운드 번호 */
+type Where = 'cover' | 'look' | number;
 type SaveState = 'clean' | 'dirty' | 'saving' | 'saved' | 'error' | 'conflict';
 
 interface Props {
@@ -210,7 +214,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
   useEffect(() => {
     const t = pendingFocus.current;
     pendingFocus.current = null;
-    focusOn(t ?? (sel === 'cover' ? { type: 'cover' } : { type: 'round', ri: sel }));
+    focusOn(t ?? (typeof sel === 'number' ? { type: 'round', ri: sel } : { type: 'cover' }));
     setReveal(false);
   }, [sel, focusOn]);
 
@@ -244,15 +248,40 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
     setSel(next.rounds.length - 1);
   };
 
-  const moveRound = (dir: number) => {
-    if (ri < 0) return;
-    const to = ri + dir;
-    if (to < 0 || to >= rounds.length) return;
+  /** from 번째 라운드를 to 번째 자리로 옮깁니다. 고른 라운드와 미리보기도 같이 따라갑니다 */
+  const moveRoundTo = (from: number, to: number) => {
+    const n = rounds.length;
+    if (from === to || from < 0 || to < 0 || from >= n || to >= n) return;
     const next = clone(packRef.current);
-    const list = next.rounds;
-    [list[ri], list[to]] = [list[to], list[ri]];
+    const [moved] = next.rounds.splice(from, 1);
+    next.rounds.splice(to, 0, moved);
     apply(next);
-    setSel(to);
+    // 옮긴 뒤 각 라운드의 새 자리
+    const after = (i: number) =>
+      i === from ? to : from < to && i > from && i <= to ? i - 1 : from > to && i >= to && i < from ? i + 1 : i;
+    const nf: PreviewTarget = focus.type === 'round' || focus.type === 'q' ? { ...focus, ri: after(focus.ri) } : focus;
+    if (typeof sel === 'number' && after(sel) !== sel) {
+      pendingFocus.current = nf;
+      setSel(after(sel));
+    } else {
+      focusOn(nf);
+    }
+  };
+  const moveRound = (dir: number) => ri >= 0 && moveRoundTo(ri, ri + dir);
+
+  /** 라운드를 통째로 하나 더 — 바로 아래에 넣습니다. 점수가 섞이지 않게 이름표는 모두 새로 붙입니다 */
+  const dupRound = () => {
+    const src = rounds[ri];
+    if (!src) return;
+    const next = clone(packRef.current);
+    const copy = clone(src);
+    copy.id = newRoundId();
+    copy.t = (src.t + ' (복사본)').slice(0, 120);
+    copy.q = (copy.q || []).map((q) => ({ ...q, id: newItemId() }));
+    next.rounds.splice(ri + 1, 0, copy);
+    apply(next);
+    setSel(ri + 1);
+    toast(`'${src.t}' 라운드를 복제해 바로 아래에 넣었습니다`);
   };
 
   const delRound = () => {
@@ -261,12 +290,12 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
     if (!window.confirm(`"${r.t}" 라운드를 지울까요? 문제 ${(r.q || []).length}개가 같이 사라집니다.`)) return;
     const next = clone(packRef.current);
     next.rounds = next.rounds.filter((_, i) => i !== ri);
-    if (!next.rounds.length) {
-      toast('라운드가 하나는 있어야 합니다');
-      return;
-    }
     apply(next);
-    setSel(Math.max(0, ri - 1));
+    // 라운드가 하나도 안 남으면 표지로 돌아갑니다
+    const to: Where = next.rounds.length ? Math.max(0, ri - 1) : 'cover';
+    setSel(to);
+    focusOn(typeof to === 'number' ? { type: 'round', ri: to } : { type: 'cover' });
+    toast('라운드를 지웠습니다. 되돌리기로 돌아갈 수 있습니다');
   };
 
   /* ── 문제 ──────────────────────────────────────── */
@@ -366,11 +395,18 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
       [list[i], list[to]] = [list[to], list[i]];
       return list;
     });
-  const dupQ = (i: number) =>
-    withQs((qs) => {
-      const copy = { ...clone(qs[i]), id: newItemId() };
-      return [...qs.slice(0, i + 1), copy, ...qs.slice(i + 1)];
-    });
+  /** 문제를 하나 더 — 바로 아래에 넣고, 펼치고, 미리보기도 그 문제로 */
+  const dupQ = (i: number) => {
+    const src = rounds[ri]?.q?.[i];
+    if (!src) return;
+    const copy: Question = { ...clone(src), id: newItemId() };
+    withQs((qs) => [...qs.slice(0, i + 1), copy, ...qs.slice(i + 1)]);
+    setOpen((s) => new Set(s).add(copy.id!));
+    scrollTo.current = copy.id!;
+    focusOn({ type: 'q', ri, qid: copy.id! });
+    setReveal(false);
+    toast(`Q${i + 1} 문제를 복제해 바로 아래(Q${i + 2})에 넣었습니다`);
+  };
   const delQ = (i: number) => {
     const it = rounds[ri]?.q?.[i];
     if (!it) return;
@@ -426,6 +462,55 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
     apply(next);
   };
 
+  /* ── 꾸미기 ────────────────────────────────────── */
+  /** 꾸미기 값 바꾸기. 비운 값은 빼고, 다 비면 look 째로 뺍니다.
+      typing — 색 고르는 칸을 끄는 동안처럼 잇달아 바뀔 때는 되돌리기에 한 번만 담습니다 */
+  const setLook = (patch: Partial<Look>, typing?: string) => {
+    const next = clone(packRef.current);
+    const look: Look = { ...(next.look || {}), ...patch };
+    for (const k of Object.keys(look) as (keyof Look)[]) {
+      if (look[k] === undefined || look[k] === '' || look[k] === false) delete look[k];
+    }
+    if (Object.keys(look).length) next.look = look;
+    else delete next.look;
+    if (typing) typed(typing, next);
+    else apply(next);
+  };
+
+  /** 꾸미기 화면에서 미리보기로 볼 장 */
+  const firstQ = (withAnswer: boolean) => {
+    for (let i = 0; i < rounds.length; i++) {
+      const q = (rounds[i].q || []).find((x) => x.id && (!withAnswer || x.a));
+      if (q) return { ri: i, qid: q.id! };
+    }
+    return null;
+  };
+  const hasQ = !!firstQ(false);
+  const sample: Sample | null =
+    focus.type === 'cover' || focus.type === 'finale'
+      ? focus.type
+      : focus.type === 'round'
+        ? 'round'
+        : focus.type === 'q'
+          ? reveal
+            ? 'answer'
+            : 'q'
+          : null;
+  const showSample = (k: Sample) => {
+    if (k === 'cover' || k === 'finale') {
+      focusOn({ type: k });
+      setReveal(false);
+    } else if (k === 'round') {
+      if (rounds.length) focusOn({ type: 'round', ri: 0 });
+      setReveal(false);
+    } else {
+      const at = (k === 'answer' && firstQ(true)) || firstQ(false);
+      if (!at) return;
+      focusOn({ type: 'q', ...at });
+      setReveal(k === 'answer');
+    }
+  };
+
   /* ── 주고받기 ──────────────────────────────────── */
   const exportPack = () => {
     const blob = new Blob([JSON.stringify(packRef.current, null, 2)], { type: 'application/json' });
@@ -441,7 +526,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
     fr.onload = () => {
       try {
         const got = JSON.parse(String(fr.result)) as Pack;
-        if (!got || !Array.isArray(got.rounds) || !got.rounds.length) throw new Error('모양이 다릅니다');
+        if (!got || !Array.isArray(got.rounds)) throw new Error('모양이 다릅니다');
         if (!window.confirm('지금 문제집을 이 파일로 바꿀까요? 되돌리기(Ctrl+Z)로 한 번은 되돌릴 수 있습니다.')) return;
         // 이름표가 없는 문제에는 새로 붙여 줍니다
         got.rounds.forEach((r, i) => {
@@ -545,8 +630,9 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
     conflict: '다른 사람이 방금 고침',
   };
   const nq = (rounds[ri]?.q || []).length;
-  const where = sel === 'cover' ? '표지와 앞뒤 장' : `${ri + 1}라운드`;
-  const whereCount = sel === 'cover' ? '' : nq ? `문제 ${nq}개` : '게임 한 장';
+  const where = sel === 'cover' ? '표지와 앞뒤 장' : sel === 'look' ? '퀴즈 화면 꾸미기' : `${ri + 1}라운드`;
+  const whereCount = typeof sel !== 'number' ? '' : nq ? `문제 ${nq}개` : '게임 한 장';
+  const brand = brandOf(pack);
   const isTpl = kind === 'template';
   
   return (
@@ -643,44 +729,52 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
           <div className="rlist">
             <button
               className={'ritem' + (sel === 'cover' ? ' on' : '')}
+              style={{ ['--dot' as string]: brand }}
               type="button"
               onClick={() => setSel('cover')}
+              aria-current={sel === 'cover' ? 'true' : undefined}
             >
-              <i style={{ ['--dot' as string]: BRAND }} aria-hidden="true">
-                {pack.face || '★'}
-              </i>
+              <i aria-hidden="true">{pack.face || '★'}</i>
               <b>표지와 앞뒤 장</b>
+            </button>
+            <button
+              className={'ritem' + (sel === 'look' ? ' on' : '')}
+              style={{ ['--dot' as string]: brand }}
+              type="button"
+              onClick={() => setSel('look')}
+              aria-current={sel === 'look' ? 'true' : undefined}
+            >
+              <i aria-hidden="true">🎨</i>
+              <b>퀴즈 화면 꾸미기</b>
             </button>
           </div>
           <h2>라운드</h2>
-          <div className="rlist">
-            {rounds.map((r, i) => (
-              <button
-                key={r.id ?? i}
-                className={'ritem' + (sel === i ? ' on' : '')}
-                style={{ ['--dot' as string]: roundColor(r.c) }}
-                type="button"
-                onClick={() => setSel(i)}
-              >
-                <i style={{ ['--dot' as string]: roundColor(r.c) }} aria-hidden="true">
-                  {i + 1}
-                </i>
-                <b>{r.t}</b>
-                {(r.q || []).length ? <em>{(r.q || []).length}</em> : <em className="solo">한 장</em>}
-              </button>
-            ))}
-          </div>
+          {rounds.length ? (
+            <RoundList rounds={rounds} sel={ri} onSelect={(i) => setSel(i)} onMove={moveRoundTo} />
+          ) : (
+            <p className="rempty">아직 라운드가 없습니다. 아래 단추로 첫 라운드를 넣어 보세요.</p>
+          )}
           <IconButton className="btn sm secondary add-round" icon={Plus} label="라운드 추가" onClick={() => setPicker(true)}>
             라운드 추가
           </IconButton>
         </aside>
 
-        <section className="pane" style={ri >= 0 && rounds[ri] ? { ['--rc' as string]: roundColor(rounds[ri].c) } : undefined}>
-          {sel === 'cover' ? (
+        <section className="pane" style={{ ['--rc' as string]: ri >= 0 && rounds[ri] ? roundColor(rounds[ri].c) : brand }}>
+          {sel === 'look' ? (
+            <LookPane
+              pack={pack}
+              onLook={setLook}
+              sample={sample}
+              onSample={showSample}
+              hasRound={rounds.length > 0}
+              hasQ={hasQ}
+            />
+          ) : sel === 'cover' ? (
             <CoverPane
               pack={pack}
               onSet={onSet}
               onFocusTarget={focusOn}
+              focus={focus}
               onAddCheer={addCheer}
               onDelCheer={delCheer}
               onAddCard={addCard}
@@ -692,6 +786,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
               ri={ri}
               onSet={onSet}
               onFocusTarget={focusOn}
+              focus={focus}
               open={open}
               onToggleQ={toggleQ}
               onPut={onPut}
@@ -704,6 +799,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
               onChangeKind={changeKind}
               onAddAi={curKind ? () => setAi('add') : undefined}
               onMoveRound={moveRound}
+              onDupRound={dupRound}
               onDelRound={delRound}
               onFocusQ={onFocusQ}
             />

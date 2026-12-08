@@ -440,7 +440,8 @@
 .ed .list-h h2, .ed .card-h h2 { font-weight: 800; letter-spacing: -0.02em; }
 
 /* 라운드 카드 머리 — 라운드 색 띠 */
-.ed .round-card { overflow: hidden; }
+/* 띠 머리의 위 모서리를 카드 모서리에 맞춰 둥글게 — 카드에 overflow: hidden 을 쓰면 '미리보기' 꼬리표가 잘립니다 */
+.ed .round-card > .card-h { border-radius: calc(1.25rem - 1px) calc(1.25rem - 1px) 0 0; }
 .ed .round-card > .card-h {
   margin: calc(-1 * var(--krds-card-small)) calc(-1 * var(--krds-card-small)) var(--krds-gap-6);
   padding: var(--krds-padding-6) var(--krds-card-small);
@@ -525,5 +526,83 @@
 @media (max-width: 640px) { .ed .presets, .ed .presets.compact { grid-template-columns: 1fr; } }
 .ed .ai-start { border-radius: 1.25rem; background: linear-gradient(120deg, var(--krds-primary-5), #f3ecfd); }
 /* 표지 다음 장 추가 — 문제 추가와 같은 점선 타일 */
-.ed .addbar.pages { margin: 0 0 var(--krds-gap-5); }
+/* 양옆은 다른 카드처럼 가운데 맞춤(auto)을 그대로 두고 위아래만 정합니다 */
+.ed .addbar.pages { margin-top: 0; margin-bottom: var(--krds-gap-5); }
 .ed .modal { border-radius: 1.5rem; }
+
+/* ── 미리보기에 보이는 칸 ─────────────────────────
+   오른쪽 미리보기가 지금 어느 칸을 보여 주는지 — 은은한 바깥 테두리와 작은 '미리보기' 꼬리표 (data-pv) */
+.ed .pane > .card, .ed .qcard {
+  position: relative;
+  outline: 2px solid transparent; outline-offset: 3px;
+  transition: outline-color 200ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+.ed .pane > [data-pv], .ed .qcard[data-pv] { outline-color: color-mix(in srgb, var(--rc) 38%, transparent); }
+.ed .pane > [data-pv]::after, .ed .qcard[data-pv]::after {
+  content: '미리보기';
+  position: absolute; top: 0; right: 1.25rem; z-index: 2; transform: translateY(-50%);
+  display: inline-flex; align-items: center; height: 1.375rem; padding: 0 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--rc) 28%, white); border-radius: 999px;
+  background: color-mix(in srgb, var(--rc) 9%, white); color: color-mix(in srgb, var(--rc) 80%, black);
+  font-size: 0.75rem; font-weight: 700; line-height: 1; letter-spacing: -0.01em;
+  pointer-events: none; animation: pv-in 200ms ease both;
+}
+@keyframes pv-in { from { opacity: 0; transform: translateY(-30%); } }
+
+/* ── 라운드 목록 — 끌어서 순서 바꾸기 (RoundList.tsx) ─ */
+.ed .rrow { position: relative; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ed .rrow .ritem { padding-right: 2.25rem; }
+.ed .rrow .grip {
+  position: absolute; top: 50%; right: 0.25rem; transform: translateY(-50%);
+  display: grid; place-items: center; width: 1.75rem; height: 2rem; padding: 0;
+  border: 0; border-radius: 0.5rem; background: transparent; color: var(--krds-text-subtle);
+  cursor: grab; opacity: 0; transition: opacity 120ms ease, background-color 120ms ease;
+}
+.ed .rrow:is(:hover, :focus-within) .grip, .ed .rrow.dragging .grip { opacity: 1; }
+.ed .rrow .grip:hover { background: color-mix(in srgb, var(--dot) 12%, white); color: var(--krds-text-basic); }
+@media (hover: none) { .ed .rrow .grip { opacity: 0.6; } }
+.ed .rrow.dragging { z-index: 5; }
+.ed .rrow.dragging .ritem { border-color: var(--dot); background: #fff; box-shadow: var(--sh-2); cursor: grabbing; }
+.ed .rrow.dragging .grip { cursor: grabbing; }
+.ed .rempty { margin: 0 0 var(--krds-gap-4); padding: 0 var(--krds-padding-3); color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); line-height: 1.5; }
+
+/* ── 퀴즈 화면 꾸미기 (LookPane.tsx) ───────────── */
+.ed .sample-seg { flex-wrap: wrap; }
+.ed .sample-seg button:disabled { color: var(--krds-text-disabled); cursor: not-allowed; }
+.ed .bgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr)); gap: var(--krds-gap-3); }
+.ed .bgt {
+  position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0.375rem;
+  padding: 0.375rem 0.375rem 0.5rem; border: 2px solid var(--krds-gray-20); border-radius: 0.875rem;
+  background: var(--krds-surface-white); color: var(--krds-text-basic);
+  font: inherit; font-size: var(--krds-label-small); cursor: pointer;
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+.ed .bgt:hover { border-color: var(--krds-gray-40); transform: translateY(-1px); }
+.ed .bgt[aria-checked='true'], .ed .bgt.custom.on { border-color: var(--rc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc) 18%, transparent); }
+.ed .bgt .mini {
+  position: relative; display: grid; place-items: center; height: 3.25rem; border-radius: 0.5rem;
+  border: 1px solid rgb(16 24 64 / 0.08); background: var(--tile);
+  color: #131416; font-size: 1.125rem; font-weight: 800; line-height: 1;
+}
+.ed .bgt.dark .mini { color: #ffffff; }
+.ed .bgt .mini i { position: absolute; right: 0.375rem; bottom: 0.375rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--rc); }
+.ed .bgt.dark .mini i { background: color-mix(in srgb, var(--rc) 35%, white); }
+.ed .bgt b { font-weight: 700; text-align: center; }
+.ed .bgt.custom input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.ed .bgt.custom:focus-within { outline: 2px solid var(--krds-gray-0); box-shadow: var(--krds-focus); }
+.ed .look-note { margin: var(--krds-gap-3) 0 0; color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); }
+.ed .pats { display: flex; flex-wrap: wrap; gap: var(--krds-gap-2); }
+.ed .patt {
+  display: inline-flex; align-items: center; gap: 0.375rem; height: 2.5rem; padding: 0 0.875rem 0 0.75rem;
+  border: 2px solid var(--krds-gray-20); border-radius: 0.75rem; background: var(--krds-surface-white); color: var(--krds-text-basic);
+  font: inherit; font-size: var(--krds-label-small); cursor: pointer; transition: border-color 120ms ease, background-color 120ms ease;
+}
+.ed .patt:hover { border-color: var(--krds-gray-40); }
+.ed .patt[aria-checked='true'] {
+  border-color: var(--rc); background: color-mix(in srgb, var(--rc) 7%, white);
+  color: color-mix(in srgb, var(--rc) 80%, black); font-weight: 700;
+}
+.ed .look-check { display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer; }
+.ed .look-check input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0.125rem 0 0; accent-color: var(--rc); }
+.ed .look-check span { display: flex; flex-direction: column; gap: 0.125rem; }
+.ed .look-check small { color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); line-height: 1.5; }

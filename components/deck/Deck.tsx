@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildSlides, hasAnswer, scoreKeyOf, type Slide } from '@/lib/buildSlides';
 import { cheersOf } from '@/lib/cheers';
 import { vars } from '@/lib/css';
+import { lookProps } from '@/lib/looks';
 import { LS, load, save } from '@/lib/storage';
 import type { Pack, Scores, Team } from '@/lib/types';
 
@@ -15,6 +16,7 @@ import { StatsBody } from './StatsBody';
 import { WinPicker } from './WinPicker';
 import { YouTubeBar, type YouTubeHandle } from './YouTubeBar';
 import { useOffline } from './useOffline';
+import { BusyOverlay } from '../ui/BusyOverlay';
 import {
   CheerBody,
   CoverBody,
@@ -391,6 +393,9 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
     );
   };
 
+  /* 꾸미기 — 바탕 · 무늬 · 강조 색 (lib/looks.ts, globals.css 맨 아래) */
+  const look = useMemo(() => lookProps(pack), [pack]);
+
   const padded = (s: Slide) =>
     s.type === 'q' ? false : s.type === 'round' ? !s.scoreKey : true;
 
@@ -398,7 +403,7 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
     <>
       {/* 150장을 모두 그려 둡니다. 지금 장만 .on 이 붙어 보이고, 나머지는 숨어 있습니다.
           Ctrl+P 로 뽑을 때 인쇄 규칙이 전부 펼치므로 이 구조라야 150쪽이 나옵니다 */}
-      <main id="deck" aria-live="polite">
+      <main id="deck" aria-live="polite" {...look}>
         {slides.map((s, i) => {
           const shown = hasAnswer(s) && !!revealed[i];
           return (
@@ -424,7 +429,7 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
         })}
       </main>
 
-      <div id="dock">
+      <div id="dock" {...look}>
         <YouTubeBar ref={ytRef} song={!!songItem} videoId={videoId} start={songStart} songKey={songKey} onToast={toast} />
         <div id="rail">
           <i style={{ width: (((cur + 1) / total) * 100).toFixed(2) + '%' }} />
@@ -445,6 +450,7 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
         onCopy={copyFrom ? copyToMine : null}
         copying={copying}
       />
+      {copying ? <BusyOverlay title="내 문제집으로 복사하는 중입니다" sub="잠시 뒤 고치는 화면이 열립니다" /> : null}
     </>
   );
 }

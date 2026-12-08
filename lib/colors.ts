@@ -80,6 +80,9 @@ export function contrastOnWhite(hex: string): number {
 
 const cache = new Map<string, string>();
 
+/* 꾸미기(lib/looks.ts)에서도 같은 계산을 씁니다 */
+export { parse as parseHex, toHex, luminance };
+
 /** 화면에 그릴 라운드 색. 예전 형광 색은 KRDS 색으로, 너무 밝은 색은 읽힐 만큼 어둡게 */
 export function roundColor(c: string | undefined | null): string {
   const key = (c || '').trim().toLowerCase();

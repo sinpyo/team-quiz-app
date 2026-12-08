@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowDown, ArrowUp, ListTodo, Music, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, ListTodo, Music, Plus, Sparkles, Trash2 } from 'lucide-react';
 
 import { ROUND_COLORS, roundColor } from '@/lib/colors';
 import { roundKind, type RoundKind } from '@/lib/kinds';
@@ -20,7 +20,12 @@ interface Common {
   onSet: (path: string, raw: string) => void;
   /** 이 칸을 만지면 미리보기가 그 장으로 갑니다 */
   onFocusTarget: (t: PreviewTarget) => void;
+  /** 지금 미리보기에 보이는 장 — 그 칸에 은은한 테두리와 '미리보기' 꼬리표를 붙입니다 */
+  focus: PreviewTarget;
 }
+
+/** 미리보기에 보이는 칸이면 data-pv 를 붙입니다 (editor.css) */
+export const pvMark = (on: boolean) => (on ? { 'data-pv': '' } : {});
 
 /* ── 표지 · 앞뒤 장 ───────────────────────────────── */
 
@@ -31,12 +36,13 @@ interface CoverProps extends Common {
   onDelCard: (i: number) => void;
 }
 
-export function CoverPane({ pack, onSet, onFocusTarget, onAddCheer, onDelCheer, onAddCard, onDelCard }: CoverProps) {
+export function CoverPane({ pack, onSet, onFocusTarget, focus, onAddCheer, onDelCheer, onAddCard, onDelCard }: CoverProps) {
   const cheers = cheersOf(pack);
   const f = pack.finale || {};
   const watch = (t: PreviewTarget) => ({
     onFocusCapture: () => onFocusTarget(t),
     onPointerDown: () => onFocusTarget(t),
+    ...pvMark(focus.type === t.type && (t.type !== 'cheer' || (focus.type === 'cheer' && focus.i === t.i))),
   });
 
   return (
@@ -192,13 +198,14 @@ interface RoundProps extends Common {
   /** AI 로 문제 더하기 */
   onAddAi?: () => void;
   onMoveRound: (dir: number) => void;
+  onDupRound: () => void;
   onDelRound: () => void;
   onFocusQ: (qid: string, zone: Zone) => void;
 }
 
 export function RoundPane(props: RoundProps) {
-  const { pack, ri, onSet, onFocusTarget, open, onToggleQ, onPut, onPatchQ, onMoveQ, onDupQ, onDelQ } = props;
-  const { onAddSame, onAddPreset, onAddAi, onChangeKind, onMoveRound, onDelRound, onFocusQ } = props;
+  const { pack, ri, onSet, onFocusTarget, focus, open, onToggleQ, onPut, onPatchQ, onMoveQ, onDupQ, onDelQ } = props;
+  const { onAddSame, onAddPreset, onAddAi, onChangeKind, onMoveRound, onDupRound, onDelRound, onFocusQ } = props;
   const r = pack.rounds[ri];
   if (!r) return null;
   const qs: Question[] = r.q || [];
@@ -210,7 +217,7 @@ export function RoundPane(props: RoundProps) {
 
   return (
     <>
-      <div className="card round-card" {...watchRound}>
+      <div className="card round-card" {...watchRound} {...pvMark(focus.type === 'round' && focus.ri === ri)}>
         <div className="card-h">
           <h2>
             라운드 {ri + 1}
@@ -219,6 +226,7 @@ export function RoundPane(props: RoundProps) {
           <div className="tools">
             <IconButton className="btn sm text" icon={ArrowUp} label="라운드 위로 옮기기" onClick={() => onMoveRound(-1)} />
             <IconButton className="btn sm text" icon={ArrowDown} label="라운드 아래로 옮기기" onClick={() => onMoveRound(1)} />
+            <IconButton className="btn sm text" icon={Copy} label="라운드 복제" onClick={onDupRound} />
             <IconButton className="btn sm text danger" icon={Trash2} label="라운드 삭제" onClick={onDelRound} />
           </div>
         </div>
@@ -278,6 +286,7 @@ export function RoundPane(props: RoundProps) {
               i={i}
               ri={ri}
               open={open.has(it.id ?? String(i))}
+              pv={focus.type === 'q' && !!it.id && focus.qid === it.id}
               onToggle={() => {
                 onToggleQ(it.id ?? String(i));
                 if (it.id) onFocusQ(it.id, 'show');

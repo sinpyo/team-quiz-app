@@ -63,6 +63,8 @@ interface Props {
   i: number;
   ri: number;
   open: boolean;
+  /** 지금 미리보기에 이 문제가 보이는지 */
+  pv?: boolean;
   onToggle: () => void;
   /** 글자를 칠 때 */
   onPut: (path: string, value: unknown) => void;
@@ -175,7 +177,7 @@ function syncAnswer(before: string[], after: string[], a?: string): string | und
 }
 
 export function QuestionCard(props: Props) {
-  const { it, kind, i, ri, open, onToggle, onPut, onPatch, onMove, onDup, onDel, onFocusZone } = props;
+  const { it, kind, i, ri, open, pv, onToggle, onPut, onPatch, onMove, onDup, onDel, onFocusZone } = props;
   const allowed = allowedBlocks(kind);
   const fixed = new Set<BlockId>(FIXED[kind]);
   const stray = new Set(strayBlocks(kind, it));
@@ -330,7 +332,7 @@ export function QuestionCard(props: Props) {
   };
 
   return (
-    <div className="qcard" data-open={open ? 1 : 0} data-qid={it.id}>
+    <div className="qcard" data-open={open ? 1 : 0} data-qid={it.id} data-pv={pv ? '' : undefined}>
       <div className="qrow">
         {/* 머리에는 번호(Q1, Q2)만 둡니다. 내용은 펼쳐서 봅니다 — 화면 낭독기에만 내용을 같이 읽어 줍니다 */}
         <button

@@ -36,3 +36,41 @@ button, input, select, textarea { font: inherit; color: inherit; letter-spacing:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── 기다리는 동안 덮개 ─────────────────────────────
+   새 문제집을 만들거나 내 문제집으로 복사하는 동안 화면 전체를 덮고 가운데에 안내를 띄웁니다.
+   다음 화면이 열릴 때까지 떠 있습니다 (components/ui/BusyOverlay.tsx) */
+.busy-veil {
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center; padding: 1.5rem;
+  background: rgb(16 24 64 / 0.4);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  animation: busy-in 160ms ease both;
+}
+.busy-card {
+  display: flex; flex-direction: column; align-items: center; gap: 0.625rem;
+  width: min(23rem, 100%); padding: 2rem 1.75rem 1.75rem;
+  border-radius: 1.25rem; background: var(--krds-surface-white); color: var(--krds-text-basic);
+  box-shadow: 0 16px 40px rgb(16 24 64 / 0.2); text-align: center;
+  animation: busy-up 220ms cubic-bezier(.2, .9, .3, 1.15) both;
+}
+.busy-card b { margin-top: 0.5rem; font-size: var(--krds-heading-small); font-weight: 800; letter-spacing: -0.02em; line-height: 1.4; }
+.busy-card small { color: var(--krds-text-subtle); font-size: var(--krds-body-small); line-height: 1.5; }
+/* 주사위 둘레를 도는 고리 */
+.busy-spin {
+  position: relative; display: grid; place-items: center; width: 4.5rem; height: 4.5rem;
+  font-family: var(--krds-font-emoji); font-size: 2rem; line-height: 1;
+}
+.busy-spin::before {
+  content: ''; position: absolute; inset: 0; border-radius: 50%;
+  border: 4px solid var(--krds-primary-10); border-top-color: var(--krds-primary-50);
+  animation: busy-turn 0.8s linear infinite;
+}
+.btn-spin {
+  display: inline-block; flex: none; width: 1em; height: 1em; border-radius: 50%;
+  border: 2px solid currentColor; border-right-color: transparent;
+  animation: busy-turn 0.7s linear infinite;
+}
+@keyframes busy-turn { to { transform: rotate(360deg); } }
+@keyframes busy-in { from { opacity: 0; } }
+@keyframes busy-up { from { opacity: 0; transform: translateY(8px) scale(.97); } }

@@ -14,32 +14,35 @@ export function CoverBody({ pack, canEdit }: { pack: Pack; canEdit: boolean }) {
       {pack.kicker ? <span className="kicker">{pack.kicker}</span> : null}
       <h1>{pack.title || '퀴즈'}</h1>
       {pack.lede ? <p className="lede">{pack.lede}</p> : null}
-      <div className="keys">
-        <span>
-          <kbd>→</kbd> 정답 공개 / 다음
-        </span>
-        <span>
-          <kbd>←</kbd> 이전
-        </span>
-        <span>
-          <kbd>[</kbd> <kbd>]</kbd> 라운드 건너뛰기
-        </span>
-        <span>
-          <kbd>P</kbd> 노래 재생 / 멈춤
-        </span>
-        <span>
-          <kbd>F</kbd> 전체화면
-        </span>
-        <span>
-          <kbd>M</kbd> 라운드 이동
-        </span>
-        {/* 고칠 수 있는 사람에게만 알려줍니다 */}
-        {canEdit ? (
+      {/* 꾸미기에서 끌 수 있습니다 — 모두가 보는 화면에서 진행자용 안내를 감추고 싶을 때 */}
+      {pack.look?.hideKeys ? null : (
+        <div className="keys">
           <span>
-            <kbd>E</kbd> 문제 고치기
+            <kbd>→</kbd> 정답 공개 / 다음
           </span>
-        ) : null}
-      </div>
+          <span>
+            <kbd>←</kbd> 이전
+          </span>
+          <span>
+            <kbd>[</kbd> <kbd>]</kbd> 라운드 건너뛰기
+          </span>
+          <span>
+            <kbd>P</kbd> 노래 재생 / 멈춤
+          </span>
+          <span>
+            <kbd>F</kbd> 전체화면
+          </span>
+          <span>
+            <kbd>M</kbd> 라운드 이동
+          </span>
+          {/* 고칠 수 있는 사람에게만 알려줍니다 */}
+          {canEdit ? (
+            <span>
+              <kbd>E</kbd> 문제 고치기
+            </span>
+          ) : null}
+        </div>
+      )}
     </div>
   );
 }
@@ -81,6 +84,7 @@ export function TocBody({
       <div className="toc-head">
         <h2>오늘의 순서</h2>
       </div>
+      {rounds.length ? null : <p className="toc-empty">아직 라운드가 없습니다. 문제 고치기에서 라운드를 넣으면 여기에 차례로 나옵니다.</p>}
       <ol>
         {rounds.map((r) => (
           <li key={r.n}>
