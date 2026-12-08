@@ -56,9 +56,12 @@ export interface Round {
   q?: Question[];
 }
 
+/** 표지 다음 장 한 장 */
 export interface Cheer {
   kicker?: string;
+  /** 큰 글씨 */
   head?: string;
+  /** 설명 — 여러 줄로 적을 수 있습니다 */
   foot?: string;
 }
 
@@ -94,7 +97,11 @@ export interface Pack {
   kicker?: string;
   lede?: string;
   face?: string;
+  /** 표지 다음 장 — 기본은 없고, 원하는 만큼 한 장씩 넣습니다 (lib/cheers.ts) */
+  cheers?: Cheer[];
+  /** 예전 문제집의 표지 다음 장(한 장뿐). 읽을 때 cheers 의 첫 장으로 옮깁니다 */
   cheer?: Cheer;
+  /** 예전 '규칙 장'. 이제 화면에 나오지 않지만, 문제집에 적혀 있던 것은 지우지 않고 둡니다 */
   stop?: Stop;
   finale?: Finale;
   rounds: Round[];

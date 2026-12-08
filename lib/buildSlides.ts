@@ -2,7 +2,8 @@
    team-quiz 의 index.html 620~662줄을 그대로 옮긴 것입니다.
    라운드 번호는 배열 순서에서 매기므로, 라운드를 넣고 빼도 알아서 맞습니다. */
 
-import { BRAND, POINT, roundColor } from './colors';
+import { cheersOf } from './cheers';
+import { BRAND, roundColor } from './colors';
 import type { Pack, Question, Round } from './types';
 
 export interface NumberedRound extends Round {
@@ -15,9 +16,8 @@ interface Base {
 
 export type Slide =
   | (Base & { type: 'cover' })
-  | (Base & { type: 'cheer' })
+  | (Base & { type: 'cheer'; /** 표지 다음 몇 번째 장 (0부터) */ i: number })
   | (Base & { type: 'toc' })
-  | (Base & { type: 'stop' })
   | (Base & { type: 'teams' })
   | (Base & {
       type: 'round';
@@ -47,8 +47,6 @@ export interface Built {
   /** 라운드 번호 → 그 라운드가 시작하는 화면 자리 */
   roundStart: Record<number, number>;
   tocAt: number;
-  /** 상시 게임 화면이 없으면 -1 */
-  stopAt: number;
   teamsAt: number;
   statsAt: number;
   finaleAt: number;
@@ -71,17 +69,11 @@ export function buildSlides(pack: Pack): Built {
   for (const r of rounds) qTotal += qOf(r).length;
 
   slides.push({ type: 'cover', c: BRAND });
-  // 문제집에서 비워 두면 그 장은 아예 나오지 않습니다
-  if (pack.cheer && (pack.cheer.head || pack.cheer.foot)) slides.push({ type: 'cheer', c: BRAND });
+  // 표지 다음 장 — 넣은 만큼 나옵니다 (기본은 없음)
+  cheersOf(pack).forEach((_, i) => slides.push({ type: 'cheer', c: BRAND, i }));
 
   slides.push({ type: 'toc', c: BRAND });
   const tocAt = slides.length - 1;
-
-  let stopAt = -1;
-  if (pack.stop && (pack.stop.head || (pack.stop.steps || []).length)) {
-    slides.push({ type: 'stop', c: POINT });
-    stopAt = slides.length - 1;
-  }
 
   slides.push({ type: 'teams', c: BRAND });
   const teamsAt = slides.length - 1;
@@ -126,7 +118,7 @@ export function buildSlides(pack: Pack): Built {
   slides.push({ type: 'finale', c: BRAND });
   const finaleAt = slides.length - 1;
 
-  return { rounds, slides, roundStart, tocAt, stopAt, teamsAt, statsAt, finaleAt, roundOfKey, qTotal };
+  return { rounds, slides, roundStart, tocAt, teamsAt, statsAt, finaleAt, roundOfKey, qTotal };
 }
 
 /** 이 화면에 정답 상자가 있는지 — 넘기기가 두 번에 나뉘는지를 가릅니다 */

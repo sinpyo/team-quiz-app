@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation';
 
 import { Editor } from '@/components/editor/Editor';
 import { currentUserId } from '@/lib/auth';
+import { withCheers } from '@/lib/cheers';
 import { packForEdit } from '@/lib/perm';
 import { loginHref } from '@/lib/site';
 // 순서가 중요합니다: 공통 부품(ui.css) 다음에 이 화면만의 배치(editor.css)
@@ -28,7 +29,7 @@ export default async function EditPage({ params }: Props) {
     <Editor
       packId={pack.id}
       title={pack.title}
-      initial={pack.data}
+      initial={withCheers(pack.data)}
       initialUpdatedAt={pack.updatedAt.toISOString()}
       viewToken={pack.viewToken}
       mine={pack.ownerId === me}

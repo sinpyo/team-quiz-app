@@ -19,7 +19,7 @@ const when = (iso: string) => {
   return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.에`;
 };
 
-/** 내 문제집 목록. 한 줄에 자주 쓰는 [진행] [고치기] 만 두고, 나머지는 '더 보기' 안에 둡니다 */
+/** 내 문제집 목록. 줄을 누르면 고치는 화면으로 갑니다. 한 줄에는 [진행] 만 두고, 나머지는 '더 보기' 안에 둡니다 */
 export function PackList({ packs }: { packs: LibraryRow[] }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
@@ -74,7 +74,8 @@ export function PackList({ packs }: { packs: LibraryRow[] }) {
                 {p.face || '📋'}
               </span>
               <div className="name">
-                <a href={'/edit/' + p.id}>
+                {/* 이 링크가 줄 전체를 덮습니다 (ui.css 의 .pack .open::after) */}
+                <a className="open" href={'/edit/' + p.id}>
                   <b>{p.title}</b>
                   {p.mine ? null : <span className="badge">초대받음</span>}
                 </a>
@@ -87,9 +88,6 @@ export function PackList({ packs }: { packs: LibraryRow[] }) {
               <div className="row">
                 <a className="btn sm primary" href={'/play/' + p.viewToken}>
                   진행
-                </a>
-                <a className="btn sm" href={'/edit/' + p.id}>
-                  고치기
                 </a>
                 <MoreMenu>
                   {p.mine ? <a href={'/share/' + p.id}>공유</a> : null}

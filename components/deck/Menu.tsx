@@ -2,11 +2,9 @@
 
 import { vars } from '@/lib/css';
 import type { Built } from '@/lib/buildSlides';
-import type { Pack } from '@/lib/types';
 
 interface Props {
   built: Built;
-  pack: Pack;
   on: boolean;
   onGo: (i: number) => void;
   onClose: () => void;
@@ -18,8 +16,8 @@ interface Props {
 }
 
 /** M 키로 여는 라운드 이동 창 */
-export function Menu({ built, pack, on, onGo, onClose, editHref = null, onCopy = null, copying = false }: Props) {
-  const { rounds, roundStart, tocAt, stopAt, teamsAt, statsAt, finaleAt } = built;
+export function Menu({ built, on, onGo, onClose, editHref = null, onCopy = null, copying = false }: Props) {
+  const { rounds, roundStart, tocAt, teamsAt, statsAt, finaleAt } = built;
   const go = (i: number) => {
     onGo(i);
     onClose();
@@ -54,13 +52,6 @@ export function Menu({ built, pack, on, onGo, onClose, editHref = null, onCopy =
               목차
             </button>
           </li>
-          {stopAt >= 0 ? (
-            <li>
-              <button type="button" onClick={() => go(stopAt)}>
-                {pack.stop?.head || '규칙'}
-              </button>
-            </li>
-          ) : null}
           <li>
             <button type="button" onClick={() => go(teamsAt)}>
               팀 이름 정하기

@@ -34,8 +34,6 @@ export const ROUND_COLORS: RoundColor[] = [
 
 /** 고정 장(표지 · 목차 · 팀 · 결과 · 예고)의 색 — KRDS primary 50 */
 export const BRAND = '#256ef4';
-/** 규칙 장의 색 — KRDS point 50 */
-export const POINT = '#d63d4a';
 /** 색이 없을 때 — KRDS graphic 50 */
 export const NEUTRAL = '#61758f';
 

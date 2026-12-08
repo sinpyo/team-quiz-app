@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { buildSlides, hasAnswer } from '@/lib/buildSlides';
+import { cheersOf, withCheers } from '@/lib/cheers';
 import { BRAND, roundColor } from '@/lib/colors';
 import { newItemId } from '@/lib/ids';
 import { findSlide, type PreviewTarget } from '@/lib/previewTarget';
@@ -45,7 +46,7 @@ interface Props {
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-const COVER_LABEL = { cover: '표지', cheer: '표지 다음 장', stop: '규칙 장', finale: '마지막 장' } as const;
+const COVER_LABEL = { cover: '표지', finale: '마지막 장' } as const;
 
 export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mine, kind }: Props) {
   const [pack, setPackState] = useState<Pack>(initial);
@@ -75,26 +76,6 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
   const scrollTo = useRef<string | null>(null);
   /** 라운드를 바꾸면서 미리보기를 라운드 표지가 아닌 다른 장으로 보내고 싶을 때 */
   const pendingFocus = useRef<PreviewTarget | null>(null);
-
-  /* 새 문제집(?start=1)으로 들어왔으면 표지 대신 첫 라운드의 첫 문제를 펼쳐 둡니다 */
-  useEffect(() => {
-    const u = new URL(window.location.href);
-    if (!u.searchParams.has('start')) return;
-    u.searchParams.delete('start');
-    window.history.replaceState(null, '', u.pathname + u.search + u.hash);
-    const first = packRef.current.rounds?.[0]?.q?.[0];
-    if (first?.id) {
-      const id = first.id;
-      setOpen(new Set([id]));
-      // 라운드를 고르면 미리보기가 라운드 표지로 가므로, 그 뒤에 첫 문제로 옮깁니다
-      setTimeout(() => {
-        focusOn({ type: 'q', ri: 0, qid: id });
-        document.querySelector(`[data-qid="${id}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      }, 150);
-    }
-    setSel(0);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const toast = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -416,25 +397,22 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
   );
 
   /* ── 앞뒤 장 ───────────────────────────────────── */
-  const addStep = () => {
-    const next = clone(packRef.current);
-    next.stop ??= {};
-    next.stop.steps = [...(next.stop.steps || []), { text: '' }];
+  /** 표지 다음 장 한 장 더 — 새 장의 '큰 글씨' 칸에 바로 적을 수 있게 합니다 */
+  const addCheer = () => {
+    const next = withCheers(clone(packRef.current));
+    next.cheers = [...cheersOf(next), {}];
+    const i = next.cheers.length - 1;
     apply(next);
+    focusOn({ type: 'cheer', i });
+    setTimeout(() => document.querySelector<HTMLInputElement>(`[data-cheer="${i}"] input`)?.focus(), 0);
   };
-  const delStep = (i: number) => {
-    const next = clone(packRef.current);
-    next.stop!.steps = (next.stop?.steps || []).filter((_, k) => k !== i);
+  const delCheer = (i: number) => {
+    const next = withCheers(clone(packRef.current));
+    next.cheers = cheersOf(next).filter((_, k) => k !== i);
+    if (!next.cheers.length) delete next.cheers;
     apply(next);
-  };
-  const setHot = (i: number, on: boolean) => {
-    const next = clone(packRef.current);
-    const steps = next.stop?.steps || [];
-    if (steps[i]) {
-      if (on) steps[i].hot = true;
-      else delete steps[i].hot;
-    }
-    apply(next);
+    focusOn({ type: 'cover' });
+    toast('표지 다음 장을 뺐습니다. 되돌리기로 돌아갈 수 있습니다');
   };
   const addCard = () => {
     const next = clone(packRef.current);
@@ -472,7 +450,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
             it.id ??= newItemId();
           });
         });
-        apply(got);
+        apply(withCheers(got));
         setSel('cover');
         toast('불러왔습니다');
       } catch {
@@ -548,6 +526,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
   })();
   const pvLabel = (() => {
     if (focus.type === 'round') return `${focus.ri + 1}라운드 표지`;
+    if (focus.type === 'cheer') return `표지 다음 장 ${focus.i + 1}`;
     if (focus.type === 'q') {
       const qi = (rounds[focus.ri]?.q || []).findIndex((q) => q.id === focus.qid);
       return [`${focus.ri + 1}라운드`, `Q${qi + 1}`];
@@ -702,9 +681,8 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
               pack={pack}
               onSet={onSet}
               onFocusTarget={focusOn}
-              onAddStep={addStep}
-              onDelStep={delStep}
-              onHot={setHot}
+              onAddCheer={addCheer}
+              onDelCheer={delCheer}
               onAddCard={addCard}
               onDelCard={delCard}
             />

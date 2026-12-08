@@ -5,7 +5,8 @@ import type { Built } from './buildSlides';
 import type { Pack } from './types';
 
 export type PreviewTarget =
-  | { type: 'cover' | 'cheer' | 'stop' | 'finale' }
+  | { type: 'cover' | 'finale' }
+  | { type: 'cheer'; i: number }
   | { type: 'round'; ri: number }
   | { type: 'q'; ri: number; qid: string };
 
@@ -17,6 +18,8 @@ export function findSlide(built: Built, t: PreviewTarget): number {
       return slides.findIndex((s) => s.type === 'round' && s.round === t.ri + 1);
     case 'q':
       return slides.findIndex((s) => s.type === 'q' && s.round === t.ri + 1 && s.item.id === t.qid);
+    case 'cheer':
+      return slides.findIndex((s) => s.type === 'cheer' && s.i === t.i);
     default:
       return slides.findIndex((s) => s.type === t.type);
   }

@@ -2,7 +2,7 @@
 
 import { vars } from '@/lib/css';
 import type { NumberedRound } from '@/lib/buildSlides';
-import type { Pack, Question, Team } from '@/lib/types';
+import type { Cheer, Pack, Question, Team } from '@/lib/types';
 import { thumbUrl } from '@/lib/youtube';
 
 /* ── 표지 ─────────────────────────────────────────── */
@@ -44,15 +44,23 @@ export function CoverBody({ pack, canEdit }: { pack: Pack; canEdit: boolean }) {
   );
 }
 
-/* ── 시작 인사 ────────────────────────────────────── */
+/* ── 표지 다음 장 ─────────────────────────────────── */
 
-export function CheerBody({ pack }: { pack: Pack }) {
-  const c = pack.cheer || {};
+/** hint — 고치기 화면의 미리보기에서만 켭니다. 아직 아무것도 안 적은 장에 흐린 안내를 띄웁니다 */
+export function CheerBody({ c, hint }: { c: Cheer; hint?: boolean }) {
+  if (hint && !c.kicker && !c.head && !c.foot) {
+    return (
+      <div className="cheer empty">
+        <h2 className="ph">큰 글씨를 적으면 여기에 나옵니다</h2>
+      </div>
+    );
+  }
   return (
     <div className="cheer">
       {c.kicker ? <span className="kicker">{c.kicker}</span> : null}
       {c.head ? <h2>{c.head}</h2> : null}
-      {c.foot ? <p className="toast">{c.foot}</p> : null}
+      {/* 설명 — 적은 줄바꿈 그대로 */}
+      {c.foot ? <p className="desc">{c.foot}</p> : null}
     </div>
   );
 }
@@ -62,24 +70,16 @@ export function CheerBody({ pack }: { pack: Pack }) {
 export function TocBody({
   rounds,
   roundStart,
-  always,
   onGo,
 }: {
   rounds: NumberedRound[];
   roundStart: Record<number, number>;
-  /** 처음부터 끝까지 같이 하는 게임 이름. 없으면 안내를 띄우지 않습니다 */
-  always?: string;
   onGo: (i: number) => void;
 }) {
   return (
     <div className="toc">
       <div className="toc-head">
         <h2>오늘의 순서</h2>
-        {always ? (
-          <span className="always">
-            <i>상시</i> 처음부터 끝까지 {always}
-          </span>
-        ) : null}
       </div>
       <ol>
         {rounds.map((r) => (
@@ -88,27 +88,6 @@ export function TocBody({
               <i>{r.n}</i>
               <b>{r.t}</b>
             </button>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-/* ── 상시 게임 ────────────────────────────────────── */
-
-export function StopBody({ pack }: { pack: Pack }) {
-  const p = pack.stop || {};
-  return (
-    <div className="rules">
-      {p.kicker ? <span className="kicker">{p.kicker}</span> : null}
-      {p.head ? <h2>{p.head}</h2> : null}
-      {p.sub ? <p className="sub">{p.sub}</p> : null}
-      <ol>
-        {(p.steps || []).map((it, i) => (
-          <li key={i} className={it.hot ? 'hot' : undefined}>
-            <i>{i + 1}</i>
-            <span>{it.text || ''}</span>
           </li>
         ))}
       </ol>

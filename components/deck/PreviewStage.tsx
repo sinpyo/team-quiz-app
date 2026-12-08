@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { buildSlides, hasAnswer, scoreKeyOf } from '@/lib/buildSlides';
+import { cheersOf } from '@/lib/cheers';
 import { NEUTRAL } from '@/lib/colors';
 import { vars } from '@/lib/css';
 import { findSlide, type PreviewMessage } from '@/lib/previewTarget';
@@ -10,7 +11,7 @@ import type { Team } from '@/lib/types';
 
 import { Answer } from './Answer';
 import { Bar } from './Bar';
-import { CheerBody, CoverBody, FinaleBody, QuestionBody, RoundBody, StopBody } from './bodies';
+import { CheerBody, CoverBody, FinaleBody, QuestionBody, RoundBody } from './bodies';
 import { WinPicker } from './WinPicker';
 
 const TEAMS: Team[] = [
@@ -65,8 +66,7 @@ export function PreviewStage() {
 
   let body = null;
   if (s.type === 'cover') body = <CoverBody pack={pack} canEdit={false} />;
-  else if (s.type === 'cheer') body = <CheerBody pack={pack} />;
-  else if (s.type === 'stop') body = <StopBody pack={pack} />;
+  else if (s.type === 'cheer') body = <CheerBody c={cheersOf(pack)[s.i] ?? {}} hint />;
   else if (s.type === 'finale') body = <FinaleBody pack={pack} />;
   else if (s.type === 'round') body = <RoundBody r={s.r} />;
   else if (s.type === 'q') body = <QuestionBody item={s.item} i={s.i} />;

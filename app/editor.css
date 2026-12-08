@@ -372,26 +372,24 @@
 /* ── 꾸미기 ───────────────────────────────────────
    라운드 색(--rc)을 문제 카드 번호와 왼쪽 띠에 써서, 지금 어느 라운드인지 한눈에 보이게 합니다 */
 .ed .pane { --rc: var(--krds-primary-50); }
-.ed .pane > .card { box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
 .ed .pane > .card .card-h h2::before {
   content: ''; display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: var(--krds-gap-3);
   border-radius: 50%; background: var(--rc); vertical-align: 0.05em;
 }
 
 .ed .qcard {
-  position: relative; overflow: visible; box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
-  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+  position: relative; overflow: visible;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 .ed .qcard { border-left: 4px solid color-mix(in srgb, var(--rc) 30%, white); }
-.ed .qcard:hover { box-shadow: 0 4px 14px rgb(0 0 0 / 0.07); border-left-color: color-mix(in srgb, var(--rc) 65%, white); }
-.ed .qcard[data-open='1'] { border-color: color-mix(in srgb, var(--rc) 45%, white); border-left-color: var(--rc); box-shadow: 0 8px 24px rgb(0 0 0 / 0.08); }
+.ed .qcard:hover { border-left-color: color-mix(in srgb, var(--rc) 65%, white); }
+.ed .qcard[data-open='1'] { border-color: color-mix(in srgb, var(--rc) 45%, white); border-left-color: var(--rc); }
 /* 문제 번호 — Q1, Q2 처럼 번호만. 라운드 색 알약, 펼치면 진하게 */
 .ed .qhead .qn {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
   min-width: 3rem; height: 2rem; padding: 0 var(--krds-padding-4); border-radius: var(--krds-radius-max);
   background: color-mix(in srgb, var(--rc) 12%, white); color: var(--rc);
   font-size: var(--krds-label-small); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--rc) 20%, transparent);
 }
 .ed .qcard[data-open='1'] .qhead .qn { background: var(--rc); color: #fff; }
 .ed .qhead .badge { flex: none; }
@@ -405,7 +403,7 @@
 .ed .zone-h { align-items: center; }
 .ed .zone-ico {
   flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%;
-  background: var(--krds-surface-white); color: var(--krds-text-subtle); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  border: 1px solid var(--krds-gray-20); background: var(--krds-surface-white); color: var(--krds-text-subtle);
 }
 .ed .zone.answer .zone-ico { color: var(--krds-text-success); }
 
@@ -438,7 +436,7 @@
   background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--krds-primary-50) 12%, transparent) 1px, transparent 0);
   background-size: 1.5rem 1.5rem;
 }
-.ed .pane > .card { border-radius: 1.25rem; border-color: var(--krds-gray-20); box-shadow: 0 4px 0 var(--krds-gray-20); }
+.ed .pane > .card { border-radius: 1.25rem; border-color: var(--krds-gray-20); box-shadow: var(--sh-1); }
 .ed .list-h h2, .ed .card-h h2 { font-weight: 800; letter-spacing: -0.02em; }
 
 /* 라운드 카드 머리 — 라운드 색 띠 */
@@ -462,7 +460,7 @@
 .ed .ritem i {
   width: 1.875rem; height: 1.875rem; display: grid; place-items: center; border-radius: 0.625rem;
   background: var(--dot, var(--krds-primary-50)); color: #fff; font-style: normal; font-size: var(--krds-label-small); font-weight: 800;
-  font-family: var(--krds-font), var(--krds-font-emoji); font-variant-numeric: tabular-nums; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.18);
+  font-family: var(--krds-font), var(--krds-font-emoji); font-variant-numeric: tabular-nums;
 }
 .ed .ritem:hover { background: color-mix(in srgb, var(--dot, var(--krds-primary-50)) 7%, white); }
 .ed .ritem.on {
@@ -471,10 +469,9 @@
 }
 .ed aside .add-round { margin-top: var(--krds-gap-2); }
 
-/* 문제 카드 — 둥글고 두툼하게 */
-.ed .qcard { border-radius: 1rem; border-color: var(--krds-gray-20); box-shadow: 0 3px 0 var(--krds-gray-20); }
-.ed .qcard:hover { box-shadow: 0 3px 0 var(--krds-gray-20), 0 8px 20px rgb(16 24 64 / 0.06); }
-.ed .qcard[data-open='1'] { box-shadow: 0 4px 0 color-mix(in srgb, var(--rc) 30%, white), 0 14px 30px rgb(16 24 64 / 0.08); }
+/* 문제 카드 — 둥글게. 그림자는 바탕 카드와 같은 두 단계 */
+.ed .qcard { border-radius: 1rem; border-color: var(--krds-gray-20); box-shadow: var(--sh-1); }
+.ed .qcard:is(:hover, [data-open='1']) { box-shadow: var(--sh-2); }
 .ed .blk { border-radius: 0.875rem; background: color-mix(in srgb, var(--rc) 2.5%, white); }
 .ed .zone { border-radius: 1rem; }
 
@@ -493,7 +490,7 @@
 .ed .pick-o {
   display: inline-flex; align-items: center; gap: var(--krds-gap-2); min-height: 2.5rem; padding: 0 var(--krds-padding-5) 0 var(--krds-padding-3);
   border: 2px solid var(--krds-gray-20); border-radius: 0.75rem; background: #fff; color: var(--krds-text-basic);
-  font: inherit; font-size: var(--krds-label-small); cursor: pointer; box-shadow: 0 2px 0 var(--krds-gray-20);
+  font: inherit; font-size: var(--krds-label-small); cursor: pointer;
   transition: border-color 120ms ease, background 120ms ease, transform 80ms ease;
 }
 .ed .pick-o:hover { border-color: color-mix(in srgb, var(--krds-success-50, #228738) 50%, white); }
@@ -501,7 +498,7 @@
 .ed .pick-o .box {
   display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border: 2px solid var(--krds-gray-40); border-radius: 0.375rem; color: #fff;
 }
-.ed .pick-o.on { border-color: var(--krds-success-50, #228738); background: var(--krds-success-5, #eaf6ec); font-weight: var(--krds-weight-bold); box-shadow: 0 2px 0 color-mix(in srgb, var(--krds-success-50, #228738) 40%, white); }
+.ed .pick-o.on { border-color: var(--krds-success-50, #228738); background: var(--krds-success-5, #eaf6ec); font-weight: var(--krds-weight-bold); }
 .ed .pick-o.on .box { border-color: var(--krds-success-50, #228738); background: var(--krds-success-50, #228738); }
 .ed .pick-extra { display: flex; align-items: center; gap: var(--krds-gap-2); flex-wrap: wrap; margin: 0; }
 
@@ -509,22 +506,24 @@
 .ed .presets { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--krds-gap-4); margin-top: var(--krds-gap-5); }
 .ed .presets.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ed .preset {
-  gap: var(--krds-gap-2); padding: var(--krds-padding-7) var(--krds-padding-6); border: 2px solid var(--krds-gray-20); border-radius: 1.25rem;
-  box-shadow: 0 4px 0 var(--krds-gray-20); transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  gap: var(--krds-gap-2); padding: var(--krds-padding-7) var(--krds-padding-6); border: 1px solid var(--krds-gray-20); border-radius: 1.25rem;
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   --pc: var(--krds-primary-50);
 }
 .ed .preset.song { --pc: #8a3fd0; }
 .ed .preset.solo { --pc: var(--krds-point-50, #d63d4a); }
-.ed .preset:hover { transform: translateY(-3px); border-color: var(--pc); background: #fff; box-shadow: 0 7px 0 color-mix(in srgb, var(--pc) 30%, white); }
-.ed .preset:active { transform: translateY(1px); box-shadow: 0 2px 0 var(--krds-gray-20); }
+.ed .preset:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--pc) 55%, white); background: #fff; box-shadow: var(--sh-2); }
+.ed .preset:active { transform: translateY(-1px); }
 .ed .preset .pface {
   display: grid; place-items: center; width: 3.5rem; height: 3.5rem; margin-bottom: var(--krds-gap-3); border-radius: 1rem;
   background: color-mix(in srgb, var(--pc) 14%, white); font-family: var(--krds-font-emoji); font-size: 1.875rem; line-height: 1;
-  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--pc) 22%, white); transition: transform 200ms ease;
+  transition: transform 200ms ease;
 }
 .ed .preset:hover .pface { transform: rotate(-8deg) scale(1.08); }
 .ed .preset b { font-size: var(--krds-label-large); font-weight: 800; }
 .ed .preset .ex { color: var(--pc); font-weight: var(--krds-weight-bold); }
 @media (max-width: 640px) { .ed .presets, .ed .presets.compact { grid-template-columns: 1fr; } }
-.ed .ai-start { border-radius: 1.25rem; border-width: 2px; background: linear-gradient(120deg, var(--krds-primary-5), #f3ecfd); }
+.ed .ai-start { border-radius: 1.25rem; background: linear-gradient(120deg, var(--krds-primary-5), #f3ecfd); }
+/* 표지 다음 장 추가 — 문제 추가와 같은 점선 타일 */
+.ed .addbar.pages { margin: 0 0 var(--krds-gap-5); }
 .ed .modal { border-radius: 1.5rem; }

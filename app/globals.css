@@ -298,23 +298,19 @@ body.yt-on { --dock: 4.5rem; }
 .cheer { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--s16); min-height: 0; }
 .cheer h2 { margin: 0; font-size: var(--t-display-l); line-height: var(--krds-line-height); color: var(--krds-text-bolder); }
 .cheer.empty h2 { font-size: var(--t-heading-l); }
-.cheer .toast {
-  margin: 0; padding: var(--s12) var(--s24); border-radius: var(--krds-radius-max);
+.cheer .ph { color: var(--krds-text-disabled); font-weight: var(--krds-weight-regular, 400); }
+/* 설명 — 여러 줄이면 적은 줄바꿈 그대로 */
+.cheer .desc {
+  margin: 0; max-width: 36em; padding: var(--s12) var(--s24); border-radius: var(--r12);
   background: var(--krds-surface-primary-subtler); color: var(--krds-text-primary);
-  font-size: var(--t-heading-s); font-weight: var(--krds-weight-bold);
+  font-size: var(--t-heading-s); font-weight: var(--krds-weight-bold); line-height: var(--krds-line-height);
+  white-space: pre-line; overflow-wrap: anywhere;
 }
 
 /* ── 목차 ────────────────────────────────────────── */
 .toc { display: flex; flex-direction: column; gap: var(--s20); min-height: 0; }
 .toc-head { display: flex; align-items: center; gap: var(--s16); flex-wrap: wrap; }
 .toc-head h2 { margin: 0; font-size: var(--t-heading-xl); line-height: var(--krds-line-height); }
-.toc-head .always {
-  display: inline-flex; align-items: center; gap: var(--s8);
-  height: var(--h32); padding: 0 var(--s12); border-radius: var(--krds-radius-max);
-  background: var(--krds-surface-gray-subtle); color: var(--krds-text-basic);
-  font-size: var(--t-body-s);
-}
-.toc-head .always i { font-style: normal; font-weight: var(--krds-weight-bold); color: var(--krds-text-point); }
 
 .toc ol {
   margin: 0; padding: 0; list-style: none;
@@ -342,23 +338,6 @@ body.yt-on { --dock: 4.5rem; }
   font-variant-numeric: tabular-nums; line-height: 1;
 }
 .toc ol button b { font-size: var(--t-heading-s); line-height: 1.3; }
-
-/* ── 상시 게임 (스톱워치) ────────────────────────── */
-.rules { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s16); text-align: center; min-height: 0; }
-.rules h2 { margin: 0; font-size: var(--t-display-l); line-height: var(--krds-line-height); color: var(--krds-text-bolder); }
-.rules .sub { margin: 0; font-size: var(--t-body-l); color: var(--krds-text-subtle); }
-.rules ol {
-  margin: var(--s8) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--s12);
-  text-align: left; max-width: 46em; overflow-y: auto; min-height: 0;
-}
-.rules ol li { display: flex; gap: var(--s12); align-items: baseline; font-size: var(--t-body-l); }
-.rules ol li i {
-  flex: 0 0 auto; display: inline-grid; place-items: center; width: var(--h32); height: var(--h32); transform: translateY(calc(-1 * var(--s2)));
-  border-radius: 50%; background: var(--krds-surface-gray-subtle); color: var(--krds-text-basic);
-  font-style: normal; font-weight: var(--krds-weight-bold); font-size: var(--t-body-s); line-height: 1;
-}
-.rules ol li.hot { font-weight: var(--krds-weight-bold); color: var(--krds-text-point); }
-.rules ol li.hot i { background: var(--krds-point-5); color: var(--krds-text-point); }
 
 /* ── 팀 이름 ─────────────────────────────────────── */
 .teams { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s16); min-height: 0; text-align: center; }

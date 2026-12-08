@@ -34,7 +34,7 @@ export function TemplateActions({ templateId, deletable, children }: Props) {
       }
       const out = (await res.json()) as { id?: string; error?: string };
       if (!res.ok || !out.id) throw new Error(out.error || '만들지 못했습니다');
-      window.location.href = '/edit/' + out.id + (templateId === 'blank' ? '?start=1' : '');
+      window.location.href = '/edit/' + out.id;
     } catch (e) {
       setErr(e instanceof Error ? e.message : '만들지 못했습니다');
       setBusy('');

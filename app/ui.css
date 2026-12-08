@@ -269,7 +269,7 @@
   background: var(--krds-surface-white); color: var(--krds-text-basic); text-decoration: none;
   transition: border-color var(--krds-transition), box-shadow var(--krds-transition);
 }
-.page .tpl:hover { border-color: var(--krds-border-primary); box-shadow: var(--krds-elevation-1); }
+.page .tpl:hover { border-color: var(--krds-border-primary); }
 .page .tpl .face { font-family: var(--krds-font-emoji); font-size: var(--krds-heading-large); line-height: var(--krds-line-height-none); }
 .page .tpl b { margin-top: var(--krds-gap-3); font-size: var(--krds-heading-xsmall); }
 .page .tpl .desc {
@@ -286,7 +286,6 @@
 }
 .page .pack .name { min-width: 0; flex: 1 1 18rem; }
 .page .pack .name a { display: inline-flex; align-items: center; gap: var(--krds-gap-3); max-width: 100%; color: var(--krds-text-basic); text-decoration: none; }
-.page .pack .name a:hover b { text-decoration: underline; }
 .page .pack .name b { font-size: var(--krds-heading-xsmall); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .page .pack .name > .meta { display: flex; align-items: center; flex-wrap: wrap; gap: var(--krds-gap-2); margin-top: var(--krds-gap-2); color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); }
 .page .pack .name > .meta > span:last-child { margin-left: var(--krds-gap-2); }
@@ -418,24 +417,28 @@
 
 /* ════════════════════════════════════════════════════
    놀이 꾸미기 — 사다리타기, 돌림판 같은 웹 게임 사이트 느낌.
-   KRDS 색과 글꼴은 그대로 두고, 둥글기 · 두께감 · 색 면적만 키웁니다.
-   ════════════════════════════════════════════════════ */
+   KRDS 색과 글꼴은 그대로 두고, 둥글기와 색 면적만 키웁니다.
 
-/* 통통한 단추 — 아래쪽 진한 그림자로 두께를 주고, 누르면 쑥 들어갑니다 */
-:is(.page, .ed) .btn:not(.text):not(:disabled) {
-  border-radius: 0.75rem; box-shadow: 0 3px 0 var(--btn-edge, var(--krds-gray-30));
-  transition: background-color var(--krds-transition), border-color var(--krds-transition), color var(--krds-transition), transform 80ms ease, box-shadow 80ms ease;
+   그림자는 두 단계만 씁니다.
+   - 없음: 단추(크기 상관없이), 아이콘, 입력칸, 칩, 카드 안에 든 것
+   - --sh-1: 바탕 위에 놓인 카드, 타일, 목록 줄 — 아주 옅게
+   - --sh-2: 그 카드에 마우스를 올렸거나 펼쳤을 때만
+   떠 있는 것(창, 메뉴, 떠 있는 미리보기)만 KRDS elevation 을 그대로 씁니다.
+   ════════════════════════════════════════════════════ */
+:is(.page, .ed) {
+  --sh-1: 0 1px 2px rgb(16 24 64 / 0.05);
+  --sh-2: 0 6px 16px rgb(16 24 64 / 0.08);
 }
-:is(.page, .ed) .btn:not(.text):not(:disabled):active { transform: translateY(2px); box-shadow: 0 1px 0 var(--btn-edge, var(--krds-gray-30)); }
-:is(.page, .ed) .btn.primary { --btn-edge: var(--krds-primary-80); font-weight: var(--krds-weight-bold); }
-:is(.page, .ed) .btn.secondary { --btn-edge: var(--krds-primary-20); font-weight: var(--krds-weight-bold); }
-:is(.page, .ed) .btn.xs:not(.text) { border-radius: 0.5rem; box-shadow: 0 2px 0 var(--btn-edge, var(--krds-gray-30)); }
-:is(.page, .ed) header.top .btn:not(.text):not(.primary) { box-shadow: 0 2px 0 var(--krds-gray-20); }
+
+/* 단추 — 둥글게, 강조 단추는 굵게. 그림자는 없습니다 */
+:is(.page, .ed) .btn:not(.text) { border-radius: 0.75rem; }
+:is(.page, .ed) .btn.xs:not(.text) { border-radius: 0.5rem; }
+:is(.page, .ed) .btn.primary, :is(.page, .ed) .btn.secondary { font-weight: var(--krds-weight-bold); }
 
 /* 색 띠 위에 쓰는 단추 — 흰 단추와 반투명 단추 */
-.page .btn.on-color { --btn-edge: rgb(0 0 0 / 0.22); background: #fff; border-color: #fff; color: var(--krds-primary-60); font-weight: 800; }
+.page .btn.on-color { background: #fff; border-color: #fff; color: var(--krds-primary-60); font-weight: 800; }
 .page .btn.on-color:hover { background: var(--krds-primary-5); }
-.page .btn.ghost { --btn-edge: rgb(0 0 0 / 0.18); background: rgb(255 255 255 / 0.16); border-color: rgb(255 255 255 / 0.55); color: #fff; font-weight: var(--krds-weight-bold); }
+.page .btn.ghost { background: rgb(255 255 255 / 0.16); border-color: rgb(255 255 255 / 0.55); color: #fff; font-weight: var(--krds-weight-bold); }
 .page .btn.ghost:hover { background: rgb(255 255 255 / 0.26); }
 
 /* 바탕 — 옅은 파랑에 작은 점무늬 */
@@ -452,7 +455,7 @@
 .page .top { margin-bottom: var(--krds-gap-6); }
 
 /* 카드 — 흰 '게임판' */
-.page .card { border-radius: 1.25rem; border-color: var(--krds-gray-20); box-shadow: 0 4px 0 var(--krds-gray-20), 0 12px 32px rgb(16 24 64 / 0.06); }
+.page .card { border-radius: 1.25rem; border-color: var(--krds-gray-20); box-shadow: var(--sh-1); }
 
 /* 홈 배너 — 파랑에서 보라로, 큰 그림 글자 셋 */
 .page .banner {
@@ -460,7 +463,6 @@
   margin-bottom: var(--krds-gap-11); padding: var(--krds-padding-10) var(--krds-padding-10);
   border-radius: 1.75rem; color: #fff;
   background: linear-gradient(120deg, var(--krds-primary-50) 0%, #5a4fe0 55%, #8a3fd0 100%);
-  box-shadow: 0 6px 0 #3c2f9e, 0 18px 40px rgb(60 47 158 / 0.25);
 }
 .page .banner::before, .page .banner::after {
   content: ''; position: absolute; border-radius: 50%; background: rgb(255 255 255 / 0.08); pointer-events: none;
@@ -470,7 +472,7 @@
 .page .banner .faces { position: relative; flex: none; display: grid; grid-template-columns: repeat(2, auto); gap: var(--krds-gap-3); font-family: var(--krds-font-emoji); }
 .page .banner .faces span {
   display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem;
-  background: rgb(255 255 255 / 0.16); font-size: 2.5rem; line-height: 1; box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.12);
+  background: rgb(255 255 255 / 0.16); font-size: 2.5rem; line-height: 1;
   transform: rotate(-6deg);
 }
 .page .banner .faces span:nth-child(2) { transform: rotate(5deg) translateY(0.5rem); }
@@ -493,11 +495,11 @@
 .page .banner.hero p { max-width: 30em; margin: 0 auto; }
 .page .banner.hero .row { justify-content: center; margin-top: var(--krds-gap-3); }
 .page .banner.hero .warn { max-width: 30em; margin: 0 auto; }
-.page .banner .btn.google { --btn-edge: rgb(0 0 0 / 0.22); border-color: #fff; height: var(--krds-height-8); }
+.page .banner .btn.google { border-color: #fff; height: var(--krds-height-8); }
 .page .perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--krds-gap-4); margin: 0; padding: 0; list-style: none; }
 .page .perks li {
   display: grid; gap: var(--krds-gap-1); padding: var(--krds-padding-7); border-radius: 1.25rem; background: #fff;
-  border: 1px solid var(--krds-gray-20); box-shadow: 0 4px 0 var(--krds-gray-20);
+  border: 1px solid var(--krds-gray-20); box-shadow: var(--sh-1);
 }
 .page .perks li > span:first-child { font-family: var(--krds-font-emoji); font-size: 2rem; line-height: 1; margin-bottom: var(--krds-gap-3); }
 .page .perks b { font-size: var(--krds-label-large); font-weight: 800; }
@@ -511,11 +513,11 @@
 /* 템플릿 — 게임 타일: 위쪽 색 면에 큰 그림 글자 */
 .page .tpl-grid { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--krds-gap-6); }
 .page .tpl {
-  padding: 0; overflow: hidden; gap: 0; min-height: 0; border: 2px solid var(--krds-gray-20); border-radius: 1.25rem;
-  box-shadow: 0 5px 0 var(--krds-gray-20); transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+  padding: 0; overflow: hidden; gap: 0; min-height: 0; border: 1px solid var(--krds-gray-20); border-radius: 1.25rem;
+  box-shadow: var(--sh-1); transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
 }
-.page .tpl:hover { transform: translateY(-4px) rotate(-0.6deg); border-color: var(--tc, var(--krds-primary-50)); box-shadow: 0 9px 0 color-mix(in srgb, var(--tc, var(--krds-primary-50)) 35%, white); }
-.page .tpl:active { transform: translateY(1px); box-shadow: 0 2px 0 var(--krds-gray-20); }
+.page .tpl:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tc, var(--krds-primary-50)) 55%, white); box-shadow: var(--sh-2); }
+.page .tpl:active { transform: translateY(-1px); }
 .page .tpl .thumb {
   position: relative; display: grid; place-items: center; height: 7.5rem;
   background:
@@ -523,7 +525,7 @@
     radial-gradient(circle at 10% 110%, rgb(255 255 255 / 0.18) 0 3rem, transparent 3rem),
     var(--tc, var(--krds-primary-50));
 }
-.page .tpl .thumb .face { font-size: 3.25rem; filter: drop-shadow(0 4px 0 rgb(0 0 0 / 0.15)); transition: transform 200ms ease; }
+.page .tpl .thumb .face { font-size: 3.25rem; transition: transform 200ms ease; }
 .page .tpl:hover .thumb .face { transform: scale(1.12) rotate(-6deg); }
 .page .tpl > b { margin: 0; padding: var(--krds-padding-6) var(--krds-padding-7) 0; font-size: var(--krds-heading-xsmall); font-weight: 800; }
 .page .tpl > .desc { padding: var(--krds-padding-2) var(--krds-padding-7) 0; }
@@ -532,23 +534,36 @@
 
 /* 새 문제집 타일 — 같은 크기, 점선 */
 .page .tpl.new-pack { gap: var(--krds-gap-2); min-height: 15rem; padding: var(--krds-padding-7); border: 2px dashed var(--krds-primary-30); background: rgb(255 255 255 / 0.6); box-shadow: none; }
-.page .tpl.new-pack:hover { transform: translateY(-4px); border-color: var(--krds-primary-50); box-shadow: 0 9px 0 var(--krds-primary-10); }
-.page .tpl.new-pack .plus { width: 4rem; height: 4rem; box-shadow: 0 4px 0 var(--krds-primary-20); }
+.page .tpl.new-pack:hover { transform: translateY(-3px); border-color: var(--krds-primary-50); box-shadow: var(--sh-2); }
+.page .tpl.new-pack .plus { width: 4rem; height: 4rem; }
 .page .tpl.new-pack b { padding: 0; margin-top: var(--krds-gap-3); }
 .page .tpl.new-pack .desc { padding: 0; }
 
 /* 내 문제집 — 흰 카드 줄, 왼쪽 색 네모 */
 .page .packs { display: grid; gap: var(--krds-gap-4); border-top: 0; }
 .page .pack {
-  flex-wrap: nowrap; padding: var(--krds-padding-5) var(--krds-padding-6); border: 2px solid var(--krds-gray-20); border-radius: 1.25rem;
-  background: #fff; box-shadow: 0 4px 0 var(--krds-gray-20); transition: border-color 150ms ease;
+  position: relative; flex-wrap: nowrap; padding: var(--krds-padding-5) var(--krds-padding-6);
+  border: 1px solid var(--krds-gray-20); border-radius: 1.25rem; background: #fff; box-shadow: var(--sh-1); cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
-.page .pack:hover { border-color: color-mix(in srgb, var(--tc, var(--krds-primary-50)) 60%, white); }
+.page .pack:hover { border-color: color-mix(in srgb, var(--tc, var(--krds-primary-50)) 55%, white); box-shadow: var(--sh-2); }
+/* 줄 전체를 누르면 고치는 화면으로 — 제목 링크가 줄을 덮고, [진행]과 더 보기는 그 위에 있습니다 */
+.page .pack .name a.open::after { content: ''; position: absolute; inset: 0; border-radius: 1.25rem; }
+.page .pack .name a.open:focus-visible { outline: none; }
+.page .pack:has(a.open:focus-visible) { outline: 2px solid var(--krds-primary-50); outline-offset: 2px; }
+.page .pack .row { position: relative; z-index: 1; }
+.page .pack:has(.more[open]) .row { z-index: 5; }
 .page .pack .pface {
   flex: none; display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 1rem;
   background: color-mix(in srgb, var(--tc, var(--krds-primary-50)) 16%, white); font-family: var(--krds-font-emoji); font-size: 1.75rem;
-  box-shadow: inset 0 -3px 0 color-mix(in srgb, var(--tc, var(--krds-primary-50)) 22%, white);
 }
 .page .pack .name b { font-weight: 800; }
-@media (max-width: 640px) { .page .pack { flex-wrap: wrap; } }
+/* 좁은 화면 — 그림과 이름을 한 줄에, 단추는 이름 아래에 */
+@media (max-width: 640px) {
+  .page .pack { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--krds-gap-4); row-gap: var(--krds-gap-3); padding: var(--krds-padding-5); }
+  .page .pack .row { grid-column: 2; justify-self: start; }
+  /* 더 보기 창은 단추 줄의 왼쪽 끝에서 펼칩니다 (오른쪽 끝에 맞추면 화면 왼쪽 밖으로 나감) */
+  .page .pack .more { position: static; }
+  .page .pack .more-pop { left: 0; right: auto; }
+}
 .page .empty { border: 2px dashed var(--krds-gray-30); background: rgb(255 255 255 / 0.7); border-radius: 1.25rem; }

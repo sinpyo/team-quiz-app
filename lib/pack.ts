@@ -88,11 +88,13 @@ export function sanitizePack(v: unknown): Pack | null {
   const lede = str(o.lede, 300); if (lede) p.lede = lede;
   const face = str(o.face, 20); if (face) p.face = face;
 
-  const c = o.cheer as Record<string, unknown> | undefined;
-  if (c && typeof c === 'object') {
-    const cheer = { kicker: str(c.kicker, 80), head: str(c.head, 200), foot: str(c.foot, 300) };
-    if (cheer.head || cheer.foot) p.cheer = cheer;
-  }
+  // 표지 다음 장 — 넣은 장은 비어 있어도 둡니다(지우는 것은 휴지통으로). 예전 한 장(cheer)은 첫 장으로 옮깁니다
+  const rawCheers: unknown[] = Array.isArray(o.cheers) ? o.cheers : o.cheer && typeof o.cheer === 'object' ? [o.cheer] : [];
+  const cheers = rawCheers
+    .filter((x): x is Record<string, unknown> => !!x && typeof x === 'object')
+    .map((c) => ({ kicker: str(c.kicker, 80), head: str(c.head, 200), foot: str(c.foot, 600) }))
+    .slice(0, 10);
+  if (cheers.length) p.cheers = cheers;
 
   const s = o.stop as Record<string, unknown> | undefined;
   if (s && typeof s === 'object') {

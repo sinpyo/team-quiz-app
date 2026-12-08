@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { buildSlides, hasAnswer, scoreKeyOf, type Slide } from '@/lib/buildSlides';
+import { cheersOf } from '@/lib/cheers';
 import { vars } from '@/lib/css';
 import { LS, load, save } from '@/lib/storage';
 import type { Pack, Scores, Team } from '@/lib/types';
@@ -20,7 +21,6 @@ import {
   FinaleBody,
   QuestionBody,
   RoundBody,
-  StopBody,
   TeamsBody,
   TocBody,
 } from './bodies';
@@ -340,11 +340,9 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
       case 'cover':
         return <CoverBody pack={pack} canEdit={canEdit} />;
       case 'cheer':
-        return <CheerBody pack={pack} />;
+        return <CheerBody c={cheersOf(pack)[s.i] ?? {}} />;
       case 'toc':
-        return <TocBody rounds={rounds} roundStart={roundStart} always={pack.stop?.head} onGo={show} />;
-      case 'stop':
-        return <StopBody pack={pack} />;
+        return <TocBody rounds={rounds} roundStart={roundStart} onGo={show} />;
       case 'teams':
         return <TeamsBody teams={teams} onRename={renameTeam} onDelete={deleteTeam} onAdd={addTeam} />;
       case 'stats':
@@ -440,7 +438,6 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
       {/* 문제 고치기 · 내 문제집으로 복사는 이 창 맨 아래에 있습니다 */}
       <Menu
         built={built}
-        pack={pack}
         on={menuOn}
         onGo={show}
         onClose={() => toggleMenu(false)}

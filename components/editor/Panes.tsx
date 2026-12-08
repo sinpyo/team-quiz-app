@@ -7,6 +7,7 @@ import { roundKind, type RoundKind } from '@/lib/kinds';
 import { vars } from '@/lib/css';
 import type { PreviewTarget } from '@/lib/previewTarget';
 import type { Pack, Question } from '@/lib/types';
+import { cheersOf } from '@/lib/cheers';
 import type { Zone } from './blocks';
 import { Area, Field, Text } from './Field';
 import { PresetGrid } from './Picker';
@@ -24,25 +25,23 @@ interface Common {
 /* ── 표지 · 앞뒤 장 ───────────────────────────────── */
 
 interface CoverProps extends Common {
-  onAddStep: () => void;
-  onDelStep: (i: number) => void;
-  onHot: (i: number, on: boolean) => void;
+  onAddCheer: () => void;
+  onDelCheer: (i: number) => void;
   onAddCard: () => void;
   onDelCard: (i: number) => void;
 }
 
-export function CoverPane({ pack, onSet, onFocusTarget, onAddStep, onDelStep, onHot, onAddCard, onDelCard }: CoverProps) {
-  const ch = pack.cheer || {};
-  const st = pack.stop || {};
+export function CoverPane({ pack, onSet, onFocusTarget, onAddCheer, onDelCheer, onAddCard, onDelCard }: CoverProps) {
+  const cheers = cheersOf(pack);
   const f = pack.finale || {};
-  const watch = (type: 'cover' | 'cheer' | 'stop' | 'finale') => ({
-    onFocusCapture: () => onFocusTarget({ type }),
-    onPointerDown: () => onFocusTarget({ type }),
+  const watch = (t: PreviewTarget) => ({
+    onFocusCapture: () => onFocusTarget(t),
+    onPointerDown: () => onFocusTarget(t),
   });
 
   return (
     <>
-      <div className="card" {...watch('cover')}>
+      <div className="card" {...watch({ type: 'cover' })}>
         <div className="card-h">
           <h2>표지</h2>
         </div>
@@ -62,67 +61,38 @@ export function CoverPane({ pack, onSet, onFocusTarget, onAddStep, onDelStep, on
         </div>
       </div>
 
-      <div className="card" {...watch('cheer')}>
-        <div className="card-h">
-          <h2>표지 다음 장</h2>
-        </div>
-        <p className="sub">다 비우면 이 장은 나오지 않습니다</p>
-        <div className="grid">
-          <div className="grid two">
-            <Field label="작은 머리글">
-              <Text path="cheer.kicker" value={ch.kicker || ''} onSet={onSet} />
-            </Field>
-            <Field label="큰 글씨" hint="예: 다 같이 한 잔!">
-              <Text path="cheer.head" value={ch.head || ''} onSet={onSet} />
-            </Field>
-          </div>
-          <Field label="아래 한 줄">
-            <Text path="cheer.foot" value={ch.foot || ''} onSet={onSet} />
-          </Field>
-        </div>
-      </div>
-
-      <div className="card" {...watch('stop')}>
-        <div className="card-h">
-          <h2>규칙 장</h2>
-        </div>
-        <p className="sub">다 비우면 이 장은 나오지 않습니다</p>
-        <div className="grid">
-          <div className="grid two">
-            <Field label="작은 머리글">
-              <Text path="stop.kicker" value={st.kicker || ''} onSet={onSet} />
-            </Field>
-            <Field label="제목" hint="예: 스톱워치">
-              <Text path="stop.head" value={st.head || ''} onSet={onSet} />
-            </Field>
-          </div>
-          <Field label="한 줄 설명">
-            <Text path="stop.sub" value={st.sub || ''} onSet={onSet} />
-          </Field>
-        </div>
-        <h3>차례대로 적는 규칙</h3>
-        <div className="grid">
-          {(st.steps || []).map((it, i) => (
-            <div className="step-row" key={i}>
-              <div className="grow">
-                <Field label={`${i + 1}번`}>
-                  <Text path={`stop.steps.${i}.text`} value={it.text || ''} onSet={onSet} />
-                </Field>
-              </div>
-              <label className="check">
-                <input type="checkbox" checked={!!it.hot} onChange={(e) => onHot(i, e.target.checked)} />
-                강조
-              </label>
-              <IconButton className="btn sm text danger" icon={Trash2} label={`${i + 1}번 규칙 삭제`} onClick={() => onDelStep(i)} />
+      {/* 표지 다음 장 — 기본은 없고, 원하면 한 장씩 넣습니다 */}
+      {cheers.map((c, i) => (
+        <div className="card" key={i} data-cheer={i} {...watch({ type: 'cheer', i })}>
+          <div className="card-h">
+            <h2>표지 다음 장 {i + 1}</h2>
+            <div className="tools">
+              <IconButton className="btn sm text danger" icon={Trash2} label={`표지 다음 장 ${i + 1} 빼기`} onClick={() => onDelCheer(i)} />
             </div>
-          ))}
-          <IconButton className="btn sm secondary" icon={Plus} label="규칙 추가" onClick={onAddStep}>
-            규칙 추가
-          </IconButton>
+          </div>
+          <div className="grid">
+            <div className="grid two">
+              <Field label="큰 글씨" hint="예: 다 같이 한 잔!">
+                <Text path={`cheers.${i}.head`} value={c.head || ''} onSet={onSet} />
+              </Field>
+              <Field label="작은 머리글" hint="큰 글씨 위 작은 글씨">
+                <Text path={`cheers.${i}.kicker`} value={c.kicker || ''} onSet={onSet} />
+              </Field>
+            </div>
+            <Field label="설명" hint="여러 줄로 적을 수 있습니다">
+              <Area path={`cheers.${i}.foot`} value={c.foot || ''} onSet={onSet} rows={3} />
+            </Field>
+          </div>
         </div>
+      ))}
+      <div className="addbar pages">
+        <button type="button" className="add-q" onClick={onAddCheer}>
+          <Plus size={20} strokeWidth={1.75} aria-hidden="true" />
+          표지 다음 장 추가
+        </button>
       </div>
 
-      <div className="card" {...watch('finale')}>
+      <div className="card" {...watch({ type: 'finale' })}>
         <div className="card-h">
           <h2>마지막 장</h2>
         </div>
