@@ -31,6 +31,11 @@ import {
 const OWN_TAP = 'button, a, input, textarea, select, label, summary, iframe, [role="button"], [contenteditable="true"]';
 const ownsTap = (t: EventTarget | null) => t instanceof Element && !!t.closest(OWN_TAP);
 
+/** 글을 넣거나 고르는 칸 — 이 안에서 시작한 손가락 움직임은 밀기로 보지 않습니다.
+    단추 · 링크 위에서 시작한 밀기는 받습니다: 휴대폰의 목차 장은 화면이 거의 라운드 단추라 그러지 않으면 밀 곳이 없습니다 */
+const TYPE_IN = 'input, textarea, select, iframe, [contenteditable="true"]';
+const typesIn = (t: EventTarget | null) => t instanceof Element && !!t.closest(TYPE_IN);
+
 /** 옆으로 스크롤되는 칸 안인지 (팀이 많아 넓어진 결과표 같은 것) */
 function sideScroller(t: EventTarget | null): boolean {
   for (let e = t instanceof Element ? t : null; e && e.id !== 'deck'; e = e.parentElement) {
@@ -299,6 +304,7 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
      넘어간 뒤의 장에 click 이 한 번 더 떨어지는 일도 없습니다 */
   const pointerRef = useRef('');
   const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
+  const swipedAtRef = useRef(0);
   const onDeckPointerDown = useCallback((e: React.PointerEvent) => {
     pointerRef.current = e.pointerType;
   }, []);
@@ -313,9 +319,9 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
   );
   const onDeckTouchStart = useCallback((e: React.TouchEvent) => {
     const t = e.touches[0];
-    // 두 손가락(확대), 단추 위, 옆으로 스크롤되는 칸(넓은 결과표) 안에서 시작한 것은 밀기로 보지 않습니다
+    // 두 손가락(확대), 입력칸, 옆으로 스크롤되는 칸(넓은 결과표, 휴대폰의 라운드 탭 줄) 안에서 시작한 것은 밀기로 보지 않습니다
     swipeRef.current =
-      e.touches.length === 1 && !ownsTap(e.target) && !sideScroller(e.target)
+      e.touches.length === 1 && !typesIn(e.target) && !sideScroller(e.target)
         ? { x: t.clientX, y: t.clientY, t: Date.now() }
         : null;
   }, []);
@@ -329,11 +335,20 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
       const dy = t.clientY - s.y;
       // 빠르게, 옆으로 충분히, 위아래보다 옆으로 더 민 것만
       if (Date.now() - s.t > 800 || Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      swipedAtRef.current = Date.now();
       if (dx < 0) next();
       else prev();
     },
     [next, prev],
   );
+  /* 단추 위에서 시작한 밀기 뒤에 브라우저가 그 단추의 click 을 보내더라도(드물게 그런 브라우저가 있습니다) 받지 않습니다 —
+     목차에서 밀었는데 그 라운드로 가 버리면 안 되니까요 */
+  const onDeckClickCapture = useCallback((e: React.MouseEvent) => {
+    if (Date.now() - swipedAtRef.current < 500) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, []);
 
   /* 휴대폰에서는 라운드 탭이 한 줄로 옆으로 밀리므로(globals.css), 지금 라운드 탭이 보이게 가운데로 옮겨 둡니다 */
   useEffect(() => {
@@ -473,6 +488,7 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
         {...look}
         onPointerDown={onDeckPointerDown}
         onClick={onDeckClick}
+        onClickCapture={onDeckClickCapture}
         onTouchStart={onDeckTouchStart}
         onTouchEnd={onDeckTouchEnd}
       >
