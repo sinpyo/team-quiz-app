@@ -124,6 +124,36 @@ export const BLOCKS: BlockDef[] = [
 
 export const blockById = (id: BlockId) => BLOCKS.find((b) => b.id === id)!;
 
+/** 접힌 문제 카드 머리의 제목 한 줄 — main 은 문제 글, sub 는 옆에 옅게 붙여 구별하는 글(정답이면 isAnswer) */
+export interface QTitle {
+  main: string;
+  sub?: string;
+  isAnswer?: boolean;
+}
+
+const oneLine = (x?: string) => (x ?? '').replace(/\s+/g, ' ').trim();
+
+/** 라운드 문제들의 제목 — 문제를 펼치지 않아도 어느 문제인지 알아보게 합니다.
+    문제 글(큰 글자 + 문장)을 쓰고, 노래(🎵) · 문제 이어 듣기(🎧)처럼 문제마다 같은 글자만 있으면
+    정답을 옅게 붙여 구별합니다. 정답도 없으면(그림 이어그리기 ✏️) 안내 한 줄을 붙입니다 */
+export function titlesOf(qs: Question[]): QTitle[] {
+  const mainOf = (it: Question) => {
+    const m = [oneLine(it.g), oneLine(it.q)].filter(Boolean).join(' ');
+    return m || (it.yt !== undefined ? '🎵' : oneLine(it.s));
+  };
+  const mains = qs.map(mainOf);
+  const seen = new Map<string, number>();
+  for (const m of mains) if (m) seen.set(m, (seen.get(m) ?? 0) + 1);
+  return qs.map((it, i) => {
+    const main = mains[i];
+    if (main && (seen.get(main) ?? 0) < 2) return { main };
+    const answer = oneLine(it.a) || (it.list ?? []).map(([k]) => oneLine(k)).filter(Boolean).join(', ');
+    if (answer) return { main, sub: answer, isAnswer: true };
+    const s = oneLine(it.s);
+    return s && s !== main ? { main, sub: s } : { main };
+  });
+}
+
 /** 이 문제를 목록에서 한 줄로 보여줄 때 */
 export function peekOf(it: Question): string {
   // 노래는 문제마다 같은 안내(전주 재생)보다 🎵 가 알아보기 쉽습니다

@@ -8,7 +8,8 @@
 :is(.page, .ed) .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--krds-gap-2);
   height: var(--krds-height-7); padding: 0 var(--krds-padding-6);
-  border: 1px solid var(--krds-button-tertiary-border); border-radius: var(--krds-radius-medium);
+  /* 글자가 있는 단추라 테두리는 옅게(gray-30). 진한 선은 입력칸과 고른 것에만 씁니다 */
+  border: 1px solid var(--krds-gray-30); border-radius: var(--krds-radius-medium);
   background: var(--krds-button-tertiary-fill); color: var(--krds-text-basic);
   font-size: var(--krds-label-medium); font-weight: var(--krds-weight-regular); line-height: var(--krds-line-height);
   text-decoration: none; white-space: nowrap; cursor: pointer;
@@ -68,14 +69,15 @@
 /* :where 로 묶어 이 기본값의 우선순위를 낮춥니다. 그래야 아래 textarea 나 화면별 규칙이 이깁니다 */
 :is(.page, .ed) :where(input[type='text'], input[type='number'], input[type='url'], input:not([type]), select, textarea) {
   width: 100%; height: var(--krds-height-7); padding: 0 var(--krds-padding-6);
-  border: 1px solid var(--krds-border-gray-dark); border-radius: var(--krds-radius-medium);
+  /* 테두리는 gray-40 — 흰 바탕에서 3:1 로 칸이 보이는 만큼만. 진한 gray-60 은 올렸을 때 */
+  border: 1px solid var(--krds-gray-40); border-radius: var(--krds-radius-medium);
   background: var(--krds-surface-white); color: var(--krds-text-basic);
   font-size: var(--krds-label-medium); line-height: var(--krds-line-height);
   transition: border-color var(--krds-transition);
 }
 :is(.page, .ed) textarea { height: auto; min-height: var(--krds-height-7); padding: var(--krds-padding-5) var(--krds-padding-6); resize: vertical; }
 :is(.page, .ed) :is(input, select, textarea)::placeholder { color: var(--krds-text-disabled); }
-:is(.page, .ed) :is(input, select, textarea):hover { border-color: var(--krds-border-gray-dark); }
+:is(.page, .ed) :is(input, select, textarea):hover { border-color: var(--krds-gray-60); }
 :is(.page, .ed) :is(input, select, textarea):focus { border-color: var(--krds-border-primary); outline: none; }
 :is(.page, .ed) :is(input, select, textarea):focus-visible { outline: none; box-shadow: var(--krds-focus-inset); }
 :is(.page, .ed) :is(input, select, textarea):disabled { background: var(--krds-surface-disabled); color: var(--krds-text-disabled-on); }
@@ -134,8 +136,8 @@
 
 /* ── 고르기 단추 (두세 개 중 하나) ───────────────── */
 :is(.page, .ed) .seg {
-  display: inline-flex; gap: var(--krds-gap-1); padding: var(--krds-padding-1);
-  border: 1px solid var(--krds-border-gray); border-radius: var(--krds-radius-medium-3); background: var(--krds-surface-gray-subtler);
+  display: inline-flex; gap: var(--krds-gap-1); padding: 0.1875rem;
+  border-radius: var(--krds-radius-medium-3); background: var(--krds-gray-10);
 }
 :is(.page, .ed) .seg button {
   height: var(--krds-height-5); padding: 0 var(--krds-padding-5); border: 1px solid transparent; border-radius: var(--krds-radius-medium);
@@ -144,7 +146,7 @@
 }
 :is(.page, .ed) .seg button:hover { color: var(--krds-text-basic); }
 :is(.page, .ed) .seg button.on {
-  border-color: var(--krds-border-primary); background: var(--krds-surface-white);
+  background: var(--krds-surface-white); box-shadow: 0 1px 2px rgb(16 24 64 / 0.14), 0 0 0 1px rgb(16 24 64 / 0.04);
   color: var(--krds-text-primary); font-weight: var(--krds-weight-bold);
 }
 
@@ -168,24 +170,49 @@
 :is(.page, .ed) .more-pop :is(a, button):disabled { color: var(--krds-text-disabled); cursor: default; }
 :is(.page, .ed) .more-pop hr { width: 100%; margin: var(--krds-gap-2) 0; border: 0; border-top: 1px solid var(--krds-divider-gray-light); }
 
-/* ── 창 (KRDS modal) ─────────────────────────────── */
+/* ── 창 (KRDS modal) ─────────────────────────────────
+   창 자체는 스크롤하지 않습니다. 제목(.modal-h)과 아래 단추 줄(.modal-foot)은 제자리에 두고 가운데(.modal-b)만 스크롤합니다.
+   창 전체가 스크롤되면 스크롤 막대가 둥근 모서리를 뚫고 나오고, 끝까지 내린 뒤에는 뒤 화면까지 따라 내려갑니다 */
 :is(.page, .ed) .modal-bg {
   position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: var(--krds-padding-6);
   background: var(--krds-background-dim);
 }
+/* 창이 떠 있는 동안 뒤 화면은 스크롤하지 않습니다 */
+html:has(.modal-bg) { overflow: hidden; }
 :is(.page, .ed) .modal {
-  width: min(47.5rem, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto;  /* KRDS modal large 760px */
-  padding: var(--krds-padding-10); border-radius: var(--krds-radius-xlarge);
+  --mp: var(--krds-padding-10);   /* 창 안쪽 여백 */
+  width: min(47.5rem, 100%); max-height: calc(100dvh - 2rem);  /* KRDS modal large 760px */
+  display: flex; flex-direction: column; overflow: hidden;
+  border-radius: var(--krds-radius-xlarge);
   background: var(--krds-surface-white); box-shadow: var(--krds-elevation-2);
 }
 :is(.page, .ed) .modal.md { width: min(35rem, 100%); }   /* medium 560px */
-:is(.page, .ed) .modal-h { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--krds-gap-5); margin-bottom: var(--krds-gap-5); }
+:is(.page, .ed) .modal-h {
+  flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--krds-gap-5);
+  padding: var(--mp) var(--mp) var(--krds-gap-5);
+}
+:is(.page, .ed) .modal-form { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+:is(.page, .ed) .modal-b {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--krds-gap-1) var(--mp) var(--mp);
+  /* 위아래로 더 있으면 그 가장자리에 옅은 그늘 — 끝까지 내리면 사라집니다 */
+  background:
+    linear-gradient(var(--krds-surface-white) 30%, rgb(255 255 255 / 0)) top / 100% 2.5rem no-repeat local,
+    linear-gradient(rgb(255 255 255 / 0), var(--krds-surface-white) 70%) bottom / 100% 2.5rem no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgb(16 24 64 / 0.12), transparent) top / 100% 0.75rem no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgb(16 24 64 / 0.12), transparent) bottom / 100% 0.75rem no-repeat scroll,
+    var(--krds-surface-white);
+}
+:is(.page, .ed) .modal-b:has(+ .modal-foot) { padding-bottom: var(--krds-gap-5); }
 :is(.page, .ed) .modal-h h2 { margin: 0; font-size: var(--krds-heading-medium); line-height: var(--krds-line-height); }
 :is(.page, .ed) .modal-h p { margin: var(--krds-gap-2) 0 0; color: var(--krds-text-subtle); font-size: var(--krds-body-small); }
 :is(.page, .ed) .modal h3 { margin: var(--krds-gap-7) 0 var(--krds-gap-3); font-size: var(--krds-heading-xxsmall); color: var(--krds-text-subtle); }
-:is(.page, .ed) .modal-foot { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--krds-gap-3); margin-top: var(--krds-gap-7); }
+:is(.page, .ed) .modal-foot {
+  flex: none; display: flex; justify-content: flex-end; flex-wrap: wrap; gap: var(--krds-gap-3);
+  padding: var(--krds-gap-5) var(--mp) var(--mp);
+}
 @media (max-width: 767px) {
-  :is(.page, .ed) .modal { padding: var(--krds-padding-8); }
+  :is(.page, .ed) .modal { --mp: var(--krds-padding-8); }
 }
 
 /* ── 잠깐 뜨는 알림 ───────────────────────────────── */
@@ -423,11 +450,16 @@
    - 없음: 단추(크기 상관없이), 아이콘, 입력칸, 칩, 카드 안에 든 것
    - --sh-1: 바탕 위에 놓인 카드, 타일, 목록 줄 — 아주 옅게
    - --sh-2: 그 카드에 마우스를 올렸거나 펼쳤을 때만
+
+   선(테두리)의 높낮이 — 선이 겹겹이 쌓이면 어지러우므로, 선은 '누르거나 쓰는 것'에만 둡니다.
+   1. 카드 · 타일 · 블록 같은 담는 것: 선 없이 바탕색 차이와 그림자(--sh-1 의 1px 옅은 가장자리)로
+   2. 입력칸: gray-40 한 줄 (쓰는 곳이 바로 보이게)
+   3. 고른 것 · 누르고 있는 것: 라운드 색이나 파랑 2px — 가장 진하게, 한 화면에 몇 개만
    떠 있는 것(창, 메뉴, 떠 있는 미리보기)만 KRDS elevation 을 그대로 씁니다.
    ════════════════════════════════════════════════════ */
 :is(.page, .ed) {
-  --sh-1: 0 1px 2px rgb(16 24 64 / 0.05);
-  --sh-2: 0 6px 16px rgb(16 24 64 / 0.08);
+  --sh-1: 0 0 0 1px rgb(16 24 64 / 0.05), 0 1px 3px rgb(16 24 64 / 0.06);
+  --sh-2: 0 0 0 1px rgb(16 24 64 / 0.05), 0 8px 20px rgb(16 24 64 / 0.10);
 }
 
 /* 단추 — 둥글게, 강조 단추는 굵게. 그림자는 없습니다 */
@@ -455,7 +487,7 @@
 .page .top { margin-bottom: var(--krds-gap-6); }
 
 /* 카드 — 흰 '게임판' */
-.page .card { border-radius: 1.25rem; border-color: var(--krds-gray-20); box-shadow: var(--sh-1); }
+.page .card { border-radius: 1.25rem; border-color: transparent; box-shadow: var(--sh-1); }
 
 /* 홈 배너 — 파랑에서 보라로, 큰 그림 글자 셋 */
 .page .banner {
@@ -499,7 +531,7 @@
 .page .perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--krds-gap-4); margin: 0; padding: 0; list-style: none; }
 .page .perks li {
   display: grid; gap: var(--krds-gap-1); padding: var(--krds-padding-7); border-radius: 1.25rem; background: #fff;
-  border: 1px solid var(--krds-gray-20); box-shadow: var(--sh-1);
+  border: 1px solid transparent; box-shadow: var(--sh-1);
 }
 .page .perks li > span:first-child { font-family: var(--krds-font-emoji); font-size: 2rem; line-height: 1; margin-bottom: var(--krds-gap-3); }
 .page .perks b { font-size: var(--krds-label-large); font-weight: 800; }
@@ -513,7 +545,7 @@
 /* 템플릿 — 게임 타일: 위쪽 색 면에 큰 그림 글자 */
 .page .tpl-grid { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: var(--krds-gap-6); }
 .page .tpl {
-  padding: 0; overflow: hidden; gap: 0; min-height: 0; border: 1px solid var(--krds-gray-20); border-radius: 1.25rem;
+  padding: 0; overflow: hidden; gap: 0; min-height: 0; border: 1px solid transparent; border-radius: 1.25rem;
   box-shadow: var(--sh-1); transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
 }
 .page .tpl:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--tc, var(--krds-primary-50)) 55%, white); box-shadow: var(--sh-2); }
@@ -543,7 +575,7 @@
 .page .packs { display: grid; gap: var(--krds-gap-4); border-top: 0; }
 .page .pack {
   position: relative; flex-wrap: nowrap; padding: var(--krds-padding-5) var(--krds-padding-6);
-  border: 1px solid var(--krds-gray-20); border-radius: 1.25rem; background: #fff; box-shadow: var(--sh-1); cursor: pointer;
+  border: 1px solid transparent; border-radius: 1.25rem; background: #fff; box-shadow: var(--sh-1); cursor: pointer;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 .page .pack:hover { border-color: color-mix(in srgb, var(--tc, var(--krds-primary-50)) 55%, white); box-shadow: var(--sh-2); }

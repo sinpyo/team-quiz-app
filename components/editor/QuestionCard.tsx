@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { FIXED, allowedBlocks, hasBlock, strayBlocks, type RoundKind } from '@/lib/kinds';
 import type { Glyph, Question } from '@/lib/types';
 import { IconButton } from '../ui/IconButton';
-import { BLOCKS, peekOf, type BlockDef, type BlockId, type Zone } from './blocks';
+import { BLOCKS, type BlockDef, type BlockId, type QTitle, type Zone } from './blocks';
 import { Area, Text } from './Field';
 import { PairsInput, StringsInput } from './ListInput';
 import { SongField } from './SongField';
@@ -65,6 +65,8 @@ interface Props {
   open: boolean;
   /** 지금 미리보기에 이 문제가 보이는지 */
   pv?: boolean;
+  /** 접혀 있을 때 머리에 보이는 제목 (blocks.ts titlesOf) */
+  title: QTitle;
   onToggle: () => void;
   /** 글자를 칠 때 */
   onPut: (path: string, value: unknown) => void;
@@ -177,12 +179,12 @@ function syncAnswer(before: string[], after: string[], a?: string): string | und
 }
 
 export function QuestionCard(props: Props) {
-  const { it, kind, i, ri, open, pv, onToggle, onPut, onPatch, onMove, onDup, onDel, onFocusZone } = props;
+  const { it, kind, i, ri, open, pv, title, onToggle, onPut, onPatch, onMove, onDup, onDel, onFocusZone } = props;
   const allowed = allowedBlocks(kind);
   const fixed = new Set<BlockId>(FIXED[kind]);
   const stray = new Set(strayBlocks(kind, it));
   const p = `rounds.${ri}.q.${i}.`;
-  const peek = peekOf(it);
+  const said = [title.main, title.sub ? (title.isAnswer ? '정답 ' : '') + title.sub : ''].filter(Boolean).join(', ');
 
   const body = (id: BlockId): ReactNode => {
     switch (id) {
@@ -334,16 +336,23 @@ export function QuestionCard(props: Props) {
   return (
     <div className="qcard" data-open={open ? 1 : 0} data-qid={it.id} data-pv={pv ? '' : undefined}>
       <div className="qrow">
-        {/* 머리에는 번호(Q1, Q2)만 둡니다. 내용은 펼쳐서 봅니다 — 화면 낭독기에만 내용을 같이 읽어 줍니다 */}
+        {/* 접혀 있으면 번호 뒤에 문제 글을 한 줄로 보여 줍니다(길면 … 로 줄이고, 마우스를 올리면 전부).
+            펼치면 바로 아래 '문제' 칸에 같은 글이 있으므로 번호(Q1, Q2)만 둡니다 */}
         <button
           className="qhead"
           type="button"
           onClick={onToggle}
           aria-expanded={open}
-          aria-label={[`Q${i + 1}`, it.tag, peek].filter(Boolean).join(' ')}
+          aria-label={[`Q${i + 1}`, it.tag, said].filter(Boolean).join(' ')}
         >
           <span className="qn">Q{i + 1}</span>
           {it.tag ? <span className="badge point">{it.tag}</span> : null}
+          {!open ? (
+            <span className="qtitle" title={said || undefined} aria-hidden="true">
+              {title.main ? <span className="qt">{title.main}</span> : <span className="qt empty">아직 비어 있습니다</span>}
+              {title.sub ? <span className="qa">{title.isAnswer ? '→ ' + title.sub : title.sub}</span> : null}
+            </span>
+          ) : null}
         </button>
         <div className="qtools">
           <IconButton icon={ArrowUp} label="위로 옮기기" onClick={() => onMove(i, -1)} />

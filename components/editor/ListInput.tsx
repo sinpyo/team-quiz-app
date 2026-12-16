@@ -29,7 +29,7 @@ export function StringsInput({ value, addLabel, placeholder, onType, onShape }: 
           <IconButton className="btn sm text" icon={X} label={`${i + 1}번째 칸 빼기`} onClick={() => onShape(value.filter((_, k) => k !== i))} />
         </div>
       ))}
-      <IconButton className="btn sm secondary" icon={Plus} label={addLabel} onClick={() => onShape([...value, ''])}>
+      <IconButton className="btn sm text" icon={Plus} label={addLabel} onClick={() => onShape([...value, ''])}>
         {addLabel}
       </IconButton>
     </div>
@@ -54,7 +54,7 @@ export function PairsInput({ value, onType, onShape }: PairsProps) {
           <IconButton className="btn sm text" icon={X} label={`${i + 1}번째 줄 빼기`} onClick={() => onShape(value.filter((_, n) => n !== i))} />
         </div>
       ))}
-      <IconButton className="btn sm secondary" icon={Plus} label="줄 추가" onClick={() => onShape([...value, ['', '']])}>
+      <IconButton className="btn sm text" icon={Plus} label="줄 추가" onClick={() => onShape([...value, ['', '']])}>
         줄 추가
       </IconButton>
     </div>

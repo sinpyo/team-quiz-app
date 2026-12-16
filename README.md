@@ -86,10 +86,15 @@
   라운드 카드 머리의 ↑ ↓ 도 그대로 씁니다
 - **복제** — 라운드 카드 머리의 복제 단추는 라운드를 문제까지 통째로 바로 아래에 하나 더 만들고(이름 뒤에 '(복사본)'),
   문제 카드의 복제 단추는 문제 하나를 바로 아래에 만들어 펼칩니다. 복제본에는 이름표(`id`)를 새로 붙여 점수가 섞이지 않습니다
-- **미리보기에 보이는 칸** — 오른쪽 미리보기가 지금 보여 주는 카드(표지, 표지 다음 장, 마지막 장, 라운드, 문제)에
-  은은한 바깥 테두리와 작은 `미리보기` 꼬리표가 붙습니다(`data-pv`)
+- **미리보기에 보이는 칸** — 오른쪽 미리보기가 지금 보여 주는 카드(표지, 표지 다음 장, 마지막 장, 라운드, 문제)
+  위 가장자리에 작은 `미리보기` 꼬리표가 붙습니다(`data-pv`)
 - 홈의 `내 문제집` 은 줄 아무 곳이나 누르면 고치는 화면으로 갑니다. 줄에는 `진행` 과 `더 보기` 만 있습니다
-- 문제 카드 머리에는 번호(Q1, Q2)만 둡니다. 내용은 카드를 펼쳐서 봅니다
+- **문제 카드 제목** — 접혀 있으면 번호(Q1, Q2) 뒤에 문제 글이 한 줄로 보입니다. 길면 `…` 로 줄이고
+  마우스를 올리면 전부 보입니다(휴대폰은 두 줄까지). 펼치면 바로 아래 `문제` 칸에 같은 글이 있으므로 번호만 둡니다.
+  노래(🎵) · 문제 이어 듣기(🎧)처럼 문제마다 같은 글자만 있으면 `→ 정답` 을 옅게 붙여 구별합니다(`titlesOf`)
+- **창(모달)** — 제목과 아래 단추 줄은 제자리에 두고 가운데만 스크롤합니다. 창이 떠 있는 동안 뒤 화면은 움직이지 않습니다
+- **선(테두리)은 누르거나 쓰는 것에만** — 카드 · 구역 · 블록 · 고르기 타일은 선 없이 바탕색 차이와 옅은 그림자로 나누고,
+  선은 입력칸(gray-40)과 고른 것(라운드 색 · 파랑)에만 둡니다. 선이 겹겹이 쌓이면 어디를 눌러야 할지 흐려져서입니다
 - 아이콘만으로 뜻이 통하는 단추(옮기기, 복제, 삭제, 되돌리기, 공유, 더 보기, 들어 보기)는 글자 없이 아이콘만 두고,
   마우스를 올리면 말풍선(`data-tip`)으로 이름이 뜹니다
 
@@ -248,9 +253,9 @@ PKCE(가로챈 code 로 못 쓰게) · nonce(남의 토큰 끼워 넣기 막기)
 | light 기본 색 (primary · secondary · gray · point · danger · warning · success · information · graphic) | `--krds-primary-50` 처럼 `--krds-<색>-<단계>` | 공식 값 그대로 |
 | light 글자 basic / subtle / disabled / primary | `--krds-text-basic` / `-subtle` / `-disabled` / `-primary` | gray-90 / gray-70 / gray-40 / primary-60 |
 | light 바탕 · 테두리 · 구분선 | `--krds-surface-*` · `--krds-border-*` · `--krds-divider-*` | white, gray-5 · gray-20 / 30 / 60, primary-50 |
-| 단추 primary / secondary / tertiary / text | `.btn.primary` / `.secondary` / (기본) / `.text` | primary-50 채움 / primary-5 바탕 + primary-50 테두리 / gray-60 테두리 / 테두리 없음 |
+| 단추 primary / secondary / tertiary / text | `.btn.primary` / `.secondary` / (기본) / `.text` | primary-50 채움 / primary-5 바탕 + primary-50 테두리 / gray-30 테두리(KRDS 는 gray-60, 선을 줄이려고 옅게) / 테두리 없음 |
 | 단추 xsmall / small / medium / large | `.btn.xs` / `.sm` / (기본) / `.lg` | 32 / 40 / 48 / 56px |
-| 입력칸 | `input` · `select` · `textarea` | 48px, gray-60 테두리 (문제 고치기 화면은 small 40px) |
+| 입력칸 | `input` · `select` · `textarea` | 48px, gray-40 테두리 — 흰 바탕에서 3:1, 올리면 gray-60 (KRDS 는 gray-60. 문제 고치기 화면은 small 40px) |
 | 초점 표시 | `--krds-focus` | primary-50, 4px 링 |
 | 덮개 (모달 뒤) | `--krds-background-dim` | black 75% |
 

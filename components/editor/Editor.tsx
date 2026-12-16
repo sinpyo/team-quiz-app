@@ -673,8 +673,8 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
             </span>
           </small>
         </div>
-        <IconButton className="btn sm" icon={Undo2} label="되돌리기 (Ctrl+Z)" onClick={undo} disabled={!canUndo} />
-        <MoreMenu>
+        <IconButton className="btn sm text" icon={Undo2} label="되돌리기 (Ctrl+Z)" onClick={undo} disabled={!canUndo} />
+        <MoreMenu quiet>
             {!isTpl ? (
               <button type="button" onClick={toTemplate} disabled={savingTpl}>
                 {savingTpl ? '템플릿으로 저장하는 중…' : '템플릿으로 저장'}
@@ -692,7 +692,7 @@ export function Editor({ packId, title, initial, initialUpdatedAt, viewToken, mi
             </button>
         </MoreMenu>
         {!isTpl && mine ? (
-          <a className="btn sm icon" href={'/share/' + packId} aria-label="같이 고칠 사람 초대" data-tip="같이 고칠 사람 초대">
+          <a className="btn sm text icon" href={'/share/' + packId} aria-label="같이 고칠 사람 초대" data-tip="같이 고칠 사람 초대">
             <Ico icon={Share2} />
           </a>
         ) : null}

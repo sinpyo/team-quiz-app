@@ -76,18 +76,20 @@ export function Picker({ onPick, onClose, onAi }: Props) {
           <IconButton className="btn sm text" icon={X} size={20} label="닫기" onClick={onClose} />
         </div>
 
-        {onAi ? (
-          <div className="ai-start">
-            <span>
-              <b>AI로 라운드 만들기</b>
-              <span className="d">모양과 주제만 정하면 라운드 이름, 하는 방법, 문제까지 만들어 줍니다</span>
-            </span>
-            <IconButton className="btn sm primary" icon={Sparkles} label="AI로 라운드 만들기" onClick={onAi}>
-              AI로 만들기
-            </IconButton>
-          </div>
-        ) : null}
-        <PresetGrid onPick={onPick} onSolo={() => onPick(null)} />
+        <div className="modal-b">
+          {onAi ? (
+            <div className="ai-start">
+              <span>
+                <b>AI로 라운드 만들기</b>
+                <span className="d">모양과 주제만 정하면 라운드 이름, 하는 방법, 문제까지 만들어 줍니다</span>
+              </span>
+              <IconButton className="btn sm primary" icon={Sparkles} label="AI로 라운드 만들기" onClick={onAi}>
+                AI로 만들기
+              </IconButton>
+            </div>
+          ) : null}
+          <PresetGrid onPick={onPick} onSolo={() => onPick(null)} />
+        </div>
       </div>
     </div>
   );

@@ -8,7 +8,7 @@ import { vars } from '@/lib/css';
 import type { PreviewTarget } from '@/lib/previewTarget';
 import type { Pack, Question } from '@/lib/types';
 import { cheersOf } from '@/lib/cheers';
-import type { Zone } from './blocks';
+import { titlesOf, type Zone } from './blocks';
 import { Area, Field, Text } from './Field';
 import { PresetGrid } from './Picker';
 import type { Preset } from './presets';
@@ -209,6 +209,7 @@ export function RoundPane(props: RoundProps) {
   const r = pack.rounds[ri];
   if (!r) return null;
   const qs: Question[] = r.q || [];
+  const titles = titlesOf(qs);
   const kind = roundKind(r);
   const watchRound = {
     onFocusCapture: () => onFocusTarget({ type: 'round', ri }),
@@ -282,6 +283,7 @@ export function RoundPane(props: RoundProps) {
             <QuestionCard
               key={it.id ?? i}
               it={it}
+              title={titles[i]}
               kind={kind ?? 'free'}
               i={i}
               ri={ri}

@@ -127,41 +127,43 @@ export function AiDialog({ mode, kind: fixedKind, choices, round, avoid, onDone,
 
         {res ? (
           <>
-            {res.round ? (
-              <dl className="ai-round">
-                <dt>라운드 이름</dt>
-                <dd>
-                  <b>{res.round.t}</b>
-                </dd>
-                <dt>하는 방법</dt>
-                <dd>{res.round.how}</dd>
-              </dl>
-            ) : null}
-            <p className="hint ai-top">
-              넣을 문제를 고르세요.{res.dropped ? ` 형식이 맞지 않거나 이미 있는 문제 ${res.dropped}개는 뺐습니다.` : ''}
-            </p>
-            <ul className="ai-list">
-              {res.items.map((it, i) => {
-                const l = line(it);
-                return (
-                  <li key={i}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={!!pick[i]}
-                        onChange={(e) => setPick((p) => p.map((v, k) => (k === i ? e.target.checked : v)))}
-                      />
-                      <span>
-                        <span className="q">{l.q}</span>
-                        {l.a ? <b className="a">{l.a}</b> : null}
-                        {it.note ? <span className="n">{it.note}</span> : null}
-                      </span>
-                    </label>
-                  </li>
-                );
-              })}
-            </ul>
-            <p className="warn">AI가 만든 문제는 틀릴 수 있습니다. 넣기 전에 정답을 한 번 확인해 주세요.</p>
+            <div className="modal-b">
+              {res.round ? (
+                <dl className="ai-round">
+                  <dt>라운드 이름</dt>
+                  <dd>
+                    <b>{res.round.t}</b>
+                  </dd>
+                  <dt>하는 방법</dt>
+                  <dd>{res.round.how}</dd>
+                </dl>
+              ) : null}
+              <p className="hint ai-top">
+                넣을 문제를 고르세요.{res.dropped ? ` 형식이 맞지 않거나 이미 있는 문제 ${res.dropped}개는 뺐습니다.` : ''}
+              </p>
+              <ul className="ai-list">
+                {res.items.map((it, i) => {
+                  const l = line(it);
+                  return (
+                    <li key={i}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={!!pick[i]}
+                          onChange={(e) => setPick((p) => p.map((v, k) => (k === i ? e.target.checked : v)))}
+                        />
+                        <span>
+                          <span className="q">{l.q}</span>
+                          {l.a ? <b className="a">{l.a}</b> : null}
+                          {it.note ? <span className="n">{it.note}</span> : null}
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="warn">AI가 만든 문제는 틀릴 수 있습니다. 넣기 전에 정답을 한 번 확인해 주세요.</p>
+            </div>
             <div className="modal-foot">
               <button type="button" className="btn text" onClick={() => setRes(null)}>
                 주제 바꾸기
@@ -181,85 +183,87 @@ export function AiDialog({ mode, kind: fixedKind, choices, round, avoid, onDone,
           </>
         ) : (
           <form
-            className="grid"
+            className="modal-form"
             onSubmit={(e) => {
               e.preventDefault();
               void make();
             }}
           >
-            {shapes.length > 1 ? (
-              <div className="field">
-                <span>문제 모양</span>
-                <div className="chips" role="radiogroup" aria-label="문제 모양">
-                  {shapes.map((x) => (
-                    <button
-                      key={x.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={kind === x.id}
-                      className={'chip' + (kind === x.id ? ' on' : '')}
-                      onClick={() => setKind(x.id)}
-                    >
-                      {x.name}
-                    </button>
-                  ))}
+            <div className="modal-b grid">
+              {shapes.length > 1 ? (
+                <div className="field">
+                  <span>문제 모양</span>
+                  <div className="chips" role="radiogroup" aria-label="문제 모양">
+                    {shapes.map((x) => (
+                      <button
+                        key={x.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={kind === x.id}
+                        className={'chip' + (kind === x.id ? ' on' : '')}
+                        onClick={() => setKind(x.id)}
+                      >
+                        {x.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              <label className="f">
+                <span>주제</span>
+                <input
+                  ref={topicRef}
+                  type="text"
+                  value={topic}
+                  maxLength={80}
+                  placeholder={kind === 'song' ? '예: 2000년대 발라드, 여름 노래' : '예: 2000년대 한국 영화, 우리 회사 업계 용어'}
+                  onChange={(e) => setTopic(e.target.value)}
+                />
+              </label>
+              <div className="grid two">
+                <div className="field">
+                  <span>개수</span>
+                  <div className="seg">
+                    {COUNTS.map((n) => (
+                      <button key={n} type="button" className={count === n ? 'on' : ''} onClick={() => setCount(n)}>
+                        {n}개
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="field">
+                  <span>난이도</span>
+                  <div className="seg">
+                    {(Object.keys(LEVELS) as Level[]).map((l) => (
+                      <button key={l} type="button" className={level === l ? 'on' : ''} onClick={() => setLevel(l)}>
+                        {LEVELS[l]}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            ) : null}
-            <label className="f">
-              <span>주제</span>
-              <input
-                ref={topicRef}
-                type="text"
-                value={topic}
-                maxLength={80}
-                placeholder={kind === 'song' ? '예: 2000년대 발라드, 여름 노래' : '예: 2000년대 한국 영화, 우리 회사 업계 용어'}
-                onChange={(e) => setTopic(e.target.value)}
-              />
-            </label>
-            <div className="grid two">
-              <div className="field">
-                <span>개수</span>
-                <div className="seg">
-                  {COUNTS.map((n) => (
-                    <button key={n} type="button" className={count === n ? 'on' : ''} onClick={() => setCount(n)}>
-                      {n}개
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className="field">
-                <span>난이도</span>
-                <div className="seg">
-                  {(Object.keys(LEVELS) as Level[]).map((l) => (
-                    <button key={l} type="button" className={level === l ? 'on' : ''} onClick={() => setLevel(l)}>
-                      {LEVELS[l]}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <label className="f">
+                <span>
+                  함께하는 사람 <em>없어도 됩니다</em>
+                </span>
+                <input
+                  type="text"
+                  value={who}
+                  maxLength={60}
+                  placeholder="예: 30대 회사 동료 20명"
+                  onChange={(e) => setWho(e.target.value)}
+                />
+              </label>
+              {kind === 'song' ? (
+                <p className="hint">AI는 노래 제목과 가수만 정합니다. 유튜브 링크는 문제마다 &lsquo;유튜브에서 찾기&rsquo;로 찾아 붙여 주세요.</p>
+              ) : kind === 'cho' ? (
+                <p className="hint">AI는 정답만 정하고, 초성은 앱이 직접 계산합니다.</p>
+              ) : null}
+              {err ? <p className="warn">{err}</p> : null}
+              <p className="hint">
+                주제와 이 문제집에 이미 있는 정답이 Google Gemini로 전달됩니다. 한 사람이 하루 30번까지 쓸 수 있습니다.
+              </p>
             </div>
-            <label className="f">
-              <span>
-                함께하는 사람 <em>없어도 됩니다</em>
-              </span>
-              <input
-                type="text"
-                value={who}
-                maxLength={60}
-                placeholder="예: 30대 회사 동료 20명"
-                onChange={(e) => setWho(e.target.value)}
-              />
-            </label>
-            {kind === 'song' ? (
-              <p className="hint">AI는 노래 제목과 가수만 정합니다. 유튜브 링크는 문제마다 &lsquo;유튜브에서 찾기&rsquo;로 찾아 붙여 주세요.</p>
-            ) : kind === 'cho' ? (
-              <p className="hint">AI는 정답만 정하고, 초성은 앱이 직접 계산합니다.</p>
-            ) : null}
-            {err ? <p className="warn">{err}</p> : null}
-            <p className="hint">
-              주제와 이 문제집에 이미 있는 정답이 Google Gemini로 전달됩니다. 한 사람이 하루 30번까지 쓸 수 있습니다.
-            </p>
             <div className="modal-foot">
               <button type="button" className="btn text" onClick={onClose}>
                 취소
