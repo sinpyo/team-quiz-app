@@ -4,7 +4,7 @@ import { Ban, Grid3x3, Grip, PartyPopper, Pipette, Sparkles, type LucideIcon } f
 
 import { BRAND, ROUND_COLORS, roundColor } from '@/lib/colors';
 import { vars } from '@/lib/css';
-import { BACKDROPS, PATTERNS, fitBackdrop } from '@/lib/looks';
+import { BACKDROPS, EFFECTS, PATTERNS, THEMES, fitBackdrop, resolveLook, sameLook } from '@/lib/looks';
 import type { Look, Pack } from '@/lib/types';
 
 /** 꾸미기 화면에서 미리보기로 볼 장 */
@@ -37,7 +37,10 @@ interface Props {
   hasQ: boolean;
 }
 
-/* 퀴즈 화면 꾸미기 — 바탕, 무늬, 강조 색, 표지의 단축키 안내.
+/** 한 번에 꾸미기를 고르면 바탕 · 빛 · 무늬 · 색을 모두 그 묶음으로 바꿉니다 (단축키 안내는 그대로) */
+const CLEAR: Partial<Look> = { bg: undefined, pattern: undefined, accent: undefined, fx: undefined };
+
+/* 퀴즈 화면 꾸미기 — 한 번에 꾸미기, 바탕, 빛 효과, 무늬, 강조 색, 표지의 단축키 안내.
    값은 pack.look 에 들어가고, 오른쪽 미리보기와 퀴즈 화면이 같은 값으로 그립니다 (lib/looks.ts) */
 export function LookPane({ pack, onLook, sample, onSample, hasRound, hasQ }: Props) {
   const look = pack.look || {};
@@ -48,6 +51,9 @@ export function LookPane({ pack, onLook, sample, onSample, hasRound, hasQ }: Pro
   const ac = look.accent ? roundColor(look.accent) : BRAND;
   const acCustom = !ROUND_COLORS.some((c) => c.hex === ac);
   const off = (s: Sample) => (s === 'round' && !hasRound) || ((s === 'q' || s === 'answer') && !hasQ);
+  const fx = look.fx || 'glow';
+  // 빛 효과 고르기 칸은 지금 고른 바탕 위에 그려서 보여 줍니다
+  const cur = resolveLook(look);
 
   return (
     <>
@@ -59,7 +65,7 @@ export function LookPane({ pack, onLook, sample, onSample, hasRound, hasQ }: Pro
               <button
                 type="button"
                 className="btn sm text"
-                onClick={() => onLook({ bg: undefined, pattern: undefined, accent: undefined, hideKeys: undefined })}
+                onClick={() => onLook({ ...CLEAR, hideKeys: undefined })}
               >
                 처음대로
               </button>
@@ -82,6 +88,36 @@ export function LookPane({ pack, onLook, sample, onSample, hasRound, hasQ }: Pro
               {n}
             </button>
           ))}
+        </div>
+      </div>
+
+      <div className="card look-card">
+        <div className="card-h">
+          <h2>한 번에 꾸미기</h2>
+        </div>
+        <p className="sub">잘 어울리는 바탕, 빛, 무늬, 색을 묶어 두었습니다. 고른 뒤 아래에서 하나씩 더 바꿔도 됩니다.</p>
+        <div className="themes" role="radiogroup" aria-label="한 번에 꾸미기">
+          {THEMES.map((t) => {
+            const r = resolveLook(t.look);
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="radio"
+                aria-checked={sameLook(look, t.look)}
+                className={'theme ' + r.tone}
+                data-fx={r.fx}
+                style={vars({ '--tile': r.image || r.base, '--tac': r.accent || BRAND })}
+                onClick={() => onLook({ ...CLEAR, ...t.look })}
+              >
+                <span className="mini" aria-hidden="true">
+                  <b>가</b>
+                  <i />
+                </span>
+                <b>{t.name}</b>
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -129,6 +165,36 @@ export function LookPane({ pack, onLook, sample, onSample, hasRound, hasQ }: Pro
             글자가 잘 읽히도록 고른 색을 조금 {fitted!.tone === 'light' ? '밝게' : '어둡게'} 바꿔서 씁니다.
           </p>
         ) : null}
+      </div>
+
+      <div className="card look-card">
+        <div className="card-h">
+          <h2>빛 효과</h2>
+        </div>
+        <p className="sub">장마다 그 장의 색으로 바탕에 빛이 번집니다. 라운드가 바뀌면 빛 색도 따라 바뀝니다.</p>
+        <div className="fxs" role="radiogroup" aria-label="빛 효과">
+          {EFFECTS.map((e) => (
+            <button
+              key={e.id}
+              type="button"
+              role="radio"
+              aria-checked={fx === e.id}
+              className={'fxt ' + cur.tone}
+              data-fx={e.id}
+              title={e.desc}
+              style={vars({ '--tile': cur.image || cur.base, '--tac': ac })}
+              onClick={() => onLook({ fx: e.id === 'glow' ? undefined : e.id })}
+            >
+              <span className="mini" aria-hidden="true">
+                <b>가</b>
+              </span>
+              <b>
+                {e.name}
+                {e.id === 'glow' ? <small> 기본</small> : null}
+              </b>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="card look-card">

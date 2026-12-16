@@ -91,12 +91,14 @@ export interface Finale {
   cards?: FinaleCard[];
 }
 
-/** 퀴즈 화면 꾸미기 (lib/looks.ts). 비어 있으면 흰 바탕, 무늬 없음, 기본 파랑입니다 */
+/** 퀴즈 화면 꾸미기 (lib/looks.ts). 비어 있으면 흰 바탕, 빛 번짐, 무늬 없음, 기본 파랑입니다 */
 export interface Look {
   /** 바탕 — 미리 만든 바탕 이름(BACKDROPS 의 id) 또는 직접 고른 색 '#rrggbb' */
   bg?: string;
   /** 바탕 무늬 — PATTERNS 의 id */
   pattern?: string;
+  /** 빛 효과 — EFFECTS 의 id. 비어 있으면 '빛 번짐'(기본), 'none' 이면 끔 */
+  fx?: string;
   /** 강조 색 — 표지, 목차, 팀 이름, 결과, 마지막 장과 진행 막대, 단추에 씁니다 */
   accent?: string;
   /** 표지의 단축키 안내를 숨깁니다 */

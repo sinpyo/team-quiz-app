@@ -15,8 +15,9 @@ export function CoverBody({ pack, canEdit }: { pack: Pack; canEdit: boolean }) {
       <h1>{pack.title || '퀴즈'}</h1>
       {pack.lede ? <p className="lede">{pack.lede}</p> : null}
       {/* 꾸미기에서 끌 수 있습니다 — 모두가 보는 화면에서 진행자용 안내를 감추고 싶을 때 */}
+      {/* 키보드 안내는 컴퓨터에서, 손가락 안내는 휴대폰 · 태블릿에서만 보입니다 (globals.css '손가락으로 넘기기') */}
       {pack.look?.hideKeys ? null : (
-        <div className="keys">
+        <div className="keys k-desk">
           <span>
             <kbd>→</kbd> 정답 공개 / 다음
           </span>
@@ -41,6 +42,14 @@ export function CoverBody({ pack, canEdit }: { pack: Pack; canEdit: boolean }) {
               <kbd>E</kbd> 문제 고치기
             </span>
           ) : null}
+        </div>
+      )}
+      {pack.look?.hideKeys ? null : (
+        <div className="keys k-touch">
+          <span>화면을 누르면 정답 공개 / 다음</span>
+          <span>왼쪽 끝을 누르면 이전</span>
+          <span>옆으로 밀어도 넘어갑니다</span>
+          <span>메뉴에서 라운드 이동</span>
         </div>
       )}
     </div>

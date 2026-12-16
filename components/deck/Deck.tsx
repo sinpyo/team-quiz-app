@@ -27,6 +27,18 @@ import {
   TocBody,
 } from './bodies';
 
+/** 누르면 제 할 일을 하는 것 — 이 위를 누르면 장을 넘기지 않습니다 */
+const OWN_TAP = 'button, a, input, textarea, select, label, summary, iframe, [role="button"], [contenteditable="true"]';
+const ownsTap = (t: EventTarget | null) => t instanceof Element && !!t.closest(OWN_TAP);
+
+/** 옆으로 스크롤되는 칸 안인지 (팀이 많아 넓어진 결과표 같은 것) */
+function sideScroller(t: EventTarget | null): boolean {
+  for (let e = t instanceof Element ? t : null; e && e.id !== 'deck'; e = e.parentElement) {
+    if (e.scrollWidth > e.clientWidth + 1 && /^(auto|scroll)$/.test(getComputedStyle(e).overflowX)) return true;
+  }
+  return false;
+}
+
 const DEFAULT_TEAMS: Team[] = [
   { id: 't1', name: '1팀' },
   { id: 't2', name: '2팀' },
@@ -279,6 +291,58 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
     return () => window.removeEventListener('keydown', onKey);
   }, [next, prev, jumpRound, show, toggleMenu, total, editHref]);
 
+  /* ── 손가락 ─────────────────────────────────────
+     휴대폰 · 태블릿에는 키보드가 없으니 화면을 누르면 넘어갑니다(정답 공개 → 다음 장, → 키와 같음).
+     왼쪽 4분의 1을 누르면 이전 장이고, 옆으로 밀어도 됩니다(왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전).
+     단추 · 입력칸 · 링크는 원래 하던 일을 하고, 마우스로 누르는 것은 지금처럼 아무 일도 안 합니다.
+     누르기는 브라우저가 '눌렀다'고 정한 click 으로 받습니다 — 스크롤하거나 꾹 누른 것은 click 이 오지 않고,
+     넘어간 뒤의 장에 click 이 한 번 더 떨어지는 일도 없습니다 */
+  const pointerRef = useRef('');
+  const swipeRef = useRef<{ x: number; y: number; t: number } | null>(null);
+  const onDeckPointerDown = useCallback((e: React.PointerEvent) => {
+    pointerRef.current = e.pointerType;
+  }, []);
+  const onDeckClick = useCallback(
+    (e: React.MouseEvent) => {
+      if (pointerRef.current !== 'touch' || menuOnRef.current) return;
+      if (ownsTap(e.target) || window.getSelection()?.toString()) return;
+      if (e.clientX < window.innerWidth / 4) prev();
+      else next();
+    },
+    [next, prev],
+  );
+  const onDeckTouchStart = useCallback((e: React.TouchEvent) => {
+    const t = e.touches[0];
+    // 두 손가락(확대), 단추 위, 옆으로 스크롤되는 칸(넓은 결과표) 안에서 시작한 것은 밀기로 보지 않습니다
+    swipeRef.current =
+      e.touches.length === 1 && !ownsTap(e.target) && !sideScroller(e.target)
+        ? { x: t.clientX, y: t.clientY, t: Date.now() }
+        : null;
+  }, []);
+  const onDeckTouchEnd = useCallback(
+    (e: React.TouchEvent) => {
+      const s = swipeRef.current;
+      swipeRef.current = null;
+      if (!s || menuOnRef.current) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - s.x;
+      const dy = t.clientY - s.y;
+      // 빠르게, 옆으로 충분히, 위아래보다 옆으로 더 민 것만
+      if (Date.now() - s.t > 800 || Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      if (dx < 0) next();
+      else prev();
+    },
+    [next, prev],
+  );
+
+  /* 휴대폰에서는 라운드 탭이 한 줄로 옆으로 밀리므로(globals.css), 지금 라운드 탭이 보이게 가운데로 옮겨 둡니다 */
+  useEffect(() => {
+    const tabs = document.querySelector<HTMLElement>('#deck .slide.on .tabs');
+    const on = tabs?.querySelector<HTMLElement>('.tab.on');
+    if (!tabs || !on || tabs.scrollWidth <= tabs.clientWidth) return;
+    tabs.scrollLeft = on.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2;
+  }, [cur]);
+
   /* ── 화면 제목 ──────────────────────────────────── */
   useEffect(() => {
     if (pack.title) document.title = pack.title;
@@ -403,7 +467,15 @@ export function Deck({ pack, editHref = null, copyFrom = null }: Props) {
     <>
       {/* 150장을 모두 그려 둡니다. 지금 장만 .on 이 붙어 보이고, 나머지는 숨어 있습니다.
           Ctrl+P 로 뽑을 때 인쇄 규칙이 전부 펼치므로 이 구조라야 150쪽이 나옵니다 */}
-      <main id="deck" aria-live="polite" {...look}>
+      <main
+        id="deck"
+        aria-live="polite"
+        {...look}
+        onPointerDown={onDeckPointerDown}
+        onClick={onDeckClick}
+        onTouchStart={onDeckTouchStart}
+        onTouchEnd={onDeckTouchEnd}
+      >
         {slides.map((s, i) => {
           const shown = hasAnswer(s) && !!revealed[i];
           return (

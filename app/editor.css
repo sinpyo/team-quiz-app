@@ -606,3 +606,57 @@
 .ed .look-check input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0.125rem 0 0; accent-color: var(--rc); }
 .ed .look-check span { display: flex; flex-direction: column; gap: 0.125rem; }
 .ed .look-check small { color: var(--krds-text-subtle); font-size: var(--krds-body-xsmall); line-height: 1.5; }
+
+/* 한 번에 꾸미기 · 빛 효과 — 작은 화면 그림에 실제 퀴즈 화면과 같은 빛을 그려 보여 줍니다
+   (빛 모양은 globals.css '빛 효과'와 같고, 작은 그림이라 조금 더 진하게) */
+.ed .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--krds-gap-3); }
+.ed .fxs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--krds-gap-3); }
+@media (max-width: 40rem) { .ed .themes, .ed .fxs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ed :is(.theme, .fxt) {
+  display: flex; flex-direction: column; align-items: stretch; gap: 0.5rem;
+  padding: 0.375rem 0.375rem 0.5rem; border: 2px solid var(--krds-gray-20); border-radius: 0.875rem;
+  background: var(--krds-surface-white); color: var(--krds-text-basic);
+  font: inherit; font-size: var(--krds-label-small); cursor: pointer;
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+  --ma: 22%;
+  --tb: var(--tac);
+  --tc: var(--tac);
+  --tbeam: rgb(255 255 255 / 0.6);
+  --tedge: rgb(16 24 64 / 0.1);
+}
+.ed :is(.theme, .fxt).dark { --ma: 40%; --tbeam: rgb(255 255 255 / 0.1); --tedge: rgb(0 0 0 / 0.45); }
+@supports (color: oklch(from red l c h)) {
+  .ed :is(.theme, .fxt) { --tb: oklch(from var(--tac) l c calc(h + 80)); --tc: oklch(from var(--tac) l c calc(h - 70)); }
+}
+.ed :is(.theme, .fxt):hover { border-color: var(--krds-gray-40); transform: translateY(-1px); }
+.ed :is(.theme, .fxt)[aria-checked='true'] { border-color: var(--rc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rc) 18%, transparent); }
+.ed :is(.theme, .fxt) .mini {
+  position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden;
+  border: 1px solid rgb(16 24 64 / 0.08); border-radius: 0.5rem;
+  background: var(--mfx), var(--tile);
+  color: #131416; font-size: 1.125rem; font-weight: 800; line-height: 1;
+}
+.ed :is(.theme, .fxt).dark .mini { color: #ffffff; }
+.ed .theme .mini i {
+  position: absolute; left: 50%; bottom: 16%; width: 30%; height: 0.3125rem; border-radius: 99px;
+  transform: translateX(-50%); background: var(--tac);
+}
+.ed .theme.dark .mini i { background: color-mix(in srgb, var(--tac) 55%, white); }
+.ed :is(.theme, .fxt) > b { font-weight: 700; text-align: center; }
+.ed .fxt > b small { color: var(--krds-text-subtle); font-size: inherit; font-weight: 400; }
+.ed [data-fx='glow'] > .mini {
+  --mfx: radial-gradient(95% 75% at 50% -10%, color-mix(in srgb, var(--tac) var(--ma), transparent), transparent 72%);
+}
+.ed [data-fx='aurora'] > .mini {
+  --mfx:
+    radial-gradient(60% 75% at 0% 0%, color-mix(in srgb, var(--tac) var(--ma), transparent), transparent 70%),
+    radial-gradient(55% 70% at 100% 4%, color-mix(in srgb, var(--tb) var(--ma), transparent), transparent 70%),
+    radial-gradient(66% 72% at 64% 104%, color-mix(in srgb, var(--tc) var(--ma), transparent), transparent 70%);
+}
+.ed [data-fx='spot'] > .mini {
+  --mfx:
+    radial-gradient(34% 14% at 50% 96%, color-mix(in srgb, var(--tac) var(--ma), transparent), transparent 72%),
+    conic-gradient(from 158deg at 50% -24%, transparent 0deg, var(--tbeam) 13deg 31deg, transparent 44deg),
+    radial-gradient(125% 100% at 50% 42%, transparent 56%, var(--tedge) 100%);
+}
+.ed [data-fx='none'] > .mini { --mfx: linear-gradient(transparent, transparent); }

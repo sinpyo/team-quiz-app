@@ -207,10 +207,27 @@ export function YouTubeBar({ song, videoId, start, songKey, onToast, ref }: Prop
 
   useImperativeHandle(ref, () => ({ act, pause }), [act, pause]);
 
-  /* 노래가 있는 화면에서만 아래 막대가 두꺼워집니다 */
+  /* 노래가 있는 화면에서만 아래 막대가 두꺼워집니다.
+     좁은 화면(휴대폰)에서는 단추가 두 줄로 접혀 막대가 더 높아지므로, 아래 막대(#dock) 전체의 실제 높이를 재서
+     장 아래 여백(--dock)으로 씁니다. 안 그러면 막대가 승리 팀 단추를 덮어 누를 수 없습니다 */
   useEffect(() => {
     document.body.classList.toggle('yt-on', song);
-    return () => document.body.classList.remove('yt-on');
+    const dock = document.getElementById('dock');
+    let ro: ResizeObserver | null = null;
+    if (song && dock && typeof ResizeObserver !== 'undefined') {
+      const fit = () => {
+        const h = dock.getBoundingClientRect().height;
+        if (h > 0) document.body.style.setProperty('--dock', Math.ceil(h) + 'px');
+      };
+      ro = new ResizeObserver(fit);
+      ro.observe(dock);
+      fit();
+    }
+    return () => {
+      ro?.disconnect();
+      document.body.classList.remove('yt-on');
+      document.body.style.removeProperty('--dock');
+    };
   }, [song]);
 
   /* 다른 노래로 넘어가면 '막힘' 표시를 새로 봅니다 */

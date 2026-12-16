@@ -75,9 +75,18 @@ body.yt-on { --dock: 4.5rem; }
   inset: 0;
   display: none;
   grid-template-rows: auto 1fr auto;
+  /* 한 칸 너비를 화면에 묶어 둡니다 — 휴대폰에서 한 줄로 늘어선 라운드 탭이 칸을 화면 밖까지 넓히지 않게 */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s20);
   padding: var(--s24) var(--s48) calc(var(--dock) + var(--s16));
-  background: var(--krds-background-white);
+  /* 바탕은 겹으로 그립니다 — 맨 위부터 빛 효과 세 겹(--fx, 맨 아래 '빛 효과' 칸), 무늬(--pat),
+     바탕 그림(--look-img), 바탕 색. 빛 효과는 언제나 세 겹이라 무늬가 늘 네 번째 겹이고,
+     아래 크기 · 반복 목록이 그 순서를 따릅니다. 바탕 그림이 여러 겹이면 남는 겹은 목록 처음 값(꽉 채움)을 받습니다 */
+  background-color: var(--krds-background-white);
+  background-image: var(--fx), var(--pat, none), var(--look-img, none);
+  background-size: 100% 100%, 100% 100%, 100% 100%, var(--pat-size, auto), cover;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, no-repeat;
+  background-position: center;
   color: var(--krds-text-basic);
   font-size: var(--t-body-m);
   line-height: var(--krds-line-height);
@@ -374,11 +383,12 @@ body.yt-on { --dock: 4.5rem; }
 .rcard { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: var(--s12); min-height: 0; }
 .rcard .rnum {
   display: inline-flex; align-items: baseline; gap: var(--s8);
-  font-size: var(--t-display-l); font-weight: var(--krds-weight-bold); line-height: 1; color: var(--accent);
+  font-size: var(--t-display-l); font-weight: var(--krds-weight-bold); line-height: 1; color: var(--accent-ink);
   font-variant-numeric: tabular-nums;
 }
 .rcard .rnum small { font-size: var(--t-heading-m); }
-.rcard .kicker { color: var(--accent); }
+.rcard .kicker { color: var(--accent-ink); }
+/* 라운드 번호와 작은 머리글은 라운드 색을 조금 진하게 — 바탕에 그 색 빛이 번져도 읽힙니다 */
 .rcard h2 { margin: 0; font-size: var(--t-heading-xl); line-height: var(--krds-line-height); color: var(--krds-text-bolder); }
 .rcard .how { margin: 0; max-width: 38em; font-size: var(--t-body-l); color: var(--krds-text-subtle); }
 .rcard .pen {
@@ -392,7 +402,7 @@ body.yt-on { --dock: 4.5rem; }
 /* ── 통계표 ──────────────────────────────────────── */
 .stats { display: flex; flex-direction: column; gap: var(--s16); min-height: 0; }
 .stats h2 { margin: 0; font-size: var(--t-heading-xl); line-height: var(--krds-line-height); }
-.stats .wrap { overflow: auto; min-height: 0; border: 1px solid var(--krds-border-gray-light); border-radius: var(--r8); }
+.stats .wrap { overflow: auto; min-height: 0; border: 1px solid var(--krds-border-gray-light); border-radius: var(--r8); background: var(--krds-surface-white); }
 .stats table { width: 100%; border-collapse: collapse; font-size: var(--t-body-m); }
 .stats th, .stats td { padding: var(--s8) var(--s16); text-align: center; border-bottom: 1px solid var(--krds-divider-gray-light); white-space: nowrap; }
 .stats thead th { position: sticky; top: 0; z-index: 1; background: var(--krds-surface-gray-subtler); font-weight: var(--krds-weight-bold); }
@@ -557,7 +567,8 @@ body.yt-on { --dock: 4.5rem; }
 /* ── 꾸미기 (pack.look) ─────────────────────────────
    문제집에 꾸밈이 있으면 #deck 과 #dock 에 data-look 이 붙고 바탕 색(--look-bg), 그라데이션(--look-img),
    강조 색(--look-ac)이 같이 들어옵니다 (lib/looks.ts 의 lookProps). 꾸미지 않은 문제집에는 아무것도 안 붙어서
-   이 아래 규칙은 하나도 걸리지 않습니다.
+   이 아래 규칙은 하나도 걸리지 않습니다 (빛 효과만 예외 — 기본으로 켜져 있습니다).
+   장 바탕은 .slide 의 겹(빛 효과, 무늬, 바탕 그림, 바탕 색)으로 그리고, 여기서는 그 값만 바꿉니다.
    바탕에 맞춰 바꾸는 것은 KRDS 뜻 이름(text-basic, surface-white …)의 값뿐입니다. 부품 CSS 는 그대로라
    새 부품도 뜻 이름만 쓰면 저절로 따라옵니다. 뜻 이름 대신 색을 바로 쓴 곳만 아래에서 따로 고칩니다.
    그라데이션 바탕의 --look-bg 는 글자와 대비가 가장 낮은 쪽 끝 색이라, 그 색으로 맞추면 어디서나 읽힙니다. */
@@ -565,13 +576,6 @@ body.yt-on { --dock: 4.5rem; }
   --ac: var(--look-ac, var(--krds-primary-50));
   --pat-ink: rgb(16 24 64 / 0.075);
   --krds-background-white: var(--look-bg);
-}
-#deck[data-look] .slide {
-  background-color: var(--look-bg);
-  background-image: var(--pat, none), var(--look-img, none);
-  background-size: var(--pat-size, auto), cover;
-  background-repeat: repeat, no-repeat;
-  background-position: center, center;
 }
 
 /* 밝은 바탕 — 옅은 칸은 바탕 색을 조금 진하게 해서 색 바탕 위에서도 칸이 보이게 합니다. 흰 바탕이면 KRDS 값과 거의 같습니다 */
@@ -625,18 +629,16 @@ body.yt-on { --dock: 4.5rem; }
 }
 /* 뜻 이름 대신 라운드 색을 바로 글자에 쓴 곳 — 라운드 색은 흰 바탕 기준(4.5:1)이라,
    색 바탕 위의 작은 글자는 조금 진하게 섞어 씁니다 */
-#deck[data-tone='light'] .rcard .kicker { color: var(--accent-ink); }
 #deck[data-tone='light'] .stats tbody th i { color: color-mix(in srgb, var(--rc) 80%, black); }
 /* 어두운 바탕에서는 라운드 색을 밝게 섞어 씁니다 */
 #deck[data-tone='dark'] .slide {
   --accent-tint: color-mix(in srgb, var(--accent) 26%, var(--look-bg));
   --accent-ink: color-mix(in srgb, var(--accent) 30%, white);
 }
-#deck[data-tone='dark'] .rcard :is(.rnum, .kicker) { color: var(--accent-ink); }
 #deck[data-tone='dark'] .rcard .pen { background: color-mix(in srgb, var(--krds-point-50) 24%, var(--look-bg)); }
 #deck[data-tone='dark'] .toc ol button i { background: color-mix(in srgb, var(--jc) 26%, var(--look-bg)); color: color-mix(in srgb, var(--jc) 30%, white); }
 #deck[data-tone='dark'] .stats tbody th i { color: color-mix(in srgb, var(--rc) 30%, white); }
-#deck[data-tone='dark'] .stats td { color: var(--krds-gray-30); }
+#deck[data-tone='dark'] .stats td { color: var(--krds-gray-20); }
 #deck[data-tone='dark'] .stats td.has { color: var(--krds-text-basic); }
 #dock[data-tone='dark'] #rail { background: color-mix(in srgb, var(--look-bg) 78%, white); }
 #dock[data-look] #rail i { background: var(--ac); }
@@ -654,6 +656,92 @@ body.yt-on { --dock: 4.5rem; }
 #deck[data-pat='confetti'][data-tone='dark'] { --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg opacity='.5'%3E %3Crect x='16' y='20' width='14' height='5' rx='2' fill='%23256ef4' transform='rotate(-28 23 22)'/%3E %3Crect x='90' y='12' width='11' height='4' rx='2' fill='%23d63d4a' transform='rotate(34 95 14)'/%3E %3Ccircle cx='134' cy='56' r='3.5' fill='%23ffb114'/%3E %3Crect x='56' y='68' width='13' height='5' rx='2' fill='%233fa654' transform='rotate(62 62 70)'/%3E %3Ccircle cx='24' cy='106' r='3' fill='%232098f3'/%3E %3Crect x='104' y='110' width='12' height='4' rx='2' fill='%23ffb114' transform='rotate(-42 110 112)'/%3E %3Ccircle cx='72' cy='138' r='2.6' fill='%23d63d4a'/%3E %3Crect x='138' y='136' width='11' height='4' rx='2' fill='%238a3fd0' transform='rotate(18 143 138)'/%3E %3Cpath d='M118 84 l4 -6 l4 6 z' fill='%23256ef4'/%3E %3Cpath d='M38 46 l3 5 l-6 0 z' fill='%238a3fd0'/%3E %3C/g%3E%3C/svg%3E"); }
 #deck[data-pat='stars'] { --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='%23256ef4' opacity='.22'%3E %3Cpath d='M42 18 l3.2 9.6 l9.6 3.2 l-9.6 3.2 l-3.2 9.6 l-3.2 -9.6 l-9.6 -3.2 l9.6 -3.2 z'/%3E %3Cpath d='M150 124 l2.2 6.6 l6.6 2.2 l-6.6 2.2 l-2.2 6.6 l-2.2 -6.6 l-6.6 -2.2 l6.6 -2.2 z'/%3E %3Cpath d='M186 36 l1.6 4.8 l4.8 1.6 l-4.8 1.6 l-1.6 4.8 l-1.6 -4.8 l-4.8 -1.6 l4.8 -1.6 z'/%3E %3Cpath d='M70 170 l2.4 7.2 l7.2 2.4 l-7.2 2.4 l-2.4 7.2 l-2.4 -7.2 l-7.2 -2.4 l7.2 -2.4 z'/%3E %3Ccircle cx='112' cy='40' r='1.8'/%3E%3Ccircle cx='20' cy='96' r='1.4'/%3E%3Ccircle cx='96' cy='104' r='1.2'/%3E %3Ccircle cx='204' cy='176' r='1.8'/%3E%3Ccircle cx='180' cy='92' r='1.2'/%3E%3Ccircle cx='130' cy='200' r='1.5'/%3E %3C/g%3E%3C/svg%3E"); --pat-size: calc(var(--u) * 14) calc(var(--u) * 14); }
 #deck[data-pat='stars'][data-tone='dark'] { --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='%23ffffff' opacity='.5'%3E %3Cpath d='M42 18 l3.2 9.6 l9.6 3.2 l-9.6 3.2 l-3.2 9.6 l-3.2 -9.6 l-9.6 -3.2 l9.6 -3.2 z'/%3E %3Cpath d='M150 124 l2.2 6.6 l6.6 2.2 l-6.6 2.2 l-2.2 6.6 l-2.2 -6.6 l-6.6 -2.2 l6.6 -2.2 z'/%3E %3Cpath d='M186 36 l1.6 4.8 l4.8 1.6 l-4.8 1.6 l-1.6 4.8 l-1.6 -4.8 l-4.8 -1.6 l4.8 -1.6 z'/%3E %3Cpath d='M70 170 l2.4 7.2 l7.2 2.4 l-7.2 2.4 l-2.4 7.2 l-2.4 -7.2 l-7.2 -2.4 l7.2 -2.4 z'/%3E %3Ccircle cx='112' cy='40' r='1.8'/%3E%3Ccircle cx='20' cy='96' r='1.4'/%3E%3Ccircle cx='96' cy='104' r='1.2'/%3E %3Ccircle cx='204' cy='176' r='1.8'/%3E%3Ccircle cx='180' cy='92' r='1.2'/%3E%3Ccircle cx='130' cy='200' r='1.5'/%3E %3C/g%3E%3C/svg%3E"); }
+
+/* ── 빛 효과 (pack.look.fx) ──────────────────────────
+   장마다 그 장의 색(--accent: 라운드 색, 고정 장은 강조 색)으로 바탕에 빛을 번지게 합니다.
+   처음 만든 퀴즈 화면의 '위에서 번지는 라운드 색 빛'을 옮긴 것이라 기본으로 켜져 있고(빛 번짐),
+   라운드가 바뀌면 빛 색도 따라 바뀝니다. 꾸미기에서 오로라 · 무대 조명 · 없음으로 바꿀 수 있습니다.
+   빛은 글자 뒤에도 깔리므로 가장 진한 곳에서도 글자 대비(4.5:1)가 지켜질 만큼만 옅게 둡니다.
+   가장 진한 곳의 색은 --fx-p1~3 에 적어 두고 화면 검사가 그 색을 깔고 대비를 잽니다.
+   언제나 세 겹입니다 — 겹 수가 바뀌면 무늬 겹의 크기 · 반복이 어긋납니다 (.slide 의 바탕 목록) */
+.slide {
+  --fx-a: 20%;
+  --fx-p1: color-mix(in srgb, var(--accent) var(--fx-a), transparent);
+  --fx-p2: transparent;
+  --fx-p3: transparent;
+  --fx:
+    radial-gradient(88% 70% at 50% -8%, var(--fx-p1), transparent 72%),
+    radial-gradient(46% 42% at 102% 104%, color-mix(in srgb, var(--accent) calc(var(--fx-a) * 0.6), transparent), transparent 72%),
+    radial-gradient(40% 38% at -2% 102%, color-mix(in srgb, var(--accent) calc(var(--fx-a) * 0.45), transparent), transparent 72%);
+}
+/* 어두운 바탕은 빛이 진해야 보입니다 — 밝아진 바탕 위에서도 밝은 글자는 넉넉히 읽힙니다 */
+#deck[data-tone='dark'] .slide { --fx-a: 30%; }
+
+/* 오로라 — 그 장의 색과, 색상환에서 양옆으로 돌린 두 색. 밝기 · 진하기는 그 장의 색과 같습니다 */
+#deck[data-fx='aurora'] .slide {
+  --fx-a: 19%;
+  --fx-b: var(--accent);
+  --fx-c: var(--accent);
+  --fx-p2: color-mix(in srgb, var(--fx-b) var(--fx-a), transparent);
+  --fx-p3: color-mix(in srgb, var(--fx-c) var(--fx-a), transparent);
+  --fx:
+    radial-gradient(58% 72% at 0% 0%, var(--fx-p1), transparent 70%),
+    radial-gradient(52% 68% at 100% 4%, var(--fx-p2), transparent 70%),
+    radial-gradient(66% 70% at 64% 104%, var(--fx-p3), transparent 70%);
+}
+/* 색을 돌리는 문법이 없는 브라우저는 위의 한 가지 색으로 그립니다 (값이 깨지면 바탕 겹이 통째로 사라지므로 나눠 둡니다) */
+@supports (color: oklch(from red l c h)) {
+  #deck[data-fx='aurora'] .slide {
+    --fx-b: oklch(from var(--accent) l c calc(h + 80));
+    --fx-c: oklch(from var(--accent) l c calc(h - 70));
+  }
+}
+#deck[data-fx='aurora'][data-tone='dark'] .slide { --fx-a: 34%; }
+
+/* 무대 조명 — 바닥에 떨어진 빛, 위에서 내려오는 빛줄기, 살짝 그늘진 가장자리 */
+#deck[data-fx='spot'] .slide {
+  --fx-a: 16%;
+  /* 밝은 바탕에서는 빛줄기를 흰 빛으로, 가장자리는 옅은 회색 그늘로 — 바탕 색과 라운드 색이 섞여 탁해지지 않게 */
+  --fx-p2: rgb(255 255 255 / 0.6);
+  --fx-p3: rgb(16 24 64 / 0.07);
+  --fx:
+    radial-gradient(32% 12% at 50% 97%, var(--fx-p1), transparent 72%),
+    conic-gradient(from 158deg at 50% -24%, transparent 0deg, var(--fx-p2) 13deg 31deg, transparent 44deg),
+    radial-gradient(125% 100% at 50% 42%, transparent 56%, var(--fx-p3) 100%);
+}
+#deck[data-fx='spot'][data-tone='dark'] .slide {
+  --fx-a: 30%;
+  --fx-p2: rgb(255 255 255 / 0.075);
+  --fx-p3: rgb(0 0 0 / 0.4);
+}
+
+#deck[data-fx='none'] .slide { --fx: none, none, none; --fx-p1: transparent; --fx-p2: transparent; --fx-p3: transparent; }
+
+/* 빛이 켜져 있으면 카드에도 그 색을 비스듬히 옅게 깝니다 (처음 화면의 목차 · 다음 순서 카드처럼) */
+#deck:not([data-fx='none']) .toc ol button {
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--jc) 11%, transparent), transparent 62%);
+}
+#deck:not([data-fx='none']) .lineup .card {
+  background-image: linear-gradient(160deg, color-mix(in srgb, var(--accent) 13%, transparent), transparent 72%);
+}
+
+/* ── 손가락으로 넘기기 ──────────────────────────────
+   휴대폰 · 태블릿은 화면을 누르면 다음 장, 왼쪽 4분의 1을 누르면 이전 장입니다 (Deck.tsx).
+   두 번 눌러 확대하기를 꺼서 누르자마자 넘어갑니다. 표지의 안내도 키보드 대신 손가락 안내로 바꿉니다 */
+#deck { touch-action: manipulation; }
+/* 휴대폰: 라운드 탭을 한 줄로 두고 옆으로 밀어 봅니다 — 세 줄로 접히면 문제 칸이 좁아집니다.
+   지금 라운드 탭은 장을 넘길 때마다 가운데로 옮겨 둡니다 (Deck.tsx) */
+@media (max-width: 767px) {
+  .tabs { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: none; }
+}
+.keys.k-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .keys.k-desk { display: none; }
+  .keys.k-touch { display: flex; }
+  .menu-btn kbd { display: none; }
+}
 
 /* 라운드가 아직 없는 문제집의 목차 */
 .toc-empty { margin: 0; font-size: var(--t-body-l); color: var(--krds-text-subtle); }
